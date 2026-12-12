@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#38634d">
+<meta name="description" content="Life — your personal life-management workspace.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Life">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/icon-180.png">
+<title>Life / Personal workspace</title>
+<style>:root{--bg:#f8f8f5;--paper:#fff;--side:#f0f1ec;--ink:#252c27;--muted:#6b756d;--line:#e1e5de;--accent:#38634d;--soft:#e6eee6;--warn:#a66531;--red:#a64b46;--shadow:0 12px 40px #1c30201a;--radius:12px}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:8px 11px;text-align:left}button:hover{background:var(--soft)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button.primary{background:var(--accent);color:white;font-weight:600}button.primary:hover{filter:brightness(.93)}button.outline{border:1px solid var(--line);background:var(--paper)}button.danger{color:var(--red)}button.iconbtn{padding:7px;width:33px;height:33px;flex-shrink:0}svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}input,select,textarea{border:1px solid var(--line);background:var(--paper);border-radius:8px;padding:9px 11px;min-width:0}input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;flex:none}textarea{resize:vertical}h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,40px);font-weight:550;letter-spacing:-1.6px;line-height:1.15}h2{font-size:17px;font-weight:650;letter-spacing:-.3px}h3{font-size:14px;font-weight:650}small,.muted{color:var(--muted)}small{font-size:12px}.eyebrow{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}.shell{display:grid;grid-template-columns:244px minmax(0,1fr) 274px;min-height:100vh}.shell.no-right{grid-template-columns:244px minmax(0,1fr)}.shell.no-left{grid-template-columns:64px minmax(0,1fr) 274px}.shell.no-left.no-right{grid-template-columns:64px minmax(0,1fr)}.sidebar{background:var(--side);border-right:1px solid var(--line);height:100vh;position:sticky;top:0;display:flex;flex-direction:column;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:20px 12px 12px}.sidebar>*{flex-shrink:0}.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 19px}.brandmark{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--accent);color:#fff;font-size:21px;font-family:Georgia,serif;flex:none}.brand strong{font-size:19px;letter-spacing:-.6px}.brand small{display:block;font-size:10px;letter-spacing:.3px}.side-label{margin:20px 10px 6px}.nav{display:flex;flex-direction:column;gap:2px}.nav button{justify-content:flex-start;width:100%;padding:8px 10px;white-space:nowrap;overflow:hidden;color:var(--muted);font-size:13px}.nav button span.label{overflow:hidden;text-overflow:ellipsis;flex:1}.nav button.active{background:var(--soft);color:var(--accent);font-weight:650}.nav button .count{font-size:11px;color:var(--muted)}.area-nav button{padding:6px 10px;font-size:12px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#a4aaa5;flex:none}.dot.on_track{background:#5b9871}.dot.needs_attention{background:#c68b4c}.dot.intentionally_inactive{background:#9399a1}.dot.unknown{background:transparent;border:1.5px solid #a4aaa5}.side-bottom{margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}.no-left .sidebar .label,.no-left .sidebar .brandtext,.no-left .sidebar .side-label,.no-left .sidebar .count,.no-left .sidebar .area-nav{display:none}.no-left .sidebar .nav button{justify-content:center}.no-left .sidebar .brand{padding:4px 3px 20px}.main{min-width:0}.topbar{height:64px;display:flex;gap:10px;align-items:center;padding:0 26px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:3}.topbar .crumb{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spacer{flex:1}.search{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}.key{border:1px solid var(--line);border-radius:4px;padding:1px 5px;font-size:10px}.content{max-width:1180px;padding:35px 32px 55px;margin:auto}.intro{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:23px}.intro p{margin-top:7px;color:var(--muted)}.intro .eyebrow{margin-bottom:8px}.capture{display:flex;align-items:center;gap:9px;background:var(--paper);border:1px solid var(--line);padding:10px 12px;border-radius:var(--radius);margin:0 0 25px}.capture input{flex:1;border:0;background:transparent;padding:5px 0}.capture svg{color:var(--accent)}.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);min-width:0;padding:19px 20px}.panel.full{grid-column:1/-1}.panel-head{display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:13px}.panel-head button{font-size:12px;color:var(--muted);padding:5px}.empty{color:var(--muted);font-size:13px;padding:14px 0 8px}.empty .empty-icon{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--soft);color:var(--accent);margin-bottom:8px}.empty p{margin-bottom:8px}.empty button{padding:6px 0;color:var(--accent);font-size:13px}.area-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px 12px}.area-tile{display:flex;align-items:center;justify-content:flex-start;text-align:left;gap:9px;padding:10px 7px;border-bottom:1px solid var(--line);border-radius:5px;min-width:0;width:100%}.area-tile span.name{flex:1;min-width:0;font-size:12px;line-height:1.3}.area-tile small{font-size:10px;white-space:nowrap}.area-card{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}.area-card .area-title{flex:1;min-width:0;justify-content:flex-start;padding:0}.area-card .area-title span{text-align:left}.area-card h3{font-size:15px}.right{border-left:1px solid var(--line);background:var(--paper);position:sticky;top:0;height:100vh;overflow:auto;padding:23px 17px}.right .panel-head{margin-bottom:18px}.right h2{font-size:15px}.mini-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;margin:10px 0 26px}.mini-cal span{font-size:10px;color:var(--muted);padding:4px 0}.mini-cal button{padding:5px 0;aspect-ratio:1;font-size:12px;position:relative}.mini-cal button.today{background:var(--accent);color:white}.mini-cal button.has::after{content:'';position:absolute;bottom:2px;background:currentColor;width:3px;height:3px;border-radius:50%}.right-section{margin:22px 0}.right-section h3{margin-bottom:9px}.rowitem{display:flex;align-items:flex-start;gap:9px;padding:10px 0;border-bottom:1px solid var(--line);min-width:0}.rowitem:last-child{border-bottom:0}.rowitem .item-body{display:block;flex:1;min-width:0;text-align:left;cursor:pointer;padding:0;border-radius:4px}.item-title{display:block;font-weight:550;overflow-wrap:anywhere}.item-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:3px;font-size:11px;color:var(--muted)}.item-meta .tag{background:var(--side);padding:1px 6px;border-radius:4px}.rowitem.done .item-title{text-decoration:line-through;color:var(--muted)}.check{border:1px solid #aab8ad;width:17px;height:17px;border-radius:50%;margin:3px 0;padding:0;flex:none}.check.checked{background:var(--accent);color:white;border-color:var(--accent)}.check svg{width:12px;height:12px}.rowicon{color:var(--muted);margin-top:2px}.rowitem .iconbtn{width:27px;height:27px;padding:3px;color:var(--muted)}.attention{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}.attention:last-child{border:0}.attention .dot{margin-top:6px}.attention button{padding:0;display:block;text-align:left;flex:1;min-width:0}.attention small{display:block}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}.tabs{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:16px;border-bottom:1px solid var(--line);padding-bottom:7px}.tabs button{color:var(--muted);font-size:13px}.tabs button.active{background:var(--soft);color:var(--accent);font-weight:650}.section{margin-bottom:22px}.section>h2{margin-bottom:9px}.detail-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:18px}.status{display:inline-flex;gap:6px;align-items:center;background:var(--side);padding:4px 9px;border-radius:5px;font-size:12px;color:var(--muted)}.progress{height:5px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0}.progress span{display:block;height:100%;background:var(--accent)}.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--paper)}.weekday{padding:8px;text-align:center;color:var(--muted);font-size:11px;border-bottom:1px solid var(--line)}.day{min-height:105px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:5px;min-width:0}.day:nth-child(7n){border-right:0}.day.outside{background:var(--bg);color:var(--muted)}.day>button{padding:3px 6px;font-size:12px}.day.today>button{background:var(--accent);color:white}.cal-item{display:block;text-align:left;width:100%;font-size:11px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px;background:var(--soft);border-left:2px solid var(--accent);border-radius:3px}.cal-item.deadline{background:#f8ece0;color:#87532a;border-color:#c78d4b}.cal-item.event{background:#e8edf7;color:#48618e;border-color:#7591bf}.cal-item.recurring{background:#eee9f5;color:#6b5488;border-color:#9b84bc}.review-line{display:flex;gap:10px;align-items:flex-start;padding:9px 0}.review-line input{margin-top:3px}.review-line label{flex:1}.modal-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.modal-fields label,.field{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}.field.full,.modal-fields label.full{grid-column:1/-1}.modal-fields input,.modal-fields select,.modal-fields textarea{width:100%;font-size:14px}.modal-fields select[multiple]{min-height:102px}.modal-fields .inline-check{display:flex;flex-direction:row;align-items:center}.modal-fields .inline-check input{width:16px}dialog{border:1px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);width:min(590px,calc(100% - 24px));max-height:90vh;padding:23px;box-shadow:var(--shadow)}dialog::backdrop{background:#1b282a66;backdrop-filter:blur(2px)}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.modal-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:20px;position:sticky;bottom:-23px;background:var(--paper);padding:10px 0}.modal-actions .danger{margin-right:auto}.modal-fields details{grid-column:1/-1;border-top:1px solid var(--line);padding-top:8px}.modal-fields details summary{cursor:pointer;color:var(--muted);font-size:12px;margin-bottom:8px}.modal-fields details .modal-fields{margin-top:8px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:20;background:var(--ink);color:var(--paper);border-radius:8px;padding:10px 17px;box-shadow:var(--shadow);max-width:90vw}#toast:empty{display:none}.search-results{max-height:55vh;overflow:auto}.search-input{width:100%;margin-bottom:10px}.config-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}.config-row label{display:flex;align-items:center;gap:8px}.description{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--muted);margin:8px 0 16px}.mobile-only{display:none}.note{font-size:12px;color:var(--muted);margin:10px 0}.settings-grid{display:grid;gap:16px}.badge-count{font-size:11px;color:var(--muted);font-weight:400}.error{color:var(--red)}@media(max-width:1180px){.shell,.shell.no-left{grid-template-columns:220px minmax(0,1fr)}.shell.no-left,.shell.no-left.no-right{grid-template-columns:64px minmax(0,1fr)}.shell.no-right{grid-template-columns:220px minmax(0,1fr)}.right{display:none}.shell.show-right .right{display:block;position:fixed;right:0;top:64px;height:calc(100dvh - 64px);width:285px;z-index:5;box-shadow:var(--shadow)}.area-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:720px){.shell,.shell.no-right,.shell.no-left,.shell.no-left.no-right{display:block}.sidebar{display:none;position:fixed;top:0;left:0;bottom:0;height:100dvh;width:260px;z-index:9;box-shadow:var(--shadow)}.shell.mobile-nav .sidebar{display:flex}.shell.mobile-nav .sidebar .label,.shell.mobile-nav .sidebar .brandtext,.shell.mobile-nav .sidebar .side-label,.shell.mobile-nav .sidebar .count,.shell.mobile-nav .sidebar .area-nav{display:initial}.shell.mobile-nav .sidebar .nav button{justify-content:flex-start}.shell.mobile-nav .sidebar .area-nav{display:flex}.topbar{height:57px;padding:0 12px;gap:5px}.topbar .search .key,.topbar .search .search-label{display:none}.content{padding:24px 14px 80px}.dash-grid{grid-template-columns:1fr;gap:12px}.panel{padding:15px}.area-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.area-tile small{display:none}.intro{margin-bottom:19px}.intro .outline{font-size:12px;padding:6px}.mobile-only{display:inline-flex}.desktop-only{display:none}.capture button{font-size:12px}.calendar .day{min-height:75px;padding:2px}.calendar .cal-item{font-size:9px!important;padding:2px;max-width:100%}.modal-fields{grid-template-columns:1fr}.right{top:57px!important}.shell.show-right .right{height:calc(100dvh - 57px);width:min(300px,90vw)}.toolbar select{max-width:100%}.area-card{flex-wrap:wrap}.intro h1{font-size:30px}}@media(prefers-color-scheme:dark){:root{--bg:#1e2421;--paper:#252c28;--side:#202822;--ink:#e4e9e4;--muted:#a1ada3;--line:#39443b;--accent:#537f63;--soft:#303e33;--warn:#dfaa77;--red:#e69a93;--shadow:0 12px 40px #0005}.cal-item.deadline{background:#473729;color:#f0c699}.cal-item.event{background:#303c53;color:#c0d2f3}.cal-item.recurring{background:#40354c;color:#dac6f2}}@media print{.sidebar,.right,.topbar,.capture,button{display:none!important}.shell{display:block!important}.content{padding:0}}
+
+.day.today>button.cal-item{background:var(--soft);color:var(--ink)}.day.today>button.cal-item.deadline{background:#f8ece0;color:#87532a}.day.today>button.cal-item.event{background:#e8edf7;color:#48618e}.day.today>button.cal-item.recurring{background:#eee9f5;color:#6b5488}.attention>button.iconbtn{flex:none;padding:5px;width:28px;height:28px}.attention>button:not(.iconbtn){flex:1;overflow-wrap:anywhere}.sidebar .side-bottom{flex-shrink:0}
+.reminder-section{grid-column:1/-1}.reminder-edit{padding:10px 0;border-bottom:1px solid var(--line,#ddd);display:flex;align-items:end;gap:8px}.reminder-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:1;min-width:0}.reminder-fields label{min-width:0}.reminder-fields [hidden]{display:none!important}.reminder-fields input,.reminder-fields select{width:100%;min-width:0}.reminder-section>button{margin-top:10px}.reminder-section .note button{padding:0;text-decoration:underline}@media(max-width:600px){.reminder-fields{grid-template-columns:1fr}.reminder-edit{align-items:flex-start}}
+
+.diagnostics-panel{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:10px 12px}.diagnostics-panel summary{cursor:pointer;font-weight:600}.diagnostics{white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;margin:10px 0 0;padding:10px;background:var(--side);border-radius:6px;font:11px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--ink)}
+
+/* v1.2.0 — life-area hierarchy and emoji customization */
+.area-tree-heading{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:18px 4px 6px;flex:none}
+.area-tree-heading .side-label{margin:0 6px}
+.area-tree-heading .iconbtn{width:28px;height:28px;padding:5px}
+.area-tree{display:flex;flex-direction:column;gap:4px;min-height:0}
+.area-tree-item{min-width:0}
+.area-tree-head{display:flex;align-items:center;gap:2px;min-width:0}
+.area-tree-head>button:first-child{flex:1;min-width:0;justify-content:flex-start;gap:8px;padding:7px 8px;font-size:12px;color:var(--muted)}
+.area-tree-head>button:first-child .label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.area-tree-head .area-emoji{font-size:17px;line-height:1;flex:none}
+.area-tree-head .area-tree-toggle{width:25px;height:28px;padding:5px;color:var(--muted);flex:none}
+.area-tree-head .area-tree-toggle svg{width:14px;height:14px;transition:transform .15s ease}
+.area-tree-item.expanded .area-tree-toggle svg{transform:rotate(90deg)}
+.area-tree-item.current>.area-tree-head{background:var(--soft);border-radius:8px}
+.area-tree-item.current>.area-tree-head>button:first-child{color:var(--accent);font-weight:650}
+.area-tree-head .iconbtn{width:26px;height:28px;padding:5px;opacity:0;color:var(--muted)}
+.area-tree-item:hover .area-tree-head .iconbtn,.area-tree-head .iconbtn:focus-visible{opacity:1}
+.area-children{display:flex;flex-direction:column;gap:1px;margin:3px 0 6px 17px;padding-left:9px;border-left:1px solid var(--line)}
+.area-children button{justify-content:flex-start;gap:8px;padding:6px 8px;font-size:11.5px;color:var(--muted);min-height:29px}
+.area-children button svg{width:15px;height:15px}
+.area-children button.active{background:var(--soft);color:var(--accent);font-weight:650}
+.global-item-nav{margin-bottom:2px}
+.global-item-nav button{font-size:12.5px;padding:7px 10px}
+.area-workspace-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.area-workspace-card{width:100%;min-width:0;display:flex;justify-content:flex-start;align-items:center;gap:12px;text-align:left;padding:17px 15px;border:1px solid var(--line);border-radius:12px;background:var(--paper);color:var(--ink)}
+.area-workspace-card:hover{border-color:var(--accent);background:var(--soft)}
+.area-workspace-icon{width:38px;height:38px;display:grid;place-items:center;flex:none;border-radius:10px;background:var(--side);color:var(--accent)}
+.area-workspace-icon svg{width:20px;height:20px}
+.area-workspace-copy{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.area-workspace-copy strong{font-size:14px}
+.area-workspace-copy small{font-size:11px;white-space:normal;line-height:1.35}
+.area-workspace-count{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:2px 8px;flex:none}
+.area-tile-emoji{font-size:20px;line-height:1;flex:none}
+.area-card-emoji{font-size:23px;width:32px;text-align:center;flex:none}
+.area-order{display:flex;gap:1px;flex:none}
+.emoji-picker{grid-column:1/-1;border:1px solid var(--line);border-radius:10px;padding:11px;max-height:230px;overflow:auto;background:var(--bg)}
+.emoji-group+.emoji-group{margin-top:10px}
+.emoji-group>small{display:block;font-weight:650;margin-bottom:5px}
+.emoji-grid{display:flex;flex-wrap:wrap;gap:4px}
+.emoji-choice{width:38px;height:38px;padding:4px;font-size:21px;border:1px solid transparent;justify-content:center}
+.emoji-choice.selected{background:var(--soft);border-color:var(--accent)}
+.no-left .sidebar .area-tree-heading{display:none}
+.no-left .sidebar .global-item-nav{display:flex}
+.no-left .sidebar .global-item-nav button{justify-content:center}
+.no-left .sidebar .area-tree{display:none}
+.no-left .sidebar .global-item-nav .label{display:none}
+@media(max-width:720px){.area-tree-head .iconbtn{opacity:1}.area-workspace-grid{grid-template-columns:1fr;gap:9px}.area-workspace-card{padding:14px}.area-children{margin-left:13px}}
+@media(prefers-color-scheme:dark){.area-workspace-card:hover{background:var(--soft)}}
+/* Keep the database-driven hierarchy in normal flow. The sidebar itself scrolls;
+   the area tree must never be flex-shrunk to zero on short/zoomed viewports. */
+.area-tree{max-height:none;overflow:visible;flex:0 0 auto;scrollbar-width:auto}
+@media(max-width:720px){.shell.mobile-nav .sidebar .area-tree-heading{display:flex}.shell.mobile-nav .sidebar .global-item-nav .label,.shell.mobile-nav .sidebar .area-tree .label{display:initial}}
+
+
+/* v1.2.2 — database-driven life-area sidebar */
+.task-section-tabs{margin-top:4px;margin-bottom:18px;padding:4px;background:var(--side);border:1px solid var(--line);border-radius:10px;width:max-content;max-width:100%;gap:3px}
+.task-section-tabs button{border-radius:7px;padding:7px 12px;font-size:12px}
+.task-section-tabs button.active{background:var(--paper);box-shadow:0 1px 3px #00000012;color:var(--accent)}
+.area-tree-empty{padding:10px 8px;color:var(--muted);font-size:11px;line-height:1.6}
+@media(max-width:720px){.task-section-tabs{width:100%}.task-section-tabs button{flex:1}.area-card .area-order{margin-left:auto}}
+
+/* v1.3.0 — universal rich-document workspace */
+dialog.document-modal{
+  width:min(1020px,calc(100vw - 28px));max-width:none;
+  height:min(920px,calc(100dvh - 28px));max-height:calc(100dvh - 28px);
+  padding:0;border-radius:16px;overflow:hidden;display:flex;flex-direction:column;
+}
+#editor.document-form{display:flex;flex-direction:column;height:100%;min-height:0;margin:0;overflow:hidden}
+.document-head{flex:none;padding:15px 22px;margin:0;border-bottom:1px solid var(--line);background:var(--paper)}
+.document-head h2{font-size:12px;font-weight:550;color:var(--muted);letter-spacing:.01em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.document-head .iconbtn{flex:none}
+.document-workspace{display:flex;flex:1;flex-direction:column;min-height:0;overflow:hidden}
+.document-scroll{flex:1;min-height:0;overflow:auto;padding:27px 30px 32px;overscroll-behavior:contain}
+.document-canvas{max-width:900px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.document-kicker{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px;margin-bottom:16px}
+.document-kicker svg{width:16px;height:16px;flex:none}
+.document-title-input{display:block;width:100%;border:0;border-radius:0;border-bottom:1px solid transparent;background:transparent;padding:4px 0 12px;margin:0 0 21px;color:var(--ink);font-size:clamp(25px,3vw,34px);line-height:1.2;font-weight:680;letter-spacing:-.035em;outline:none}
+.document-title-input:focus{border-bottom-color:var(--line);box-shadow:none}
+.document-title-input::placeholder{color:var(--muted);opacity:.7}
+.document-editor-label{font-size:13px;color:var(--muted);margin:0 0 9px}
+.rich-toolbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;flex-wrap:wrap;gap:4px;padding:7px 0;margin:0 0 10px;background:var(--paper);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.rich-toolbar .doc-tool{height:33px;min-width:34px;padding:5px 8px;justify-content:center;color:var(--muted);border:1px solid transparent;border-radius:6px;font-size:12px}
+.rich-toolbar .doc-tool:hover,.rich-toolbar .doc-tool:focus-visible{background:var(--soft);border-color:var(--line);color:var(--ink)}
+.rich-toolbar .doc-tool strong,.rich-toolbar .doc-tool em,.rich-toolbar .doc-tool u{font-size:14px}
+.tool-divider{width:1px;height:21px;background:var(--line);margin:0 5px}
+.rich-editor{flex:1;min-height:300px;padding:12px 2px 75px;outline:none;color:var(--ink);font-size:15px;line-height:1.75;overflow-wrap:anywhere;white-space:normal}
+.rich-editor:empty:before{content:'Start writing…';color:var(--muted);opacity:.65;pointer-events:none}
+.rich-editor p{margin:0 0 .9em;min-height:1.45em}
+.rich-editor h1,.rich-editor h2,.rich-editor h3{line-height:1.3;letter-spacing:-.02em;color:var(--ink);margin:1.2em 0 .55em}
+.rich-editor h1{font-size:1.85em}.rich-editor h2{font-size:1.5em}.rich-editor h3{font-size:1.2em}
+.rich-editor ul,.rich-editor ol{padding-left:27px;margin:.45em 0 1em}
+.rich-editor li{padding-left:3px;margin:.2em 0}
+.rich-editor blockquote{margin:1em 0;padding:3px 0 3px 15px;border-left:3px solid var(--accent);color:var(--muted)}
+.rich-editor strong{font-weight:700}.rich-editor em{font-style:italic}.rich-editor u{text-decoration:underline;text-underline-offset:3px}
+.document-actions{position:static;bottom:auto;flex:none;margin:0;padding:11px 22px;border-top:1px solid var(--line);background:var(--paper);min-height:60px}
+.doc-save-status{margin-right:auto;color:var(--muted);font-size:11px;white-space:nowrap}
+.doc-save-status[data-state="saved"]{color:var(--accent)}
+.doc-save-status[data-state="error"]{color:var(--red)}
+.document-preview{padding:15px 0 22px;color:var(--ink);line-height:1.7}
+.document-preview p{margin:0 0 .8em}.document-preview h1,.document-preview h2,.document-preview h3{margin:1em 0 .45em}.document-preview ul,.document-preview ol{padding-left:25px}
+@media(max-width:720px){
+  dialog.document-modal{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;border:0}
+  .document-head{padding:12px 14px}.document-scroll{padding:20px 17px 26px}
+  .document-title-input{font-size:27px;margin-bottom:18px}
+  .rich-toolbar{gap:2px}.rich-toolbar .doc-tool{min-width:31px;height:32px;padding:4px 6px;font-size:11px}
+  .tool-divider{margin:0 2px}.rich-editor{font-size:15px;min-height:240px}
+  .document-actions{padding:10px 13px;gap:6px}.document-actions .danger{display:none}
+  .doc-save-status{font-size:10px;overflow:hidden;text-overflow:ellipsis;max-width:38vw}
+}
+@media(prefers-color-scheme:dark){.rich-toolbar .doc-tool:hover,.rich-toolbar .doc-tool:focus-visible{background:var(--soft)}}
+.document-open-details{grid-column:1/-1;padding-top:8px}
+.document-open-details button{font-size:12px}
+
+/* v1.3.1 — quick item-property controls */
+.document-title-input{margin-bottom:14px}
+.document-property-bar{display:flex;align-items:flex-start;flex-wrap:wrap;gap:8px;margin:0 0 22px;position:relative;z-index:4}
+.document-property-chip{position:relative;display:inline-block;flex:none;max-width:100%}
+.document-property-chip>summary{list-style:none}
+.document-property-chip>summary::-webkit-details-marker{display:none}
+.property-chip{display:inline-flex;align-items:center;gap:7px;min-height:39px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:var(--side);color:var(--ink);font-size:12px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s}
+.property-chip:hover,.document-property-chip[open]>.property-chip{background:var(--soft);border-color:var(--accent)}
+.property-chip-label{color:var(--muted);font-size:11px;font-weight:500}
+.property-chip-value{font-size:12px;font-weight:650;max-width:145px;overflow:hidden;text-overflow:ellipsis}
+.property-chip-chevron{color:var(--muted);font-size:13px;line-height:1;margin-left:1px}
+.document-property-chip[open] .property-chip-chevron{transform:rotate(180deg)}
+.property-popover{position:absolute;top:calc(100% + 8px);left:0;z-index:9;width:min(320px,calc(100vw - 42px));max-height:min(62vh,460px);overflow:auto;padding:14px;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);overscroll-behavior:contain}
+.property-popover-wide{width:min(440px,calc(100vw - 42px))}
+.document-property-chip:last-child .property-popover{left:auto;right:0}
+.property-popover .modal-fields{grid-template-columns:minmax(0,1fr);gap:10px}
+.property-popover .modal-fields label{min-width:0}
+.property-popover .modal-fields input,.property-popover .modal-fields select,.property-popover .modal-fields textarea{width:100%;min-width:0}.property-popover .modal-fields .inline-check input{width:16px;min-width:16px;flex:none}
+.property-popover .modal-fields details{grid-column:1/-1}
+.property-popover .document-subsection{margin-top:5px}
+.property-popover .document-extra-fields{margin-top:4px}
+.property-popover .document-open-details{padding-top:5px}
+.property-popover .reminder-section{display:block;border:0;padding:0;margin:0}
+.property-popover .reminder-section>summary,.property-popover .reminder-section .note{display:none}
+.property-popover .reminder-fields{grid-template-columns:minmax(0,1fr);gap:9px}
+.property-popover .reminder-edit{align-items:flex-start;gap:7px}
+.property-popover .reminder-edit>button{flex:none;padding:7px}
+.document-editor-label{margin-top:0}
+@media(max-width:720px){
+  .document-title-input{margin-bottom:12px}
+  .document-property-bar{gap:7px;margin-bottom:19px}
+  .property-chip{min-height:37px;padding:7px 10px;gap:5px}
+  .property-chip-label{font-size:10px}
+  .property-chip-value{font-size:11px;max-width:105px}
+  .property-popover,.property-popover-wide{width:min(340px,calc(100vw - 32px));max-height:58dvh;padding:12px}
+  .document-property-chip:last-child .property-popover{right:0;left:auto}
+}
+
+
+/* v1.4.0 — installable mobile PWA and safe release updates */
+.pwa-update{position:fixed;z-index:1000;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(620px,calc(100vw - 24px));display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:var(--paper);color:var(--ink);box-shadow:0 12px 40px #0003}
+.pwa-update[hidden]{display:none!important}
+.pwa-update-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pwa-update-copy strong{font-size:13px}
+.pwa-update-copy span{font-size:11px;color:var(--muted)}
+.pwa-update-actions{display:flex;align-items:center;gap:7px;flex:none}
+.pwa-update-actions button{font-size:12px;white-space:nowrap}
+@media(max-width:520px){.pwa-update{align-items:stretch;flex-direction:column;gap:9px}.pwa-update-actions{justify-content:flex-end}}
+@media(max-width:720px) and (display-mode:standalone){
+  .sidebar{padding-top:calc(20px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+  .topbar{padding-left:calc(12px + env(safe-area-inset-left));padding-right:calc(12px + env(safe-area-inset-right))}
+  .content{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+  dialog.document-modal{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+  .document-actions{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+}
+</style>
+<script>globalThis.LIFE_APP_VERSION='1.4.0';</script>
+</head>
+<body>
+<div id="app"></div>
+<dialog id="modal"><form id="editor"></form></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="pwa-update" class="pwa-update" role="status" aria-live="polite" hidden>
+  <div class="pwa-update-copy"><strong>Life update available</strong><span>A new version is ready. Save your work and reload to apply it.</span></div>
+  <div class="pwa-update-actions"><button type="button" id="pwa-update-later" class="outline">Later</button><button type="button" id="pwa-update-now" class="primary">Update now</button></div>
+</div>
+<input id="importFile" type="file" accept="application/json,.json" hidden>
+<script>'use strict';
+/** @typedef {'task'|'project'|'goal'|'responsibility'|'commitment'|'event'|'recurring'|'interest'|'reference'|'milestone'|'inbox'} ItemType */
+/** @typedef {{id:string,type:ItemType,title:string,areaIds:string[],relatedIds:string[],status:string,notes:string,createdAt:string,updatedAt:string,archived?:boolean,[key:string]:any}} RecordItem */
+const Model=(()=>{
+const KEY='life.workspace.v1', names=['Physical Health & Fitness','Mental Health & Well-being','Career & Professional Development','Education & Learning','Personal Development','Personal Projects & Ambitions','Finances & Wealth','Family & Relationships','Friends & Social Life','Home & Personal Administration','Hobbies, Entertainment & Interests','Spirituality & Philosophy','Travel & Experiences','Digital Life & Technology','Other / Unsorted'], defaultEmojis=['💪','🧠','💼','📚','🌱','✨','💰','❤️','🫶','🏠','🎨','🧘','✈️','💻','📦'];
+const defaultEmoji=(name,index=14)=>{const i=names.indexOf(name);return defaultEmojis[i>=0?i:Math.min(index,defaultEmojis.length-1)]||'📦'};
+const types={task:'Task',project:'Project',goal:'Goal',responsibility:'Responsibility (legacy)',commitment:'Commitment (legacy)',event:'Calendar event',recurring:'Recurring activity',interest:'Interest / possibility',reference:'Reference',milestone:'Milestone',inbox:'Inbox item'};
+const retiredTypes=['responsibility','commitment'];
+const visibleTypes=Object.fromEntries(Object.entries(types).filter(([k])=>!retiredTypes.includes(k)));
+const visible=(r)=>!retiredTypes.includes(r.type);
+const states={on_track:'On track',needs_attention:'Needs attention',intentionally_inactive:'Intentionally inactive',unknown:'Unknown'};
+const statuses={task:['not_started','in_progress','waiting','someday','done'],project:['planned','active','paused','completed','cancelled'],goal:['planned','active','paused','completed','cancelled'],responsibility:['active','paused'],commitment:['open','done','cancelled'],event:['open','done','cancelled'],recurring:['active','paused'],interest:['open','archived'],reference:['open','archived'],milestone:['not_started','done'],inbox:['unclassified']};
+const uid=()=>globalThis.crypto?.randomUUID?.()||`${Date.now()}-${Math.random().toString(36).slice(2)}`;
+const now=()=>new Date().toISOString();
+const day=(d=new Date())=>{const x=new Date(d);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
+const date=(s)=>new Date(String(s).length===10?s+'T12:00:00':s);
+const add=(s,n)=>{let d=date(s);d.setDate(d.getDate()+n);return day(d)};
+const age=(a,b=now())=>Math.floor((new Date(b)-new Date(a))/86400000);
+const next=(s,unit,n=1)=>{let d=date(s);if(unit==='month'||unit==='year'){const target=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n*(unit==='year'?12:1));d.setDate(Math.min(target,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()));return day(d)}return add(s,n*(unit==='week'?7:1))};
+const fresh=()=>({version:1,areas:names.map((name,i)=>({id:'area-'+(i+1),name,emoji:defaultEmojis[i],description:'',status:'unknown',reviewDays:0,reviewedAt:null,createdAt:now(),updatedAt:now()})),items:[],settings:{zones:{today:true,attention:true,projects:true,areas:true,upcoming:true},expandedAreas:{},staleDays:21,deadlineDays:7,right:true,left:true,notifications:false,privateTitles:false},reviews:[],snoozes:{},reminderHistory:{}});
+function validate(d){if(!d||d.version!==1||!Array.isArray(d.areas)||!Array.isArray(d.items)||!d.settings||typeof d.settings!=='object')throw Error('Not a valid Life workspace backup.');const ids=new Set();for(const a of d.areas){if(!a||typeof a.id!=='string'||ids.has(a.id)||typeof a.name!=='string'||!Object.hasOwn(states,a.status))throw Error('Invalid area record.');ids.add(a.id)}const areaIds=new Set(ids);for(const r of d.items){if(!r||typeof r.id!=='string'||ids.has(r.id)||!Object.hasOwn(types,r.type)||typeof r.title!=='string'||!Array.isArray(r.areaIds)||!Array.isArray(r.relatedIds)||!statuses[r.type].includes(r.status)||r.areaIds.some(x=>!areaIds.has(x)))throw Error('Invalid item record.');ids.add(r.id)}for(const r of d.items){if(r.relatedIds.some(x=>!d.items.some(y=>y.id===x)))throw Error('Invalid item relationship.');if(r.document!==undefined&&(!r.document||r.document.schemaVersion!==1||!r.document.content||r.document.content.type!=='doc'||!Array.isArray(r.document.content.content)))throw Error('Invalid rich document on item '+r.id+'.');if(r.reminders!==undefined&&(!Array.isArray(r.reminders)||r.reminders.some(a=>!a||typeof a.id!=='string'||!['custom','due','scheduled','occurrence'].includes(a.anchor)||!Number.isFinite(Number(a.minutes))||Number(a.minutes)<0||a.anchor==='custom'&&!Number.isFinite(new Date(a.at).getTime()))))throw Error('Invalid reminder.');if(r.history&&!Array.isArray(r.history))throw Error('Invalid activity history.')}const base=fresh();return {...base,...d,areas:d.areas.map((a,i)=>{const {pinned:_legacyPinned,...area}=a;return {...area,emoji:typeof a.emoji==='string'&&a.emoji.trim()?a.emoji:defaultEmoji(a.name,i)}}),settings:{...base.settings,...d.settings,zones:{...base.settings.zones,...d.settings.zones},expandedAreas:{...base.settings.expandedAreas,...(d.settings.expandedAreas&&typeof d.settings.expandedAreas==='object'?d.settings.expandedAreas:{})}},reviews:Array.isArray(d.reviews)?d.reviews:[],snoozes:d.snoozes||{}}}
+function load(){if(globalThis.LIFE_DESKTOP_TOKEN){const data=desktopRequest('/api/state').workspace;return data?validate(data):fresh()}const raw=localStorage.getItem(KEY);return raw?validate(JSON.parse(raw)):fresh()}
+function save(d){if(globalThis.LIFE_DESKTOP_TOKEN){syncDesktop(d);return}localStorage.setItem(KEY,JSON.stringify(d))}
+const active=(r)=>!r.archived&&r.status!=='archived';const open=(r)=>active(r)&&!['done','completed','cancelled'].includes(r.status);
+function make(type,title,extra={}){return {id:uid(),type,title,areaIds:[],relatedIds:[],status:statuses[type][0],notes:'',createdAt:now(),updatedAt:now(),...extra}}
+function contextual(d,id){const linked=d.items.filter(r=>active(r)&&visible(r)&&r.areaIds.includes(id));const all=new Set(linked.map(r=>r.id));let changed=true;while(changed){changed=false;for(const r of d.items){if(active(r)&&visible(r)&&!all.has(r.id)&&r.relatedIds.some(x=>all.has(x))){all.add(r.id);changed=true}}}return d.items.filter(r=>all.has(r.id))}
+function linked(d,id){return d.items.filter(r=>active(r)&&visible(r)&&r.relatedIds.includes(id))}
+function periodStart(s,unit){const d=date(s);if(unit==='month')d.setDate(1);else if(unit==='year'){d.setMonth(0,1)}else if(unit==='week')d.setDate(d.getDate()-((d.getDay()+6)%7));return day(d)}
+function tally(r,t=day()){let start=periodStart(t,r.unit||'week');return (r.history||[]).filter(x=>x.action==='complete'&&x.date>=start&&x.date<=t).length}
+function recurrenceAction(r,action,when=day()){let h=[...(r.history||[]),{id:uid(),action,date:when,occurrence:r.nextDate||null,at:now()}];let patch={history:h,updatedAt:now()};if(action==='reschedule')patch.nextDate=when;else if(r.mode!=='frequency_target'){let start=r.nextDate||when;let n=next(start,r.unit||'week',r.interval||1);let guard=0;while(n<=when&&guard++<10000)n=next(n,r.unit||'week',r.interval||1);patch.nextDate=n;patch.checkDone=[]}return {...r,...patch}}
+function calendar(d){const out=[];for(const r of d.items.filter(r=>open(r)&&visible(r))){if(r.due)out.push({id:r.id,title:r.title,date:r.due.slice(0,10),time:r.dueTime||r.due.slice(11,16),kind:'deadline'});if(r.scheduled)out.push({id:r.id,title:r.title,date:r.scheduled.slice(0,10),time:r.scheduled.slice(11,16),kind:r.type==='event'?'event':'work'});if(r.type==='recurring'&&r.status==='active'&&r.mode!=='frequency_target'&&r.nextDate)out.push({id:r.id,title:r.title,date:r.nextDate,time:r.time||'',kind:'recurring'})}return out.sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))}
+function attention(d,t=day()){const list=[];const push=(r,reason,kind='item',severity=1)=>{const key=r.id+'|'+reason;if(!d.snoozes[key]||d.snoozes[key]<=t)list.push({id:r.id,title:r.title||r.name,reason,kind,severity,key})};for(const r of d.items.filter(r=>open(r)&&visible(r))){if(r.flag)push(r,'Manually flagged', 'item',3);if(r.due&&r.due.slice(0,10)<t)push(r,'Deadline overdue','item',4);else if(r.due&&r.due.slice(0,10)<=add(t,d.settings.deadlineDays))push(r,'Deadline approaching','item',2);if(r.type==='project'&&r.status==='active'&&age(r.updatedAt)>=d.settings.staleDays)push(r,`No project update in ${d.settings.staleDays}+ days`);if(r.type==='recurring'&&r.status==='active'&&r.mode!=='frequency_target'&&r.nextDate&&r.nextDate<t)push(r,'Next occurrence needs review');if(r.type==='recurring'&&r.status==='active'&&r.mode==='frequency_target'&&r.createdAt?.slice(0,10)<periodStart(t,r.unit||'week')){const end=add(periodStart(t,r.unit||'week'),-1);if(tally(r,end)<(r.target||1))push(r,'Previous period below chosen frequency')}}for(const a of d.areas){if(a.status==='needs_attention')push(a,'Marked needs attention','area',3);else if(a.status==='unknown')push(a,'Status not yet assessed','area',0);if(a.status!=='intentionally_inactive'&&a.reviewDays&&(!a.reviewedAt||age(a.reviewedAt)>=a.reviewDays))push(a,'Area review due','area',1)}return list.sort((a,b)=>b.severity-a.severity)}
+return {KEY,names,defaultEmojis,defaultEmoji,types,visibleTypes,retiredTypes,states,statuses,uid,now,day,date,add,age,next,fresh,validate,load,save,active,open,make,contextual,linked,periodStart,tally,recurrenceAction,calendar,attention};})();
+</script>
+<script>'use strict';
+const ReminderEngine=(()=>{
+ const offsets=[0,5,15,30,60,120,1440,2880,10080];
+ const eligible=r=>Model.open(r)&&!['paused'].includes(r.status);
+ function moment(value,time='09:00'){if(!value)return NaN;return new Date(value.length===10?value+'T'+time:value).getTime()}
+ function jobs(d){let result=[];for(const r of d.items.filter(eligible)){for(const a of r.reminders||[]){let base,anchor=a.anchor; if(anchor==='custom')base=moment(a.at);else if(anchor==='due')base=moment(r.due,r.dueTime||'09:00');else if(anchor==='scheduled')base=moment(r.scheduled);else if(anchor==='occurrence'&&r.type==='recurring'&&r.mode!=='frequency_target')base=moment(r.nextDate,r.time||'09:00');else continue;let when=base-(anchor==='custom'?0:Number(a.minutes)*60000);if(!Number.isFinite(when)||!Number.isFinite(base))continue;result.push({key:JSON.stringify([r.id,a.id,anchor,base,when]),itemId:r.id,title:r.title,type:Model.types[r.type],anchor,when,body:anchor==='custom'?'Scheduled reminder':(anchor==='due'?'Deadline':anchor==='scheduled'?'Scheduled time':'Next occurrence')+' · '+(a.minutes?`${a.minutes} min before`:'now')});}}return result.sort((a,b)=>a.when-b.when)}
+ return {offsets,eligible,jobs};
+})();
+const desktopMode=Boolean(globalThis.LIFE_DESKTOP_TOKEN);
+const windowsAlarmMode=desktopMode&&globalThis.LIFE_DESKTOP_PLATFORM==='win32';
+let desktopDiagnostics=null;
+let backgroundAgentStatus=null,backgroundAgentCheckedAt=0;
+function desktopRequest(path,data){const x=new XMLHttpRequest();try{x.open(data===undefined?'GET':'POST',path,false);x.setRequestHeader('X-Life-Token',globalThis.LIFE_DESKTOP_TOKEN);if(data!==undefined)x.setRequestHeader('Content-Type','application/json');x.send(data===undefined?null:JSON.stringify(data))}catch(e){throw Error('Could not reach the local Life service ('+path+'): '+(e.message||e))}let payload={};try{payload=x.responseText?JSON.parse(x.responseText):{}}catch(e){throw Error('The local Life service returned an unreadable response ('+path+'). HTTP '+x.status)}if(x.status!==200)throw Error(payload.error||('Local Life service returned HTTP '+x.status+' for '+path+'.'));return payload}
+function runDesktopDiagnostics(){try{const result=desktopRequest('/api/health');desktopDiagnostics=JSON.stringify(result,null,2);toast(result.data_folder_writable?'System check complete. Review the diagnostic details below.':'System check found a data-folder problem. Review the diagnostic details below.')}catch(e){desktopDiagnostics='Diagnostics failed: '+e.message;toast(e.message)}if(!modal.open)render()}
+function syncDesktop(d){if(desktopMode)desktopRequest('/api/state',{workspace:d,jobs:ReminderEngine.jobs(d),enabled:!!d.settings.notifications,privateTitles:!!d.settings.privateTitles});}
+function reminderDraft(r){const arr=[];for(const el of document.querySelectorAll('#reminderRows .reminder-edit')){let anchor=el.querySelector('[name=reminderAnchor]').value,minutes=Number(el.querySelector('[name=reminderOffset]').value),at=el.querySelector('[name=reminderAt]').value;arr.push({id:el.dataset.id,anchor,minutes,at})}return arr}
+function reminderRow(a){return `<div class="reminder-edit" data-id="${attr(a.id)}"><div class="reminder-fields"><label>When${sel('reminderAnchor',[['custom','Specific date & time'],['due','Before deadline'],['scheduled','Before scheduled time'],['occurrence','Before next recurring occurrence']],a.anchor)}</label><label class="reminder-offset" ${a.anchor==='custom'?'hidden':''}>Advance notice${sel('reminderOffset',ReminderEngine.offsets.map(n=>[String(n),n===0?'At the time':n<60?n+' minutes before':n<1440?n/60+' hours before':n/1440+' days before']),String(a.minutes||0))}</label><label class="reminder-at" ${a.anchor!=='custom'?'hidden':''}>Date & time${inp('reminderAt',a.at||'','datetime-local',a.anchor==='custom'?'required':'')}</label></div>${btn('Remove','remove-reminder','outline')}</div>`}
+function reminderEditor(r,forceOpen=false){return `<details class="reminder-section" ${(forceOpen||(r.reminders||[]).length)?'open':''}><summary>Reminders · ${(r.reminders||[]).length||'optional'}</summary><div id="reminderRows">${(r.reminders||[]).map(reminderRow).join('')}</div>${btn(icon('plus')+' Add reminder','add-reminder','outline')}<p class="note">Choose a specific time or an offset from an item's date. Dates without a time use 09:00 local time. Recurrence reminders follow the next occurrence. ${windowsAlarmMode?'Windows alarms ring until dismissed when notifications are enabled.':desktopMode?'Desktop service available.':'For repeating Windows alarms, use Start Life.bat from the complete package. This browser-only version needs an open tab.'} ${btn('Notification settings','reminder-settings','')}</p></details>`}
+function notificationPermission(){return typeof Notification==='undefined'?'unsupported':Notification.permission}
+function alertHistory(){if(desktopMode){try{return desktopRequest('/api/history').history}catch(e){return db.reminderHistory||{}}}return db.reminderHistory||{}}
+function notificationSettings(){let perm=desktopMode?'Desktop service':notificationPermission(),alarm=null;if(windowsAlarmMode){try{alarm=desktopRequest('/api/alarms')}catch(e){alarm={active:0,setup:e.message}}}let description=windowsAlarmMode?'Windows 11 mode: a native topmost alarm dialog rings until dismissed, and Life separately requests a Windows Notification Center toast. The background agent can keep reminders running after the browser is closed.':desktopMode?'The local desktop service sends system alerts while the launcher is running.':'Browser-only mode: notifications need permission and an open workspace. For Windows alarms, launch the complete package using Start Life.vbs.';return `<p class="note">${esc(description)}</p><p class="note">Status: ${esc(windowsAlarmMode?'Windows desktop alarm':perm)} · ${db.settings.notifications?'Enabled':'Disabled'}${alarm?` · ${alarm.active} active alarm${alarm.active===1?'':'s'}`:''}</p><div class="toolbar">${btn(db.settings.notifications?'Disable notifications':'Enable notifications',db.settings.notifications?'disable-notifications':'enable-notifications','primary')}${btn(windowsAlarmMode?'Send test alarm':'Send test notification','test-notification','outline')}${windowsAlarmMode?btn('Windows notification settings','windows-notification-settings','outline')+btn('Silence all alarms','silence-alarms','outline')+btn('Run system diagnostics','desktop-diagnostics','outline'):''}</div>${alarm?.setup?`<p class="note">Windows registration: ${esc(alarm.setup)}</p>`:''}<label class="inline-check"><input type="checkbox" id="privateTitles" ${db.settings.privateTitles?'checked':''}> Hide item titles in system notifications</label><p class="note">${windowsAlarmMode?'The repeating sound is separate from the Windows toast sound and continues until you dismiss the alarm dialog. No administrator permission is normally required.':'System Focus / Do Not Disturb and notification settings can suppress banners.'}</p>${desktopDiagnostics?`<details class="diagnostics-panel" open><summary>Desktop diagnostics</summary><pre class="diagnostics">${esc(desktopDiagnostics)}</pre></details>`:''}`}
+function getBackgroundAgentStatus(force=false){if(!windowsAlarmMode)return null;if(!force&&backgroundAgentStatus&&Date.now()-backgroundAgentCheckedAt<30000)return backgroundAgentStatus;try{backgroundAgentStatus=desktopRequest('/api/agent/status');backgroundAgentCheckedAt=Date.now()}catch(e){backgroundAgentStatus={supported:false,message:e.message}}return backgroundAgentStatus}
+function backgroundAgentSettings(){const a=getBackgroundAgentStatus();if(!a||!a.supported)return `<p class="note">Background-agent controls are unavailable: ${esc(a?.message||'Open Life using Start Life.vbs or Start Life.bat from the complete Windows package.')}</p>`;const installed=!!a.registered,enabled=installed&&!!a.enabled,version=globalThis.LIFE_DESKTOP_VERSION||'Browser build',actionMatch=typeof a.actionMatchesCurrentInstall==='boolean'?a.actionMatchesCurrentInstall:null;return `<p class="note">The background agent runs separately from this browser tab. It hosts the local workspace, checks reminders and delivers Windows alarms without leaving a CMD window open.</p><div class="detail-top"><span class="status">${a.background_mode?'Hidden background agent':'Foreground service'}</span><span class="status">PID ${esc(a.process_id)}</span><span class="status">App v${esc(version)}</span><span class="status">Auto-start ${enabled?'enabled':'disabled'}</span></div><p class="note">Windows task: ${esc(a.state||'Unknown')}${a.lastRunTime?' · Last run '+esc(new Date(a.lastRunTime).toLocaleString()):''}</p><p class="note">Scheduled task action: ${actionMatch===null?'Not verified':actionMatch?'Matches this installation':'Does not match this installation'}${a.actionWorkingDirectory?' · '+esc(a.actionWorkingDirectory):''}</p><div class="toolbar">${btn(enabled?'Disable automatic startup':'Enable automatic startup','agent-autostart','outline',`data-val="${enabled?'false':'true'}"`)}${btn('Open agent logs','agent-open-logs','outline')}</div><p class="note">To stop the background process for this session, run <strong>Stop Life Background Agent.bat</strong> in the application folder. Use <strong>Start Life.vbs</strong> to start it again without opening a console. Disabling automatic startup does not stop the current session.</p>`}
+function backgroundAgentAction(enabled){try{const result=desktopRequest('/api/agent/autostart',{enabled});backgroundAgentStatus=null;backgroundAgentCheckedAt=0;toast(result.message||'Background-agent startup setting updated.');if(!modal.open)render()}catch(e){toast('Background-agent setting failed: '+e.message)}}
+function openBackgroundAgentLogs(){try{const result=desktopRequest('/api/agent/open-logs',{});toast(result.message||'Opened background-agent logs.')}catch(e){toast(e.message)}}
+function windowsAlarmAction(path,success){try{const result=desktopRequest(path,{});if(!modal.open)render();toast(typeof success==='function'?success(result):success)}catch(e){toast(e.message)}}
+function disableNotifications(){if(change(d=>d.settings.notifications=false,'System notifications disabled')&&windowsAlarmMode)windowsAlarmAction('/api/alarms/silence','Notifications disabled; active alarms silenced.')}
+function alertsPage(){const hist=alertHistory(),jobs=ReminderEngine.jobs(db).filter(j=>!hist[j.key]),entries=Object.values(hist).sort((a,b)=>b.deliveredAt-a.deliveredAt);const date=n=>new Date(n).toLocaleString();return heading('Reminders & alerts','Stay aware of what matters, without checking constantly.')+panel('Notification settings',notificationSettings())+(windowsAlarmMode?`<div class="section">${panel('Background agent',backgroundAgentSettings())}</div>`:'')+`<div class="section">${panel('Scheduled reminders',jobs.length?jobs.map(j=>`<div class="rowitem"><span class="rowicon">${icon('bell')}</span>${btn(`<span class="item-title">${esc(j.title)}</span><span class="item-meta">${esc(date(j.when))} · ${esc(j.body)}${j.when<=Date.now()?' · Due':''}</span>`,'edit','item-body',`data-id="${attr(j.itemId)}"`)}</div>`).join(''):empty('No pending reminders. Add one to any item.'))}</div><div class="section">${panel('Alert history',entries.length?entries.slice(0,200).map(j=>`<div class="rowitem"><span class="rowicon">${icon('bell')}</span><div class="item-body"><span class="item-title">${esc(j.title)}</span><span class="item-meta">${esc(date(j.deliveredAt))} · ${esc(j.delivery||'In-app only')}</span></div>${byId(j.itemId)?btn('Open','edit','outline',`data-id="${attr(j.itemId)}"`):''}</div>`).join(''):empty('No alerts yet.'))}</div>`}
+function systemNotify(j){if(notificationPermission()!=='granted')return false;try{const n=new Notification(db.settings.privateTitles?'Life reminder':j.title,{body:db.settings.privateTitles?'Open Life to view your reminder.':j.body,tag:j.key||'life-test'});n.onclick=()=>{window.focus();if(j.itemId&&byId(j.itemId))recordEditor(byId(j.itemId).type,j.itemId);n.close()};return true}catch(e){return false}}
+let ticking=false;
+function browserReminderTick(){if(desktopMode||ticking||loadError)return;const run=()=>{if(ticking)return;ticking=true;try{let fresh=M.load();const h=fresh.reminderHistory||{};let pending=ReminderEngine.jobs(fresh).filter(j=>j.when<=Date.now()&&!h[j.key]);if(!pending.length)return;for(const j of pending){h[j.key]={...j,deliveredAt:Date.now(),delivery:fresh.settings.notifications&&systemNotify(j)?'System notification requested':'In-app only'};}fresh.reminderHistory=h;M.save(fresh);db=fresh;toast(pending.length===1?'Reminder: '+pending[0].title:`${pending.length} reminders are due. Open Reminders & alerts.`);if(!modal.open&&view==='alerts')render();}catch(e){console.warn('Reminder check failed',e)}finally{ticking=false}};if(navigator.locks?.request)navigator.locks.request('life-reminder-dispatch',{ifAvailable:true},lock=>{if(lock)run()}).catch(()=>run());else run()}
+async function enableNotifications(){if(desktopMode){if(windowsAlarmMode){try{const setup=desktopRequest('/api/windows/setup',{});if(!String(setup.message||'').startsWith('Registered per-user')){toast('Windows registration warning: '+(setup.message||'No registration status returned'));}}catch(e){toast(e.message);return}}change(d=>d.settings.notifications=true,windowsAlarmMode?'Windows alarms enabled. Send a test alarm and review its delivery result.':'Desktop notifications enabled. Send a test to check system settings.');return}if(typeof Notification==='undefined'){toast('This browser does not support desktop notifications. Use the launcher.');return}try{const permission=await Notification.requestPermission();if(permission==='granted')change(d=>d.settings.notifications=true,'Notifications enabled');else{toast('Permission not granted. Change notification permissions in your browser settings.');if(!modal.open)render()}}catch(e){toast('Notifications unavailable here. Open using localhost or the desktop launcher.')}}
+function pollDesktopTest(key,tries=0){if(tries>=16)return;setTimeout(()=>{try{const entry=desktopRequest('/api/history').history?.[key];if(entry){if(view==='alerts'&&!modal.open)render();toast(entry.delivery||'Test processed.')}else pollDesktopTest(key,tries+1)}catch(e){toast('Test status unavailable: '+e.message)}},500)}
+function testNotification(){if(desktopMode){if(!db.settings.notifications){toast('Enable notifications first.');return}try{const result=desktopRequest('/api/test',{});toast(windowsAlarmMode?'Test alarm starting. A native dialog should appear and ring.':'Test queued. Check your system notifications.');if(result.key)pollDesktopTest(result.key)}catch(e){toast(e.message)}return}if(!db.settings.notifications||notificationPermission()!=='granted'){toast('Enable notifications first.');return}toast(systemNotify({title:'Life · Test reminder',body:'Your reminder notifications are working.'})?'Test notification requested. Check your system notification center.':'Unable to send a system notification. Check browser support.')}
+function initReminders(){if(desktopMode){try{if(!loadError)syncDesktop(db)}catch(e){toast(e.message)}setInterval(()=>{if(view==='alerts'&&!modal.open)render()},5000)}else{setInterval(browserReminderTick,1000);document.addEventListener('visibilitychange',browserReminderTick);window.addEventListener('focus',browserReminderTick);window.addEventListener('storage',e=>{if(e.key===M.KEY){try{db=M.load();if(!modal.open)render()}catch(_){}browserReminderTick()}});browserReminderTick()}}
+</script>
+<script>'use strict';
+/**
+ * Life rich-document adapter.
+ * Stores a deliberately small, Tiptap/ProseMirror-compatible JSON document schema
+ * while using the browser's built-in contenteditable engine. This keeps the app
+ * completely offline and allows a future Tiptap engine to read the same documents.
+ */
+const RichDocument = (() => {
+  const marks = new Set(['bold', 'italic', 'underline', 'strike']);
+  const inlineTypes = new Set(['text', 'hardBreak']);
+  const blockTypes = new Set(['paragraph', 'heading', 'bulletList', 'orderedList', 'blockquote']);
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const empty = () => ({type:'doc', content:[{type:'paragraph'}]});
+  const markKey = list => (list || []).map(x => x.type).sort().join('|');
+
+  function normalizeInline(list, budget) {
+    const out = [];
+    for (const raw of Array.isArray(list) ? list : []) {
+      if (--budget.count < 0) break;
+      if (!raw || typeof raw !== 'object') continue;
+      if (raw.type === 'hardBreak') { out.push({type:'hardBreak'}); continue; }
+      if (raw.type !== 'text' || typeof raw.text !== 'string') continue;
+      const text = raw.text.slice(0, 1000000);
+      if (!text) continue;
+      const cleanMarks = [...new Set((Array.isArray(raw.marks) ? raw.marks : []).map(m => m?.type).filter(x => marks.has(x)))].sort().map(type => ({type}));
+      const last = out[out.length - 1];
+      if (last?.type === 'text' && markKey(last.marks) === markKey(cleanMarks)) last.text += text;
+      else out.push({type:'text', text, ...(cleanMarks.length ? {marks:cleanMarks} : {})});
+    }
+    return out;
+  }
+
+  function normalizeBlocks(list, budget, depth=0) {
+    if (depth > 24) return [];
+    const out = [];
+    for (const raw of Array.isArray(list) ? list : []) {
+      if (--budget.count < 0 || !raw || typeof raw !== 'object') break;
+      if (raw.type === 'paragraph') out.push({type:'paragraph', content:normalizeInline(raw.content, budget)});
+      else if (raw.type === 'heading') {
+        const level = Math.max(1, Math.min(3, Number(raw.attrs?.level) || 1));
+        out.push({type:'heading', attrs:{level}, content:normalizeInline(raw.content, budget)});
+      } else if (raw.type === 'bulletList' || raw.type === 'orderedList') {
+        const items = [];
+        for (const li of Array.isArray(raw.content) ? raw.content : []) {
+          if (--budget.count < 0) break;
+          if (li?.type !== 'listItem') continue;
+          let children = normalizeBlocks(li.content, budget, depth + 1);
+          if (!children.length) children = [{type:'paragraph'}];
+          items.push({type:'listItem', content:children});
+        }
+        out.push({type:raw.type, content:items});
+      } else if (raw.type === 'blockquote') {
+        out.push({type:'blockquote', content:normalizeBlocks(raw.content, budget, depth + 1)});
+      }
+    }
+    return out;
+  }
+
+  function normalizeDocument(value) {
+    if (!value || typeof value !== 'object') return empty();
+    const content = value.type === 'doc' ? value.content : value.content?.type === 'doc' ? value.content.content : null;
+    if (!Array.isArray(content)) return empty();
+    const budget = {count:20000};
+    const blocks = normalizeBlocks(content, budget);
+    return {type:'doc', content:blocks.length ? blocks : [{type:'paragraph'}]};
+  }
+
+  function fromText(text) {
+    const lines = String(text ?? '').replace(/\r/g, '').split('\n');
+    return {type:'doc', content:(lines.length ? lines : ['']).map(line => ({type:'paragraph', content:line ? [{type:'text', text:line}] : []}))};
+  }
+
+  function tagMarks(tag) {
+    if (tag === 'B' || tag === 'STRONG') return ['bold'];
+    if (tag === 'I' || tag === 'EM') return ['italic'];
+    if (tag === 'U') return ['underline'];
+    if (tag === 'S' || tag === 'STRIKE' || tag === 'DEL') return ['strike'];
+    return [];
+  }
+
+  function parseInline(node, activeMarks=[], out=[]) {
+    if (node.nodeType === 3) {
+      if (node.nodeValue) out.push({type:'text', text:node.nodeValue, ...(activeMarks.length ? {marks:activeMarks.map(type=>({type}))} : {})});
+      return out;
+    }
+    if (node.nodeType !== 1) return out;
+    const tag = node.tagName;
+    if (tag === 'BR') { out.push({type:'hardBreak'}); return out; }
+    const next = [...new Set([...activeMarks, ...tagMarks(tag)])];
+    for (const child of node.childNodes) parseInline(child, next, out);
+    return out;
+  }
+
+  function parseBlocks(parent) {
+    const out = [];
+    for (const el of parent.childNodes) {
+      if (el.nodeType === 3) {
+        const value = el.nodeValue || '';
+        if (value.trim()) out.push({type:'paragraph', content:[{type:'text', text:value}]});
+        continue;
+      }
+      if (el.nodeType !== 1) continue;
+      const tag = el.tagName;
+      if (tag === 'P') out.push({type:'paragraph', content:parseInline(el)});
+      else if (/^H[1-3]$/.test(tag)) out.push({type:'heading', attrs:{level:Number(tag.slice(1))}, content:parseInline(el)});
+      else if (tag === 'UL' || tag === 'OL') {
+        const items = [...el.children].filter(x=>x.tagName==='LI').map(li=>{const children=parseBlocks(li);return {type:'listItem',content:children.length?children:[{type:'paragraph',content:parseInline(li)}]}});
+        out.push({type:tag==='UL'?'bulletList':'orderedList', content:items});
+      } else if (tag === 'BLOCKQUOTE') out.push({type:'blockquote', content:parseBlocks(el)});
+      else if (tag === 'DIV' || tag === 'SECTION' || tag === 'ARTICLE') {
+        const hasBlocks = [...el.children].some(x=>['P','DIV','H1','H2','H3','UL','OL','BLOCKQUOTE'].includes(x.tagName));
+        if (hasBlocks) out.push(...parseBlocks(el));
+        else out.push({type:'paragraph', content:parseInline(el)});
+      } else if (tag === 'BR') out.push({type:'paragraph', content:[{type:'hardBreak'}]});
+      else out.push({type:'paragraph', content:parseInline(el)});
+    }
+    return out;
+  }
+
+  function fromHtml(html) {
+    const parsed = new DOMParser().parseFromString(`<div>${String(html ?? '')}</div>`, 'text/html');
+    const root = parsed.body.firstElementChild;
+    return normalizeDocument({type:'doc', content:parseBlocks(root)});
+  }
+
+  function inlineHtml(content) {
+    return (content || []).map(node => {
+      if (node.type === 'hardBreak') return '<br>';
+      if (node.type !== 'text') return '';
+      let value = esc(node.text);
+      for (const mark of node.marks || []) {
+        const tag = ({bold:'strong', italic:'em', underline:'u', strike:'s'})[mark.type];
+        if (tag) value = `<${tag}>${value}</${tag}>`;
+      }
+      return value;
+    }).join('');
+  }
+
+  function blocksHtml(content) {
+    return (content || []).map(node => {
+      if (node.type === 'paragraph') return `<p>${inlineHtml(node.content)}</p>`;
+      if (node.type === 'heading') return `<h${node.attrs?.level || 1}>${inlineHtml(node.content)}</h${node.attrs?.level || 1}>`;
+      if (node.type === 'bulletList' || node.type === 'orderedList') {
+        const tag = node.type === 'bulletList' ? 'ul' : 'ol';
+        return `<${tag}>${(node.content || []).map(li=>`<li>${blocksHtml(li.content)}</li>`).join('')}</${tag}>`;
+      }
+      if (node.type === 'blockquote') return `<blockquote>${blocksHtml(node.content)}</blockquote>`;
+      return '';
+    }).join('');
+  }
+
+  function toHtml(value) {
+    const doc = normalizeDocument(value);
+    return blocksHtml(doc.content) || '<p></p>';
+  }
+
+  function plainText(value) {
+    const doc = normalizeDocument(value);
+    const walk = nodes => (nodes || []).map(n => {
+      if (n.type === 'text') return n.text;
+      if (n.type === 'hardBreak') return '\n';
+      return walk(n.content);
+    }).join('');
+    return doc.content.map(n => walk([n])).join('\n').replace(/\n{3,}/g,'\n\n');
+  }
+
+  function isEmpty(value) {
+    return !plainText(value).trim();
+  }
+
+  return {empty, fromText, fromHtml, normalizeDocument, toHtml, plainText, isEmpty};
+})();
+</script>
+<script>'use strict';
+const M=Model,$=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),attr=esc,cap=s=>String(s||'').replaceAll('_',' ').replace(/^./,x=>x.toUpperCase()),fmt=s=>s?M.date(s).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'',today=()=>M.day(),dateLong=s=>M.date(s).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+const icons={bell:'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9 M10 21h4',dashboard:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',inbox:'M4 4h16l2 11v5H2v-5z M2 15h6l2 3h4l2-3h6',task:'M4 4h16v16H4z M8 12l3 3 5-6',calendar:'M3 5h18v16H3z M7 2v6 M17 2v6 M3 10h18',project:'M3 7h7l2 2h9v12H3z M3 7V4h7l2 3h9v2',goal:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20 M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10 M12 12h.01',areas:'M12 3l9 5-9 5-9-5z M3 12l9 5 9-5 M3 16l9 5 9-5',reference:'M4 3h6l2 2 2-2h6v17h-6l-2 2-2-2H4z M12 5v17',recurring:'M20 7h-9a6 6 0 0 0-6 6 M16 3l4 4-4 4 M4 17h9a6 6 0 0 0 6-6 M8 13l-4 4 4 4',responsibility:'M12 2l8 3v7c0 5-4 8-8 10-4-2-8-5-8-10V5z M8 12l3 3 5-6',commitment:'M5 3h14v18H5z M8 8h8 M8 12h8 M8 16h5',event:'M3 5h18v16H3z M7 2v6 M17 2v6 M3 10h18',interest:'M12 3a6 6 0 0 0-4 10c1 1 1 2 1 3h6c0-1 0-2 1-3a6 6 0 0 0-4-10 M9 19h6 M10 22h4',milestone:'M5 21V3 M5 4h14l-3 5 3 5H5',plus:'M12 5v14 M5 12h14',search:'M10 3a7 7 0 1 0 0 14 7 7 0 0 0 0-14 M15 15l6 6',chevron:'M9 6l6 6-6 6',left:'M15 6l-6 6 6 6',right:'M9 6l6 6-6 6',panel:'M3 4h18v16H3z M15 4v16',menu:'M4 6h16 M4 12h16 M4 18h16',settings:'M12 3v3 M12 18v3 M3 12h3 M18 12h3 M6 6l2 2 M16 16l2 2 M6 18l2-2 M16 8l2-2 M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10',review:'M4 4h16v16H4z M8 8h8 M8 12h8 M8 16h5',check:'M5 12l4 4L19 6',close:'M6 6l12 12 M18 6L6 18',more:'M5 12h.01 M12 12h.01 M19 12h.01',sun:'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10 M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l2 2 M17 17l2 2 M5 19l2-2 M17 7l2-2',clock:'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20 M12 6v6l4 2',flag:'M5 21V4h14l-3 5 3 5H5',arrow:'M5 12h14 M13 6l6 6-6 6',pin:'M16 3l5 5-4 1-3 5-3-3-5 5-2-2 5-5-3-3 5-3 1-4z M12 14l-7 7'};
+const icon=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[n]||icons.task}"/></svg>`,btn=(label,action,cls='',extra='')=>`<button type="button" class="${cls}" data-act="${action}" ${extra}>${label}</button>`,ib=(n,action,label,extra='')=>btn(icon(n),action,'iconbtn',`title="${attr(label)}" aria-label="${attr(label)}" ${extra}`),go=(v,label,cls='')=>btn(label,'nav',cls,`data-v="${attr(v)}"`),byId=id=>db.items.find(r=>r.id===id),area=id=>db.areas.find(a=>a.id===id),getItems=()=>db.items.filter(r=>M.active(r)&&!M.retiredTypes.includes(r.type)),items=t=>getItems().filter(r=>r.type===t),openItems=t=>items(t).filter(M.open),dot=s=>`<span class="dot ${attr(s)}" aria-hidden="true"></span>`;
+let db,loadError='';try{db=M.load()}catch(e){db=M.fresh();loadError='Saved data could not be loaded: '+String(e?.message||e)+' Changes are blocked until you restore a valid backup or reset.'}let view='dashboard',taskFilter='All tasks',taskSection='tasks',sort='Recently updated',filterArea='',filterProject='',projectStatus='',calendarMode='month',calDay=today(),mobileNav=false,showRight=false,editorContext=null,toastTimer,documentSaveTimer=null,documentDirty=false;
+const navs=[['dashboard','Dashboard','dashboard'],['inbox','Inbox','inbox'],['calendar','Calendar','calendar']];const itemNavs=[['goals','Goals','goal'],['projects','Projects','project'],['tasks','Tasks','task'],['reference','Info Vault','reference']];const moreNav=[['areas','Manage life areas','areas'],['alerts','Reminders & alerts','bell']];
+function toast(msg){const t=$('#toast');t.className='toast';t.textContent=msg;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{t.textContent=''},4000)}
+function persist(next){if(loadError){toast(loadError);return false}try{M.save(next);db=next;return true}catch(e){console.error('Life save failed:',e);const detail=String(e?.message||e||'Unknown error');toast('Save failed: '+detail.slice(0,220));return false}}
+function change(mut,msg='Saved'){let d=JSON.parse(JSON.stringify(db));mut(d);if(persist(d)){render();if(msg)toast(msg);return true}return false}
+function update(id,patch){return change(d=>{const r=d.items.find(x=>x.id===id);Object.assign(r,patch,{updatedAt:M.now()})})}
+function navigate(v){view=v;if(v==='tasks'||/^area-items:[^:]+:task$/.test(v))taskSection='tasks';mobileNav=false;render();window.scrollTo(0,0)}
+function titleView(){if(view.startsWith('area-items:')){const [,id,type]=view.split(':');const a=area(id);return `${a?.emoji||'📦'} ${a?.name||'Life area'} · ${{goal:'Goals',project:'Projects',task:'Tasks',reference:'Info Vault'}[type]||'Items'}`}if(view.startsWith('area:')){const a=area(view.slice(5));return a?`${a.emoji||'📦'} ${a.name}`:'Life area'}if(view.startsWith('item:'))return byId(view.slice(5))?.title||'Record';return ([...navs,...itemNavs,...moreNav,['settings','Settings'],['attention','Attention']].find(x=>x[0]===view)?.[1]||'Workspace')}
+function navButton(n){let [v,label,i]=n,count=v==='inbox'?items('inbox').length:0;return btn(`${icon(i)}<span class="label">${label}</span>${count?`<span class="count">${count}</span>`:''}`,'nav',view===v?'active':'',`data-v="${v}" title="${label}"`)}
+function sidebar(){const kids=[['goal','Goals','goal'],['project','Projects','project'],['task','Tasks','task'],['reference','Info Vault','reference']];const tree=db.areas.map(a=>{const current=view===`area:${a.id}`||view.startsWith(`area-items:${a.id}:`),savedExpansion=db.settings.expandedAreas||{},expanded=Object.hasOwn(savedExpansion,a.id)?!!savedExpansion[a.id]:current;return `<div class="area-tree-item ${expanded?'expanded':''} ${current?'current':''}"><div class="area-tree-head">${btn(`<span class="area-emoji">${esc(a.emoji||M.defaultEmoji(a.name))}</span><span class="label">${esc(a.name)}</span>`,'area-open',view===`area:${a.id}`?'active':'',`data-id="${attr(a.id)}" title="${attr(a.name)}"`)}${btn(icon('chevron'),'toggle-area','area-tree-toggle',`data-id="${attr(a.id)}" aria-label="${expanded?'Collapse':'Expand'} ${attr(a.name)}" aria-expanded="${expanded}"`)}${ib('more','edit-area','Edit life area',`data-id="${attr(a.id)}"`)}</div>${expanded?`<div class="area-children">${kids.map(([type,label,ico])=>{const v=`area-items:${a.id}:${type}`;return btn(`${icon(ico)}<span class="label">${label}</span>`,'nav',view===v?'active':'',`data-v="${attr(v)}" title="${attr(a.name+' · '+label)}"`)}).join('')}</div>`:''}</div>`}).join('');return `<aside class="sidebar"><div class="brand"><div class="brandmark">L.</div><div class="brandtext"><strong>Life</strong><small>PERSONAL WORKSPACE</small></div></div><div class="eyebrow side-label">Workspace</div><div class="nav">${navs.map(navButton).join('')}</div><div class="eyebrow side-label all-items-label">All items</div><div class="nav global-item-nav">${itemNavs.map(navButton).join('')}</div><div class="area-tree-heading"><span class="eyebrow side-label">My life areas</span>${ib('plus','new-area','Add life area')}</div><div class="area-nav area-tree">${tree||`<div class="area-tree-empty">No life areas yet.<br>Use + to add your first area.</div>`}</div><div class="eyebrow side-label">More</div><div class="nav">${moreNav.map(navButton).join('')}</div><div class="side-bottom nav">${navButton(['settings','Settings & backup','settings'])}${btn(`${icon('left')}<span class="label">Collapse sidebar</span>`,'toggle-left','','title="Toggle sidebar"')}</div></aside>`}
+function heading(title,sub='',action='',eyebrow=''){return `<div class="intro"><div>${eyebrow?`<div class="eyebrow">${esc(eyebrow)}</div>`:''}<h1>${esc(title)}</h1>${sub?`<p>${esc(sub)}</p>`:''}</div>${action}</div>`}
+function newBtn(type='task',label='New '+(M.types[type]||'item').toLowerCase(),extra=''){return btn(icon('plus')+esc(label),'new','primary',`data-type="${type}" ${extra}`)}
+function capture(){return `<form class="capture" id="captureForm">${icon('plus')}<input name="title" aria-label="Quick capture" placeholder="Capture a thought, task, or idea…" required autocomplete="off"><button class="primary" type="submit">Capture</button></form>`}
+function empty(text,action='',i='sun'){return `<div class="empty"><div class="empty-icon">${icon(i)}</div><p>${esc(text)}</p>${action}</div>`}
+function panel(title,body,action='',full=false){return `<section class="panel${full?' full':''}"><div class="panel-head"><h2>${esc(title)}</h2>${action}</div>${body}</section>`}
+function meta(r){let a=r.areaIds.map(id=>area(id)?.name).filter(Boolean);let rel=r.relatedIds.map(byId).filter(Boolean).map(x=>x.title);return [r.type!=='inbox'?cap(r.status):'',r.due?'Due '+fmt(r.due)+(r.dueTime?' '+r.dueTime:''):'',r.reminders?.length?r.reminders.length+' reminder'+(r.reminders.length===1?'':'s'):'',r.scheduled?'Scheduled '+fmt(r.scheduled)+(r.scheduled.includes('T')?' '+r.scheduled.slice(11,16):''):'',a[0],a.length>1?`+${a.length-1} areas`:'',rel[0],r.priority&&r.priority!=='none'?cap(r.priority)+' priority':''].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('<span>·</span>')}
+function row(r,{context=false}={}){let done=['done','completed'].includes(r.status),can=['task','milestone','event'].includes(r.type);let detail=false;let progress=r.type==='project'||r.type==='goal'?progressOf(r):null;let recurrence=r.type==='recurring'?(r.mode==='frequency_target'?`${M.tally(r)} / ${r.target||1} this ${r.unit||'week'}`:`Next: ${fmt(r.nextDate)||'not scheduled'}`):'';return `<div class="rowitem ${done?'done':''}">${can?btn(done?icon('check'):'','complete','check'+(done?' checked':''),`data-id="${attr(r.id)}" aria-label="${done?'Reopen':'Complete'} ${attr(r.title)}"`):`<span class="rowicon">${icon(r.type)}</span>`}<button type="button" class="item-body" data-act="${detail?'nav':'edit'}" ${detail?`data-v="item:${attr(r.id)}"`:`data-id="${attr(r.id)}"`}><span class="item-title">${esc(r.title)}</span><span class="item-meta">${context?`<span class="tag">${esc(M.types[r.type])}</span>`:''}${meta(r)}${recurrence?`<span>${esc(recurrence)}</span>`:''}${progress!==null?`<span>${progress}%</span>`:''}</span>${progress!==null?`<div class="progress" aria-label="${progress}%"><span style="width:${progress}%"></span></div>`:''}</button>${r.type==='inbox'?btn('Classify','edit','outline',`data-id="${attr(r.id)}"`):ib('more','edit','Edit record',`data-id="${attr(r.id)}"`)}</div>`}
+function progressOf(r){if(r.progress!==null&&r.progress!==undefined&&r.progress!=='')return Math.max(0,Math.min(100,Number(r.progress)||0));let linked=M.linked(db,r.id).filter(x=>['task','milestone'].includes(x.type));return linked.length?Math.round(linked.filter(x=>x.status==='done').length/linked.length*100):null}
+function rows(rs,text='Nothing here yet.'){return rs.length?rs.map(r=>row(r)).join(''):empty(text,'','task')}
+function areaTiles(){return `<div class="area-grid">${db.areas.map(a=>go('area:'+a.id,`<span class="area-tile-emoji">${esc(a.emoji||M.defaultEmoji(a.name))}</span><span class="name">${esc(a.name)}</span><small>${a.status==='unknown'?'—':esc(M.states[a.status])}</small>`,'area-tile')).join('')}</div><p class="note">${dot('on_track')} On track &nbsp; ${dot('needs_attention')} Needs attention &nbsp; ${dot('intentionally_inactive')} Inactive &nbsp; ${dot('unknown')} Unknown</p>`}
+function attentionRows(limit=Infinity){let a=M.attention(db).slice(0,limit);return a.length?a.map(x=>`<div class="attention">${dot(x.severity?'needs_attention':'unknown')}${btn(`<strong>${esc(x.title)}</strong><small>${esc(x.reason)}</small>`,x.kind==='area'?'nav':'edit','',x.kind==='area'?`data-v="area:${attr(x.id)}"`:`data-id="${attr(x.id)}"`)}${ib('clock','snooze','Snooze for 7 days',`data-key="${attr(x.key)}"`)}</div>`).join(''):empty('No attention signals right now.','','check')}
+function agenda(es,limit=Infinity){return es.slice(0,limit).map(e=>`<div class="rowitem"><span class="rowicon">${icon(e.kind==='deadline'?'flag':e.kind==='event'?'calendar':e.kind==='recurring'?'recurring':'clock')}</span><button type="button" class="item-body" data-act="edit" data-id="${attr(e.id)}"><span class="item-title">${esc(e.title)}</span><span class="item-meta">${fmt(e.date)} ${esc(e.time)} · ${cap(e.kind==='work'?'Scheduled work':e.kind)}</span></button></div>`).join('')||empty('Nothing scheduled.','','calendar')}
+function dashboard(){const t=today(),z=db.settings.zones,ts=openItems('task').filter(r=>r.scheduled?.slice(0,10)===t||r.due?.slice(0,10)===t),es=M.calendar(db),tod=es.filter(e=>e.date===t&&!ts.some(r=>r.id===e.id)),up=es.filter(e=>e.date>t),ps=openItems('project').filter(r=>r.status==='active');return heading('Your workspace','A little clarity for everything that matters.',btn(icon('settings')+' Customize','customize','outline'),dateLong(t))+capture()+`<div class="dash-grid">${z.today?panel('Today',ts.length||tod.length?ts.map(r=>row(r)).join('')+(tod.length?agenda(tod):''):empty('Nothing planned for today.',btn(icon('plus')+' Add a task','new','',`data-type="task" data-date="${t}"`)),go('tasks','View tasks '+icon('arrow'))):''}${z.attention?panel('Needs attention',attentionRows(4),go('attention','View all '+icon('arrow'))):''}${z.upcoming?panel('Upcoming',agenda(up,4),go('calendar','Calendar '+icon('arrow'))):''}${z.projects?panel('Active projects',ps.length?ps.slice(0,4).map(r=>row(r)).join(''):empty('No active projects yet.',btn(icon('plus')+' Create a project','new','','data-type="project"'),'project'),go('projects','View projects '+icon('arrow'))):''}${z.areas?panel('Life overview',areaTiles(),go('areas','Manage areas '+icon('arrow')),true):''}</div>`}
+function taskSectionTabs(){return `<div class="tabs task-section-tabs" aria-label="Task categories">${btn('Tasks','task-section',taskSection==='tasks'?'active':'','data-val="tasks"')}${btn('Recurring activities','task-section',taskSection==='recurring'?'active':'','data-val="recurring"')}</div>`}
+function recurringList(areaId=null){let rs=items('recurring');if(areaId){const ids=new Set(M.contextual(db,areaId).map(r=>r.id));rs=rs.filter(r=>ids.has(r.id))}else if(filterArea){const ids=new Set(M.contextual(db,filterArea).map(r=>r.id));rs=rs.filter(r=>ids.has(r.id))}return rs.sort((a,b)=>(a.nextDate||'9999').localeCompare(b.nextDate||'9999')||a.title.localeCompare(b.title))}
+function tasksPage(){const tabs=taskSectionTabs();if(taskSection==='recurring'){const rs=recurringList();return heading('Tasks','One-off tasks and recurring activities in one workspace.',newBtn('recurring','New recurring activity',filterArea?`data-area="${attr(filterArea)}"`:''))+tabs+`<div class="toolbar"><select id="filterArea" aria-label="Filter recurring activities by life area">${options([['','All life areas'],...db.areas.map(a=>[a.id,`${a.emoji||''} ${a.name}`])],filterArea)}</select><span class="muted">${rs.length} recurring activities</span></div>${panel('Recurring activities',rows(rs,'No recurring activities in this view.'))}`}
+let rs=items('task'),t=today();if(taskFilter==='Today')rs=rs.filter(r=>M.open(r)&&(r.scheduled?.slice(0,10)===t||r.due?.slice(0,10)===t));if(taskFilter==='Upcoming')rs=rs.filter(r=>M.open(r)&&(r.scheduled?.slice(0,10)>t||r.due?.slice(0,10)>t));if(taskFilter==='Overdue')rs=rs.filter(r=>M.open(r)&&r.due&&r.due.slice(0,10)<t);if(taskFilter==='Waiting')rs=rs.filter(r=>r.status==='waiting');if(taskFilter==='Someday')rs=rs.filter(r=>r.status==='someday');if(taskFilter==='Inbox')rs=rs.filter(r=>!r.areaIds.length&&!r.relatedIds.length&&!r.due&&!r.scheduled&&M.open(r));if(taskFilter==='Completed')rs=rs.filter(r=>r.status==='done');if(filterArea)rs=rs.filter(r=>M.contextual(db,filterArea).some(x=>x.id===r.id));if(filterProject)rs=rs.filter(r=>r.relatedIds.includes(filterProject));rs.sort((a,b)=>sort==='Deadline'?(a.due||'9999').localeCompare(b.due||'9999'):sort==='Title'?a.title.localeCompare(b.title):sort==='Priority'?(['high','medium','low','none'].indexOf(a.priority||'none')-['high','medium','low','none'].indexOf(b.priority||'none')):b.updatedAt.localeCompare(a.updatedAt));return heading('Tasks','All tasks across your life areas.',newBtn('task','New task',filterArea?`data-area="${attr(filterArea)}"`:''))+tabs+`<form id="taskQuick" class="capture">${icon('plus')}<input name="title" required placeholder="Add a task…" aria-label="New task title"><button type="submit" class="primary">Add task</button></form><div class="tabs">${['All tasks','Today','Upcoming','Overdue','Inbox','Waiting','Someday','Completed'].map(x=>btn(x,'task-filter',taskFilter===x?'active':'',`data-val="${x}"`)).join('')}</div><div class="toolbar"><select id="filterArea" aria-label="Filter by life area">${options([['','All life areas'],...db.areas.map(a=>[a.id,`${a.emoji||''} ${a.name}`])],filterArea)}</select><select id="filterProject" aria-label="Filter by project">${options([['','All projects'],...items('project').map(a=>[a.id,a.title])],filterProject)}</select><select id="sort" aria-label="Sort tasks">${options(['Recently updated','Deadline','Priority','Title'].map(x=>[x,x]),sort)}</select><span class="muted">${rs.length} tasks</span></div>${panel('All tasks',rows(rs,'No tasks in this view.'))}`}
+function options(arr,selected){return arr.map(([v,l])=>`<option value="${attr(v)}" ${(Array.isArray(selected)?selected.includes(v):selected===v)?'selected':''}>${esc(l)}</option>`).join('')}
+function listPage(type,title,sub){let rs=items(type);if((type==='project'||type==='goal')&&projectStatus)rs=rs.filter(r=>r.status===projectStatus);if((type==='project'||type==='goal')&&filterArea)rs=rs.filter(r=>M.contextual(db,filterArea).some(x=>x.id===r.id));return heading(title,sub,newBtn(type,'New '+type,filterArea?`data-area="${attr(filterArea)}"`:''))+((type==='project'||type==='goal')?`<div class="toolbar"><select id="projectStatus" aria-label="Filter by status">${options([['','All statuses'],...M.statuses[type].map(s=>[s,cap(s)])],projectStatus)}</select><select id="filterArea" aria-label="Filter by life area">${options([['','All life areas'],...db.areas.map(a=>[a.id,`${a.emoji||''} ${a.name}`])],filterArea)}</select><span class="muted">${rs.length} ${title.toLowerCase()}</span></div>`:'')+panel(title,rs.length?rs.map(r=>row(r)).join(''):empty('Nothing here yet.',newBtn(type),type))}
+function areaPage(a){if(!a)return heading('Area not found');const rs=M.contextual(db,a.id).filter(r=>!M.retiredTypes.includes(r.type)),core=[['goal','Goals','goal','Desired outcomes and ambitions.'],['project','Projects','project','Finite undertakings and meaningful outcomes.'],['task','Tasks','task','Actionable next steps and work.'],['reference','Info Vault','reference','Notes, resources, documents and ideas.']];const cards=core.map(([type,label,ico,desc])=>{const count=type==='reference'?rs.filter(r=>['reference','interest'].includes(r.type)).length:type==='task'?rs.filter(r=>['task','recurring'].includes(r.type)).length:rs.filter(r=>r.type===type).length;return btn(`<span class="area-workspace-icon">${icon(ico)}</span><span class="area-workspace-copy"><strong>${label}</strong><small>${desc}</small></span><span class="area-workspace-count">${count}</span>`,'nav','area-workspace-card',`data-v="area-items:${attr(a.id)}:${type}"`)}).join('');const otherTypes=['event','milestone'];const other=rs.filter(r=>otherTypes.includes(r.type));let html=heading(`${a.emoji||M.defaultEmoji(a.name)} ${a.name}`,"Explore this area's goals, projects, tasks and Info Vault.",btn(icon('plus')+' Add task','new','primary',`data-type="task" data-area="${attr(a.id)}"`),'Life area')+`<div class="detail-top"><span class="status">${dot(a.status)} ${esc(M.states[a.status])}</span>${btn('Edit area','edit-area','outline',`data-id="${attr(a.id)}"`)}${btn('Mark reviewed','area-review','outline',`data-id="${attr(a.id)}"`)}<span class="muted">${rs.length} linked records</span></div>${a.description?`<p class="description">${esc(a.description)}</p>`:''}<p class="note">${a.reviewedAt?'Last reviewed '+fmt(a.reviewedAt):'Not reviewed yet'}${a.reviewDays?' · Review every '+a.reviewDays+' days':''}</p><div class="area-workspace-grid">${cards}</div>`;if(other.length)html+=`<div class="section" style="margin-top:24px">${panel('Other linked items',other.map(r=>row(r,{context:true})).join(''))}</div>`;return html}
+function areasPage(){return heading('Life areas','Manage your life areas. Every area in your workspace automatically appears in the sidebar.',btn(icon('plus')+' Add area','new-area','primary'))+panel('Your life landscape',db.areas.map((a,i)=>`<div class="area-card"><span class="area-card-emoji">${esc(a.emoji||M.defaultEmoji(a.name))}</span>${go('area:'+a.id,`<span><h3>${esc(a.name)}</h3><small>${esc(M.states[a.status])} · ${M.contextual(db,a.id).length} linked items · Shown in sidebar</small></span>`,'area-title')}<span class="area-order">${btn('↑','area-move','iconbtn',`data-id="${attr(a.id)}" data-dir="-1" aria-label="Move up" ${i===0?'disabled':''}`)}${btn('↓','area-move','iconbtn',`data-id="${attr(a.id)}" data-dir="1" aria-label="Move down" ${i===db.areas.length-1?'disabled':''}`)}</span>${ib('more','edit-area','Edit area',`data-id="${attr(a.id)}"`)}</div>`).join('')||empty('No life areas yet. Add one to start organizing your workspace.',btn(icon('plus')+' Add area','new-area','primary')))+`<p class="note">The sidebar is generated directly from your life-area records. Add, rename, reorder or delete an area here and the sidebar updates automatically.</p>`}
+function areaItemsPage(a,type){if(!a)return heading('Life area not found');const rs=M.contextual(db,a.id);const labels={goal:'Goals',project:'Projects',task:'Tasks',reference:'Info Vault'};const label=labels[type]||'Items';if(type==='task'){const recurring=taskSection==='recurring',list=rs.filter(r=>r.type===(recurring?'recurring':'task'));const add=recurring?newBtn('recurring','New recurring activity',`data-area="${attr(a.id)}"`):newBtn('task','New task',`data-area="${attr(a.id)}"`);let html=heading('Tasks',`Tasks and recurring activities within ${a.emoji||M.defaultEmoji(a.name)} ${a.name}.`,add,'Life area')+taskSectionTabs()+`<div class="detail-top">${go('area:'+a.id,icon('left')+' Area overview','outline')}<span class="status">${esc(a.name)}</span></div>`;html+=panel(recurring?'Recurring activities':'Tasks',rows(list,recurring?'No recurring activities in this life area yet.':'No tasks in this life area yet.'));return html}const add=type==='reference'?btn(icon('plus')+' New reference','new','primary',`data-type="reference" data-area="${attr(a.id)}"`):newBtn(type,'New '+(M.types[type]||'item').toLowerCase(),`data-area="${attr(a.id)}"`);let html=heading(label,`Within ${a.emoji||M.defaultEmoji(a.name)} ${a.name}`,add,'Life area')+`<div class="detail-top">${go('area:'+a.id,icon('left')+' Area overview','outline')}<span class="status">${esc(a.name)}</span></div>`;if(type==='reference'){const refs=rs.filter(r=>r.type==='reference'),ideas=rs.filter(r=>r.type==='interest');html+=panel('References',rows(refs,'No references saved in this life area.'),btn(icon('plus')+' Add reference','new','',`data-type="reference" data-area="${attr(a.id)}"`))+`<div class="section" style="margin-top:18px">${panel('Interests & possibilities',rows(ideas,'No interests or possibilities saved here.'),btn(icon('plus')+' Add idea','new','',`data-type="interest" data-area="${attr(a.id)}"`))}</div>`}else{const list=rs.filter(r=>r.type===type);html+=panel(label,rows(list,`No ${label.toLowerCase()} in this life area yet.`))}return html}
+function infoVaultPage(){let rs=items('reference'),ideas=items('interest');if(filterArea){const linked=new Set(M.contextual(db,filterArea).map(r=>r.id));rs=rs.filter(r=>linked.has(r.id));ideas=ideas.filter(r=>linked.has(r.id))}const filter=`<div class="toolbar"><select id="filterArea" aria-label="Filter Info Vault by life area">${options([['','All life areas'],...db.areas.map(a=>[a.id,`${a.emoji||''} ${a.name}`])],filterArea)}</select><span class="muted">${rs.length+ideas.length} records</span></div>`;return heading('Info Vault','References, resources, notes and possibilities across all life areas.',btn(icon('plus')+' New reference','new','primary',`data-type="reference" ${filterArea?`data-area="${attr(filterArea)}"`:''}`))+filter+panel('References',rows(rs,'No references saved yet.'),newBtn('reference','New reference',filterArea?`data-area="${attr(filterArea)}"`:''))+`<div class="section" style="margin-top:18px">${panel('Interests & possibilities',rows(ideas,'No interests or possibilities saved yet.'),newBtn('interest','New idea',filterArea?`data-area="${attr(filterArea)}"`:''))}</div>`}
+function itemPage(r){if(!r||M.retiredTypes.includes(r.type))return heading('Record not found');let related=M.linked(db,r.id).filter(x=>!M.retiredTypes.includes(x.type)),p=progressOf(r);let html=heading(r.title,'',btn('Edit '+M.types[r.type].toLowerCase(),'edit','outline',`data-id="${attr(r.id)}"`),M.types[r.type])+`<div class="detail-top"><span class="status">${cap(r.status)}</span>${r.due?`<span class="status">Due ${fmt(r.due)}</span>`:''}${r.areaIds.map(id=>go('area:'+id,esc(area(id)?.name||''),'outline')).join('')}</div>${r.outcome?panel('Desired outcome',`<p class="description">${esc(r.outcome)}</p>`):''}${r.document?`<div class="document-preview">${RichDocument.toHtml(r.document.content)}</div>`:r.notes?`<p class="description">${esc(r.notes)}</p>`:''}`;if(['project','goal'].includes(r.type)){html+=`<div class="section">${p!==null?`<p class="note">Progress · ${p}%</p><div class="progress"><span style="width:${p}%"></span></div>`:''}<p class="note">Last meaningful update ${fmt(r.updatedAt)}</p></div>`}if(r.type==='recurring'){let freq=r.mode==='frequency_target',checklist=(r.checklist||'').split('\n').map(s=>s.trim()).filter(Boolean);html+=panel('Current cycle',`<p>${freq?`${M.tally(r)} of ${r.target||1} this ${esc(r.unit)}`:`Next occurrence · ${fmt(r.nextDate)||'Not set'} ${esc(r.time||'')}`}</p>${freq?`<div class="progress"><span style="width:${Math.min(100,100*M.tally(r)/(r.target||1))}%"></span></div>`:''}${r.mode==='periodic_checklist'?checklist.map((x,i)=>`<div class="review-line"><input type="checkbox" data-checklist="${i}" data-id="${attr(r.id)}" ${(r.checkDone||[]).includes(i)?'checked':''}><label>${esc(x)}</label></div>`).join(''):''}<div class="toolbar" style="margin-top:15px">${r.status==='active'?`${btn('Complete','recur','primary',`data-id="${attr(r.id)}" data-val="complete"`)}${btn('Skip','recur','outline',`data-id="${attr(r.id)}" data-val="skip"`)}${!freq?btn('Reschedule','reschedule','outline',`data-id="${attr(r.id)}"`):''}`:''}${btn(r.status==='active'?'Pause':'Resume','pause-recur','outline',`data-id="${attr(r.id)}"`)}</div>`)+`<div class="section" style="margin-top:18px">${panel('Activity history',(r.history||[]).length?[...r.history].reverse().map(x=>`<div class="rowitem"><span class="item-title">${cap(x.action)}</span><span class="spacer"></span><small>${fmt(x.date)}</small></div>`).join(''):empty('No activity logged yet.','','clock'))}</div>`}html+=`<div class="section" style="margin-top:18px">${panel('Linked items',related.length?related.map(x=>row(x,{context:true})).join(''):empty('No linked items yet.','','task'),btn(icon('plus')+' Add linked item','new','',`data-type="task" data-related="${attr(r.id)}"`))}</div>`;if(r.type==='project')html+=btn(icon('plus')+' Add milestone','new','outline',`data-type="milestone" data-related="${attr(r.id)}"`);return html}
+function calendarPage(){const d=M.date(calDay),m=d.getMonth(),y=d.getFullYear(),first=M.day(new Date(y,m,1)),start=calendarMode==='week'?M.add(calDay,-((d.getDay()+6)%7)):M.add(first,-((M.date(first).getDay()+6)%7)),n=calendarMode==='week'?7:Math.ceil((((M.date(first).getDay()+6)%7)+new Date(y,m+1,0).getDate())/7)*7,es=M.calendar(db);let label=calendarMode==='week'?`${fmt(start)} – ${fmt(M.add(start,6))}, ${y}`:d.toLocaleDateString(undefined,{month:'long',year:'numeric'});return heading('Calendar','Make time visible without scheduling everything.',newBtn('event','New event',`data-date="${calDay}"`))+`<div class="toolbar">${ib('left','cal-prev','Previous period')}${ib('right','cal-next','Next period')}${btn('Today','cal-today','outline')}<h2>${esc(label)}</h2><span class="spacer"></span>${['month','week','agenda'].map(x=>btn(cap(x),'cal-mode',calendarMode===x?'primary':'outline',`data-val="${x}"`)).join('')}</div>${calendarMode==='agenda'?panel('Agenda',agenda(es.filter(e=>e.date>=calDay))):`<div class="calendar">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<div class="weekday">${x}</div>`).join('')}${Array.from({length:n},(_,i)=>{let s=M.add(start,i),ds=es.filter(e=>e.date===s);return `<div class="day ${M.date(s).getMonth()!==m?'outside':''} ${s===today()?'today':''}">${btn(String(M.date(s).getDate()),'cal-day','',`data-date="${s}" aria-label="${dateLong(s)}"`)}${ds.map(e=>btn(esc((e.time?e.time+' ':'')+e.title),'edit','cal-item '+e.kind,`data-id="${attr(e.id)}" title="${attr(e.kind+': '+e.title)}"`)).join('')}</div>`}).join('')}</div>`}<p class="note">Event · <span style="color:#a66531">Deadline</span> · <span style="color:var(--accent)">Scheduled work</span> · Recurring occurrence</p>`}
+function rightPanel(){const t=today(),d=M.date(t),first=M.day(new Date(d.getFullYear(),d.getMonth(),1)),offset=(M.date(first).getDay()+6)%7,n=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),es=M.calendar(db);return `<aside class="right"><div class="panel-head"><h2>At a glance</h2>${ib('close','toggle-right','Close panel')}</div><div class="eyebrow">${d.toLocaleDateString(undefined,{month:'long',year:'numeric'})}</div><div class="mini-cal">${['M','T','W','T','F','S','S'].map(s=>`<span>${s}</span>`).join('')}${'<span></span>'.repeat(offset)}${Array.from({length:n},(_,i)=>{let s=M.add(first,i);return btn(String(i+1),'cal-day',(s===t?'today ':'')+(es.some(e=>e.date===s)?'has':''),`data-date="${s}" aria-label="${dateLong(s)}"`)}).join('')}</div><div class="right-section"><h3>Next on your calendar</h3>${agenda(es.filter(e=>e.date>=t),4)}</div></aside>`}
+function settingsPage(){return heading('Settings & backup','Your data belongs to you.')+`<div class="settings-grid">${panel('Data & privacy',`<p class="description">${desktopMode?'Records are saved to a local file by the desktop launcher.':'Records are saved in this browser on this device.'} No account or cloud service is required. Export a backup before clearing browser storage or changing devices.</p><div class="toolbar">${btn('Export JSON','export','primary')}${btn('Restore backup','import','outline')}${btn('Export calendar (.ics)','export-cal','outline')}</div>${btn('Reset workspace','reset','danger')}`)}${panel('Attention preferences',`<div class="config-row"><label for="staleDays">Flag active projects after</label><input id="staleDays" type="number" min="1" max="365" value="${db.settings.staleDays}" style="width:75px"> days</div><div class="config-row"><label for="deadlineDays">Approaching deadline window</label><input id="deadlineDays" type="number" min="0" max="90" value="${db.settings.deadlineDays}" style="width:75px"> days</div>`)}${panel('Dashboard',Object.keys(db.settings.zones).map(k=>`<div class="config-row"><label><input type="checkbox" data-zone="${k}" ${db.settings.zones[k]?'checked':''}>${cap(k==='areas'?'Life overview':k)}</label></div>`).join(''))}${panel('Archived records',db.items.filter(r=>!M.active(r)&&!M.retiredTypes.includes(r.type)).map(r=>`<div class="rowitem"><span class="item-body">${esc(r.title)} <small>${esc(M.types[r.type])}</small></span>${btn('Restore','restore-item','outline',`data-id="${attr(r.id)}"`)}</div>`).join('')||empty('No archived items.'))}</div>`}
+function content(){if(view.startsWith('area-items:')){const [,id,type]=view.split(':');return areaItemsPage(area(id),type)}if(view.startsWith('area:'))return areaPage(area(view.slice(5)));if(view.startsWith('item:'))return itemPage(byId(view.slice(5)));switch(view){case'dashboard':return dashboard();case'tasks':return tasksPage();case'areas':return areasPage();case'projects':return listPage('project','Projects','All projects across your life areas.');case'goals':return listPage('goal','Goals','All goals across your life areas.');case'inbox':return heading('Inbox','Capture first. Organize when you are ready.')+capture()+panel('Unclassified items',rows(items('inbox'),'Your inbox is clear.'));case'calendar':return calendarPage();case'attention':return heading('Attention','Signals, not judgments.')+panel('Items to review',attentionRows());case'settings':return settingsPage();case'alerts':return alertsPage();case'reference':return infoVaultPage();default:return dashboard()}}
+function render(){const left=db.settings.left,right=db.settings.right;$('#app').innerHTML=`<div class="shell ${left?'':'no-left'} ${right?'':'no-right'} ${mobileNav?'mobile-nav':''} ${showRight?'show-right':''}">${sidebar()}<main class="main"><header class="topbar">${ib('menu','toggle-left','Toggle navigation') }<span class="crumb">${esc(titleView())}</span><span class="spacer"></span>${btn(`${icon('search')}<span class="search-label">Search</span><span class="key">Ctrl K</span>`,'search','search')}${ib('plus','quick-capture','Quick capture')}${ib('bell','nav','Reminders & alerts','data-v="alerts"')}${ib('panel','toggle-right','Toggle contextual panel')}</header><div class="content">${loadError?`<p class="error">${esc(loadError)} ${go('settings','Open settings')}</p>`:''}${content()}</div></main>${right||showRight?rightPanel():''}</div>`}
+const modal=$('#modal'),editor=$('#editor');
+function openModal(title,body,actions='',context={}){
+  clearTimeout(documentSaveTimer);documentDirty=false;editorContext=context;
+  const isDocument=context.kind==='record';
+  modal.classList.toggle('document-modal',isDocument);editor.classList.toggle('document-form',isDocument);
+  editor.innerHTML=`<div class="modal-head ${isDocument?'document-head':''}"><h2>${esc(title)}</h2>${ib('close','close-modal','Close')}</div>${body}${actions?`<div class="modal-actions ${isDocument?'document-actions':''}">${actions}</div>`:''}`;
+  if(!modal.open)modal.showModal();
+  if(isDocument) requestAnimationFrame(()=>editor.elements.title?.focus());
+}
+modal.addEventListener('cancel',e=>{if(editorContext?.kind==='record'&&!flushDocumentSave())e.preventDefault()});
+modal.addEventListener('close',()=>{clearTimeout(documentSaveTimer);const wasRecord=editorContext?.kind==='record';editorContext=null;documentDirty=false;modal.classList.remove('document-modal');editor.classList.remove('document-form');if(wasRecord)render()});
+document.addEventListener('mousedown',e=>{if(e.target.closest?.('.rich-toolbar button'))e.preventDefault()});
+const field=(label,content,full=false)=>`<label class="${full?'full':''}">${esc(label)}${content}</label>`,inp=(name,value='',type='text',extra='')=>`<input name="${name}" type="${type}" value="${attr(value??'')}" ${extra}>`,sel=(name,opts,value,extra='')=>`<select name="${name}" ${extra}>${options(opts,value)}</select>`,ta=(name,value='',rows=3)=>`<textarea name="${name}" rows="${rows}">${esc(value||'')}</textarea>`,saveBtn='<button type="submit" class="primary">Save</button>',cancelBtn=btn('Cancel','close-modal','outline');
+function documentPropertyChip(key,label,value,content,wide=false){
+  return `<details class="document-property-chip ${wide?'wide':''}" data-property="${attr(key)}"><summary class="property-chip" aria-label="Edit ${attr(label)}" title="Edit ${attr(label)}"><span class="property-chip-label">${esc(label)}</span><strong class="property-chip-value">${esc(value)}</strong><span class="property-chip-chevron" aria-hidden="true">⌄</span></summary><div class="property-popover ${wide?'property-popover-wide':''}" role="group" aria-label="${attr(label)}">${content}</div></details>`;
+}
+function documentDateValue(r,t){
+  if(t==='task')return r.due?'Due '+fmt(r.due):r.scheduled?'Scheduled '+fmt(r.scheduled):'Add date';
+  if(t==='event')return r.scheduled?fmt(r.scheduled):'Add date';
+  if(t==='recurring')return r.mode==='frequency_target'?'Frequency based':r.nextDate?fmt(r.nextDate):'Add date';
+  return r.due?fmt(r.due):'Add date';
+}
+function documentPropertyChips(r,t,status,typeOptions,statuses){
+  let chips='';
+  chips+=documentPropertyChip('type','Item type',M.types[t],`<div class="modal-fields">${field('Item type',sel('type',typeOptions,t),true)}</div>`);
+  chips+=documentPropertyChip('status','Status',cap(status),`<div class="modal-fields">${field('Status',sel('status',statuses.map(s=>[s,cap(s)]),status),true)}</div>`);
+  let dateFields='';
+  if(t==='task')dateFields=field('Deadline',inp('due',r.due?.slice(0,10),'date'))+field('Deadline time (optional)',inp('dueTime',r.dueTime||'','time'))+field('Scheduled work',inp('scheduled',r.scheduled?(r.scheduled.includes('T')?r.scheduled.slice(0,16):r.scheduled+'T09:00'):'','datetime-local'),true);
+  else if(['project','goal','milestone'].includes(t))dateFields=field(t==='goal'?'Target date':'Deadline',inp('due',r.due?.slice(0,10),'date'),true);
+  else if(t==='event')dateFields=field('Event date and time',inp('scheduled',r.scheduled?(r.scheduled.includes('T')?r.scheduled.slice(0,16):r.scheduled+'T09:00'):'','datetime-local'),true);
+  else if(t==='recurring'&&r.mode!=='frequency_target')dateFields=field('Next occurrence',inp('nextDate',r.nextDate||today(),'date','required'))+field('Time (optional)',inp('time',r.time||'','time'));
+  if(dateFields)chips+=documentPropertyChip('date','Date',documentDateValue(r,t),`<div class="modal-fields">${dateFields}</div>`);
+  if(t==='task')chips+=documentPropertyChip('priority','Priority',r.priority&&r.priority!=='none'?cap(r.priority):'None',`<div class="modal-fields">${field('Priority',sel('priority',[['none','None'],['low','Low'],['medium','Medium'],['high','High']],r.priority||'none'),true)}</div>`);
+  const reminderCount=(r.reminders||[]).length;
+  chips+=documentPropertyChip('reminder','Reminder',reminderCount?`${reminderCount} set`:'Add',reminderEditor(r,true));
+  let moreProps='';
+  if(['project','goal'].includes(t))moreProps+=field('Desired outcome',ta('outcome',r.outcome),true)+field('Manual progress % (optional)',inp('progress',r.progress??'','number','min="0" max="100"'));
+  if(t==='recurring'){
+    const mode=r.mode||'calendar';
+    moreProps+=field('Recurrence model',sel('mode',[['calendar','Calendar recurrence'],['frequency_target','Frequency target'],['periodic_checklist','Periodic checklist']],mode),true);
+    if(mode==='frequency_target')moreProps+=field('Times per period',inp('target',r.target||3,'number','min="1" max="1000" required'))+field('Period',sel('unit',[['week','Week'],['month','Month'],['year','Year']],r.unit||'week'));
+    else moreProps+=field('Repeat every',inp('interval',r.interval||1,'number','min="1" max="365" required'))+field('Unit',sel('unit',[['day','Days'],['week','Weeks'],['month','Months'],['year','Years']],r.unit||'week'));
+    if(mode==='periodic_checklist')moreProps+=field('Checklist (one item per line)',ta('checklist',r.checklist),true);
+  }
+  moreProps+=`<details class="document-subsection" ${(r.areaIds.length||r.relatedIds.length)?'open':''}><summary>Relationships</summary><div class="modal-fields">${field('Life areas (select one or more)',sel('areaIds',db.areas.map(a=>[a.id,a.name]),r.areaIds,'multiple size="5"'),true)}${field('Related records (select one or more)',sel('relatedIds',getItems().filter(x=>x.id!==r.id&&x.type!=='inbox').map(x=>[x.id,`${M.types[x.type]} · ${x.title}`]),r.relatedIds,'multiple size="5"'),true)}<p class="note">Use Ctrl / Cmd to select multiple entries on desktop.</p></div></details>`;
+  moreProps+=`<div class="modal-fields document-extra-fields"><label class="inline-check full"><input name="flag" type="checkbox" ${r.flag?'checked':''}> Flag for attention</label></div>`;
+  if(['project','goal','recurring'].includes(t))moreProps+=`<div class="full document-open-details">${btn('Open full details & linked items','nav','outline',`data-v="item:${attr(r.id)}"`)}</div>`;
+  chips+=documentPropertyChip('more','More','Properties',`<div class="modal-fields property-more-fields">${moreProps}</div>`,true);
+  return `<div class="document-property-bar" aria-label="Item properties">${chips}</div>`;
+}
+function documentToolbar(){const tool=(label,command,title,value='')=>btn(label,'doc-command','doc-tool',`data-command="${command}" ${value?`data-value="${value}"`:''} title="${title}" aria-label="${title}"`);return `<div class="rich-toolbar" role="toolbar" aria-label="Document formatting">${tool('<strong>B</strong>','bold','Bold')}${tool('<em>I</em>','italic','Italic')}${tool('<u>U</u>','underline','Underline')}<span class="tool-divider"></span>${tool('H1','formatBlock','Heading 1','h1')}${tool('H2','formatBlock','Heading 2','h2')}${tool('H3','formatBlock','Heading 3','h3')}<span class="tool-divider"></span>${tool('• List','insertUnorderedList','Bullet list')}${tool('1. List','insertOrderedList','Numbered list')}<span class="tool-divider"></span>${tool('↶','undo','Undo')}${tool('↷','redo','Redo')}</div>`;}
+function recordEditor(type,id=null,preset={},draft=null){
+  const original=id?byId(id):null,r=draft||original||M.make(type,'',{...preset});let t=type||r.type;
+  const statuses=M.statuses[t],status=statuses.includes(r.status)?r.status:statuses[0];
+  const typeOptions=Object.entries(M.visibleTypes);if(M.retiredTypes.includes(t))typeOptions.push([t,M.types[t]]);
+  const initialDoc=RichDocument.normalizeDocument(r.document?.content|| (r.notes?RichDocument.fromText(r.notes):RichDocument.empty()));
+  const areaNames=(r.areaIds||[]).map(id=>area(id)?.name).filter(Boolean);
+  const crumb=M.types[t]+(areaNames.length?' · '+areaNames.join(', '):'');
+  const propertyChips=documentPropertyChips(r,t,status,typeOptions,statuses);
+  const body=`<div class="document-workspace"><div class="document-scroll"><div class="document-canvas"><div class="document-kicker">${icon(t)}<span>${esc(crumb)}</span></div><input class="document-title-input" name="title" type="text" value="${attr(r.title)}" placeholder="Untitled" required aria-label="Item title" autocomplete="off">${propertyChips}<div class="document-editor-label">Description</div>${documentToolbar()}<div id="richEditor" class="rich-editor" contenteditable="true" role="textbox" aria-label="Document content" aria-multiline="true" spellcheck="true">${RichDocument.toHtml(initialDoc)}</div></div></div></div>`;
+  const actions=`<span id="docSaveStatus" class="doc-save-status" role="status" aria-live="polite">${id?'All changes saved':'Changes save automatically'}</span>${id?btn('Archive','archive','danger',`data-id="${attr(id)}"`)+btn('Delete','delete','danger',`data-id="${attr(id)}"`):''}<button type="submit" class="primary">Save & close</button>`;
+  openModal(crumb,body,actions,{kind:'record',id,type:t,preset,draft:r});
+}
+
+function formRecord(){
+  const f=new FormData(editor),r={...editorContext.draft};
+  for(const k of ['title','type','status','notes','due','dueTime','scheduled','priority','outcome','mode','unit','nextDate','time','checklist'])if(f.has(k))r[k]=String(f.get(k)).trim();
+  for(const k of ['progress','reviewDays','target','interval'])if(f.has(k))r[k]=f.get(k)===''?null:Number(f.get(k));
+  for(const k of ['areaIds','relatedIds'])if(editor.elements[k])r[k]=f.getAll(k);
+  if(editor.elements.flag)r.flag=f.has('flag');
+  const surface=$('#richEditor');if(surface)r.document={schemaVersion:1,content:RichDocument.fromHtml(surface.innerHTML)};
+  r.reminders=reminderDraft(r);return r;
+}
+function setDocumentSaveState(message,state=''){const el=$('#docSaveStatus');if(el){el.textContent=message;el.dataset.state=state;}}
+function refreshDocumentPropertyChips(){if(editorContext?.kind!=='record')return;try{const r=formRecord(),t=editorContext.type;const set=(key,value)=>{const el=$(`[data-property=\"${key}\"] .property-chip-value`);if(el)el.textContent=value};set('type',M.types[r.type]||cap(r.type));set('status',cap(r.status));if($('[data-property=\"date\"]'))set('date',documentDateValue(r,t));if(t==='task')set('priority',r.priority&&r.priority!=='none'?cap(r.priority):'None');const n=(r.reminders||[]).length;set('reminder',n?`${n} set`:'Add')}catch(e){console.warn('Could not refresh item properties:',e)}}
+function reminderIssueFor(a,r,ctx){if(a.anchor==='custom'&&!Number.isFinite(new Date(a.at).getTime()))return 'Complete the specific date & time or remove the unfinished reminder.';if(a.anchor==='due'&&!r.due)return 'A deadline-based reminder needs a deadline date.';if(a.anchor==='scheduled'&&!r.scheduled)return 'A scheduled-time reminder needs a scheduled date and time.';if(a.anchor==='occurrence'&&(ctx.type!=='recurring'||r.mode==='frequency_target'||!r.nextDate))return 'A recurring-occurrence reminder needs a calendar-based next occurrence.';return '';}
+function reminderIssue(r,ctx=editorContext){for(const a of r.reminders||[]){const issue=reminderIssueFor(a,r,ctx);if(issue)return issue}return '';}
+function saveRecordDraft(force=false){
+  if(editorContext?.kind!=='record')return true;
+  if(!documentDirty&&!force)return true;
+  const ctx=editorContext,r=formRecord(),title=String(r.title||'').trim();
+  if(!title){setDocumentSaveState('Add a title to save','pending');return false;}
+  const reminderProblem=reminderIssue(r,ctx);if(reminderProblem){if(force){toast(reminderProblem);setDocumentSaveState('Finish the reminder to save','pending');return false;}r.reminders=(r.reminders||[]).filter(a=>!reminderIssueFor(a,r,ctx));}
+  r.title=title;r.type=ctx.type||r.type;
+  const old=ctx.id?byId(ctx.id):null;
+  if(old){
+    if(old.type!==r.type){for(const k of ['due','dueTime','scheduled','priority','outcome','progress','mode','unit','nextDate','time','checklist','target','interval','reviewDays'])if(!editor.elements[k])delete r[k];}
+    r.relatedIds=[...new Set([...(r.relatedIds||[]),...(old.relatedIds||[]).filter(x=>M.retiredTypes.includes(byId(x)?.type)||!M.active(byId(x)||{archived:true}))])];
+  }
+  r.status=M.statuses[r.type].includes(r.status)?r.status:M.statuses[r.type][0];
+  if(r.status==='done'&&!r.completedAt)r.completedAt=M.now();if(r.status!=='done')r.completedAt=null;
+  r.updatedAt=M.now();
+  const next=JSON.parse(JSON.stringify(db));const index=next.items.findIndex(x=>x.id===r.id);
+  if(index>=0)next.items[index]=r;else next.items.push(r);
+  if(persist(next)){ctx.id=r.id;ctx.type=r.type;ctx.draft=r;documentDirty=false;const time=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});setDocumentSaveState(reminderProblem?'Saved at '+time+' · finish reminder':'Saved at '+time,reminderProblem?'pending':'saved');return true;}
+  setDocumentSaveState('Save failed · retrying','error');return false;
+}
+function scheduleDocumentSave(){
+  if(editorContext?.kind!=='record')return;
+  documentDirty=true;refreshDocumentPropertyChips();setDocumentSaveState('Unsaved changes…','pending');clearTimeout(documentSaveTimer);
+  documentSaveTimer=setTimeout(()=>{if(!saveRecordDraft())documentSaveTimer=setTimeout(()=>saveRecordDraft(),1800);},850);
+}
+function flushDocumentSave(){
+  clearTimeout(documentSaveTimer);documentSaveTimer=null;
+  if(editorContext?.kind!=='record')return true;
+  const current=formRecord(),problem=reminderIssue(current,editorContext);if(problem){toast(problem);setDocumentSaveState('Finish the reminder to close','pending');return false;}
+  if(!documentDirty)return true;
+  const title=String(editor.elements.title?.value||'').trim(),surface=$('#richEditor');
+  if(!title&&editorContext.id==null){if(!surface||RichDocument.isEmpty(RichDocument.fromHtml(surface.innerHTML)))return true;return confirm('This document has no title and cannot be saved. Discard this untitled draft?')}
+  return saveRecordDraft();
+}
+// The PWA update prompt calls the same save/close path used by the editor.
+globalThis.LIFE_PREPARE_FOR_UPDATE = () => flushDocumentSave();
+function runDocumentCommand(command,value=''){
+  const surface=$('#richEditor');if(!surface)return;
+  surface.focus();
+  try{document.execCommand(command,false,value||null);}catch(e){console.warn('Document command unavailable:',command,e);toast('This formatting command is not available in this browser.');}
+  scheduleDocumentSave();
+}
+function areaEditor(id){let a=area(id)||{name:'',emoji:'🌱',description:'',status:'unknown',reviewDays:0};const emojiGroups=[['Suggested',['💪','🧠','💼','📚','🌱','✨','💰','❤️','🫶','🏠','🎨','🧘','✈️','💻','📦','🚀']],['Health & wellbeing',['🏃','🚴','🧘','🥗','🩺','🌿','😴']],['Work & learning',['💼','📈','🧑‍💻','📖','🎓','🧪','🛠️']],['People & home',['❤️','👨‍👩‍👧‍👦','🫶','🏡','🐾','🤝']],['Creativity & experiences',['🎨','🎵','📷','🎮','✈️','🌍','🏕️']],['Money & technology',['💰','💳','🏦','💻','📱','🔐','⚙️']]];const picker=emojiGroups.map(([group,emojis])=>`<div class="emoji-group"><small>${group}</small><div class="emoji-grid">${emojis.map(e=>btn(e,'choose-area-emoji','emoji-choice'+(e===(a.emoji||'🌱')?' selected':''),`data-val="${attr(e)}" aria-label="Choose ${e}"`)).join('')}</div></div>`).join('');openModal(id?'Edit life area':'New life area',`<div class="modal-fields">${field('Name',inp('name',a.name,'text','required autofocus'),true)}${field('Emoji icon',inp('emoji',a.emoji||M.defaultEmoji(a.name),'text','maxlength="8" placeholder="Choose or paste an emoji"'),true)}<div class="emoji-picker full">${picker}<p class="note">Uses standard Unicode emoji supported by your device. You can also paste any emoji into the field above.</p></div>${field('Status',sel('status',Object.entries(M.states),a.status))}${field('Review every N days (0 = none)',inp('reviewDays',a.reviewDays||0,'number','min="0" max="3650"'))}${field('Description / notes',ta('description',a.description),true)}</div>`,`${id?btn('Delete area','delete-area','danger',`data-id="${attr(id)}"`):''}${cancelBtn}${saveBtn}`,{kind:'area',id})}
+function deleteAreaPrompt(id){const a=area(id);if(!a)return;const direct=db.items.filter(r=>r.areaIds.includes(id)),linked=M.contextual(db,id);openModal('Delete life area',`<p class="description">Delete <strong>${esc(a.emoji||'📦')} ${esc(a.name)}</strong>? This area has ${direct.length} directly assigned records and ${linked.length} records visible through its relationships. Records will not be deleted; only this area association will be removed.</p><div class="modal-fields">${field('Move directly assigned records to',sel('destinationArea',[['','Leave records unassigned'],...db.areas.filter(x=>x.id!==id).map(x=>[x.id,`${x.emoji||''} ${x.name}`])],''),true)}</div><p class="note">Other life-area associations and links between records will be preserved.</p>`,btn('Cancel','close-modal','outline')+btn('Delete area','confirm-delete-area','danger',`data-id="${attr(id)}"`),{kind:'delete-area',id})}
+function searchModal(){openModal('Search workspace','<input class="search-input" id="searchInput" placeholder="Search anything…" aria-label="Search workspace" autofocus><div id="searchResults" class="search-results"></div>','',{kind:'search'});searchResults('')}
+function searchResults(q){q=q.trim().toLowerCase();const as=db.areas.filter(a=>(a.name+' '+a.description).toLowerCase().includes(q)),rs=getItems().filter(r=>[r.title,r.notes,r.outcome,M.types[r.type]].join(' ').toLowerCase().includes(q));$('#searchResults').innerHTML=as.slice(0,20).map(a=>go('area:'+a.id,`${dot(a.status)} ${esc(a.name)}`)).join('')+rs.slice(0,100).map(r=>row(r,{context:true})).join('')||empty('No matches.')}
+function exportFile(name,data,type){let url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function exportCalendar(){let clean=s=>String(s).replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/[,;]/g,'\\$&');let out=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Life Workspace//EN'];for(const e of M.calendar(db)){let dt=e.date.replaceAll('-',''),time=e.time.replace(':','');out.push('BEGIN:VEVENT','UID:'+e.id+'-'+e.kind+'@life.local','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d{3}/g,''),time?'DTSTART:'+dt+'T'+time+'00':'DTSTART;VALUE=DATE:'+dt,'SUMMARY:'+clean(cap(e.kind)+': '+e.title),'END:VEVENT')}out.push('END:VCALENDAR');exportFile('life-calendar.ics',out.join('\r\n')+'\r\n','text/calendar')}
+function action(e){const b=e.target.closest('[data-act]');if(!b)return;const {act,id,v,type,val,date,key,dir}=b.dataset;switch(act){case'add-reminder':{let a={id:M.uid(),anchor:editor.elements.due?.value?'due':editor.elements.scheduled?.value?'scheduled':'custom',minutes:15,at:''};$('#reminderRows').insertAdjacentHTML('beforeend',reminderRow(a));scheduleDocumentSave();break}case'remove-reminder':b.closest('.reminder-edit').remove();scheduleDocumentSave();break;case'doc-command':runDocumentCommand(b.dataset.command,b.dataset.value||'');break;case'reminder-settings':toast('Save your record, then open Reminders & alerts using the bell in the top bar.');break;case'enable-notifications':enableNotifications();break;case'disable-notifications':disableNotifications();break;case'windows-notification-settings':windowsAlarmAction('/api/windows/settings','Windows notification settings opened.');break;case'silence-alarms':windowsAlarmAction('/api/alarms/silence',r=>r.stopped?`Stopped ${r.stopped} active alarm(s).`:'No active alarms.');break;case'test-notification':testNotification();break;case'desktop-diagnostics':runDesktopDiagnostics();break;case'agent-autostart':backgroundAgentAction(val==='true');break;case'agent-open-logs':openBackgroundAgentLogs();break;case'nav':if(modal.open){if(!flushDocumentSave())return;modal.close()}navigate(v);break;case'toggle-left':if(innerWidth<=720){mobileNav=!mobileNav;render()}else change(d=>d.settings.left=!d.settings.left,'');break;case'toggle-right':if(innerWidth<=1180){showRight=!showRight;render()}else change(d=>d.settings.right=!d.settings.right,'');break;case'new':recordEditor(type||'task',null,{areaIds:b.dataset.area?[b.dataset.area]:[],relatedIds:b.dataset.related?[b.dataset.related]:[],...(date?type==='event'?{scheduled:date+'T09:00'}:{scheduled:date}:{} )});break;case'edit':{let r=byId(id);if(r)recordEditor(r.type,id);break}case'close-modal':if(!flushDocumentSave())return;modal.close();break;case'quick-capture':openModal('Quick capture',`<label class="field">What is on your mind?${inp('title','','text','required autofocus placeholder="Capture anything…"')}</label>`,cancelBtn+'<button class="primary" type="submit">Capture to inbox</button>',{kind:'capture'});break;case'complete':{let r=byId(id);if(r)update(id,{status:r.status==='done'?(r.type==='task'||r.type==='milestone'?'not_started':'open'):'done',completedAt:r.status==='done'?null:M.now()});if(modal.open&&editorContext?.kind==='search')searchResults($('#searchInput').value);break}case'archive':if(!flushDocumentSave())return;if(confirm('Archive this record? Linked records will be kept.')){if(change(d=>{let r=d.items.find(x=>x.id===id);r.archived=true;r.updatedAt=M.now()},'Archived')){modal.close();if(view==='item:'+id)navigate('dashboard')}}break;case'delete':if(confirm('Permanently delete this record? Related records will remain; their link to this record will be removed.')){if(change(d=>{d.items=d.items.filter(x=>x.id!==id);for(const r of d.items)r.relatedIds=r.relatedIds.filter(x=>x!==id)},'Deleted')){modal.close();if(view==='item:'+id)navigate('dashboard')}}break;case'restore-item':{let r=byId(id);update(id,{archived:false,status:r.status==='archived'?'open':r.status});break}case'new-area':areaEditor(null);break;case'edit-area':areaEditor(id);break;case'area-open':if(!db.settings.expandedAreas?.[id])change(d=>{d.settings.expandedAreas=d.settings.expandedAreas||{};d.settings.expandedAreas[id]=true},'');navigate('area:'+id);break;case'toggle-area':change(d=>{d.settings.expandedAreas=d.settings.expandedAreas||{};d.settings.expandedAreas[id]=!d.settings.expandedAreas[id]},'');break;case'choose-area-emoji':if(editor.elements.emoji){editor.elements.emoji.value=val;editor.querySelectorAll('.emoji-choice').forEach(x=>x.classList.toggle('selected',x.dataset.val===val))}break;case'delete-area':deleteAreaPrompt(id);break;case'confirm-delete-area':if(editorContext?.kind==='delete-area'&&editorContext.id===id)editor.requestSubmit();break;case'area-review':change(d=>{let a=d.areas.find(x=>x.id===id);a.reviewedAt=M.now();a.updatedAt=M.now()},'Area reviewed');break;case'area-move':change(d=>{let i=d.areas.findIndex(x=>x.id===id),j=i+Number(dir);if(j>=0&&j<d.areas.length)[d.areas[i],d.areas[j]]=[d.areas[j],d.areas[i]]},'');break;case'task-filter':taskFilter=val;render();break;case'task-section':taskSection=val;render();break;case'cal-mode':calendarMode=val;render();break;case'cal-prev':calDay=calendarMode==='week'?M.add(calDay,-7):M.next(calDay,'month',-1);render();break;case'cal-next':calDay=calendarMode==='week'?M.add(calDay,7):M.next(calDay,'month',1);render();break;case'cal-today':calDay=today();render();break;case'cal-day':calDay=date;calendarMode='agenda';navigate('calendar');break;case'recur':{let r=byId(id);update(id,M.recurrenceAction(r,val));break}case'reschedule':openModal('Reschedule occurrence',`<label class="field">New date${inp('date',byId(id).nextDate||today(),'date','required')}</label>`,cancelBtn+saveBtn,{kind:'reschedule',id});break;case'pause-recur':update(id,{status:byId(id).status==='active'?'paused':'active'});break;case'snooze':change(d=>d.snoozes[key]=M.add(today(),7),'Snoozed for 7 days');break;case'search':searchModal();break;case'customize':openModal('Customize dashboard',Object.keys(db.settings.zones).map(k=>`<div class="config-row"><label><input type="checkbox" name="zone" value="${k}" ${db.settings.zones[k]?'checked':''}>${cap(k==='areas'?'Life overview':k)}</label></div>`).join(''),cancelBtn+saveBtn,{kind:'customize'});break;case'export':exportFile('life-workspace-'+today()+'.json',JSON.stringify({...db,reminderHistory:alertHistory()},null,2),'application/json');break;case'export-cal':exportCalendar();break;case'import':$('#importFile').click();break;case'reset':if(confirm('Erase all local workspace records and reset to the initial life areas? Export a backup first.')){try{let fresh=M.fresh();M.save(fresh);db=fresh;loadError='';navigate('dashboard');toast('Workspace reset')}catch(e){toast('Storage could not be reset')}}break;}}
+document.addEventListener('click',action);document.addEventListener('click',e=>{const current=e.target.closest?.('.document-property-chip');if(current){if(e.target.closest('summary'))editor.querySelectorAll('.document-property-chip[open]').forEach(x=>{if(x!==current)x.open=false});return}editor.querySelectorAll('.document-property-chip[open]').forEach(x=>x.open=false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'){const opened=editor.querySelector('.document-property-chip[open]');if(opened){e.preventDefault();e.stopPropagation();opened.open=false;opened.querySelector('summary')?.focus()}}});document.addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);if(e.target.id==='captureForm'||e.target.id==='taskQuick'){let t=String(f.get('title')||'').trim();if(!t)return;let type=e.target.id==='captureForm'?'inbox':'task';if(change(d=>d.items.push(M.make(type,t,{areaIds:type==='task'&&filterArea?[filterArea]:[],relatedIds:type==='task'&&filterProject?[filterProject]:[]})),type==='inbox'?'Captured to inbox':'Task added')){let input=$('#'+e.target.id+' input');input?.focus()}return}if(e.target!==editor)return;let ctx=editorContext;if(!ctx)return;let ok=false;if(ctx.kind==='record'){let r=formRecord();if(!String(r.title||'').trim()){toast('Please add a title before saving.');editor.elements.title?.focus();return}const reminderProblem=reminderIssue(r,ctx);if(reminderProblem){toast(reminderProblem);return}ok=saveRecordDraft(true)}else if(ctx.kind==='area'){let name=String(f.get('name')||'').trim();if(!name)return;ok=change(d=>{let a=ctx.id?d.areas.find(x=>x.id===ctx.id):{id:M.uid(),createdAt:M.now(),reviewedAt:null};Object.assign(a,{name,emoji:String(f.get('emoji')||'').trim()||M.defaultEmoji(name),description:String(f.get('description')||''),status:f.get('status'),reviewDays:Number(f.get('reviewDays')||0),updatedAt:M.now()});if(!ctx.id)d.areas.push(a)},'Area saved')}else if(ctx.kind==='delete-area'){const destination=String(f.get('destinationArea')||'');ok=change(d=>{for(const r of d.items){if(r.areaIds.includes(ctx.id)){r.areaIds=r.areaIds.filter(x=>x!==ctx.id);if(destination&&!r.areaIds.includes(destination))r.areaIds.push(destination);r.updatedAt=M.now()}}d.areas=d.areas.filter(x=>x.id!==ctx.id);if(filterArea===ctx.id)filterArea='';if(d.settings.expandedAreas)delete d.settings.expandedAreas[ctx.id]},'Life area deleted; records preserved');if(ok){modal.close();if(view===`area:${ctx.id}`||view.startsWith(`area-items:${ctx.id}:`)){view='areas';render()}}}else if(ctx.kind==='capture'){let t=String(f.get('title')||'').trim();if(t)ok=change(d=>d.items.push(M.make('inbox',t)),'Captured to inbox')}else if(ctx.kind==='customize'){let zones=f.getAll('zone');ok=change(d=>{for(let k of Object.keys(d.settings.zones))d.settings.zones[k]=zones.includes(k)},'Dashboard updated')}else if(ctx.kind==='reschedule'){let r=byId(ctx.id);ok=update(ctx.id,M.recurrenceAction(r,'reschedule',String(f.get('date'))))}if(ok)modal.close()});
+document.addEventListener('input',e=>{if(e.target.id==='searchInput')searchResults(e.target.value);if(editorContext?.kind==='record'&&editor.contains(e.target)&&!e.target.classList.contains('doc-save-status'))scheduleDocumentSave()});document.addEventListener('change',e=>{let el=e.target;if(el.name==='reminderAnchor'){const row=el.closest('.reminder-edit'),custom=el.value==='custom';row.querySelector('.reminder-at').hidden=!custom;row.querySelector('.reminder-offset').hidden=custom;row.querySelector('[name=reminderAt]').required=custom;scheduleDocumentSave();return}if(el.id==='privateTitles'){change(d=>d.settings.privateTitles=el.checked,'');return}if(el===editor.elements.type&&editorContext?.kind==='record'){let r=formRecord(),t=el.value,old=editorContext.id?byId(editorContext.id):null;if(old&&old.type!==t&&old.type!=='inbox'&&!confirm('Change the record type? Existing links will be retained.')){el.value=old.type;return}recordEditor(t,editorContext.id,editorContext.preset,r);scheduleDocumentSave();return}if(el===editor.elements.mode&&editorContext?.kind==='record'){let r=formRecord();if(r.mode==='frequency_target'&&!['week','month','year'].includes(r.unit))r.unit='week';recordEditor('recurring',editorContext.id,editorContext.preset,r);scheduleDocumentSave();return}if(el.id==='filterArea'){filterArea=el.value;render()}else if(el.id==='filterProject'){filterProject=el.value;render()}else if(el.id==='projectStatus'){projectStatus=el.value;render()}else if(el.id==='sort'){sort=el.value;render()}else if(el.id==='staleDays'||el.id==='deadlineDays'){const n=Number(el.value);if(el.checkValidity())change(d=>d.settings[el.id]=n,'')}else if(el.dataset.zone)change(d=>d.settings.zones[el.dataset.zone]=el.checked,'');else if(el.dataset.checklist!==undefined){let r=byId(el.dataset.id),s=new Set(r.checkDone||[]),i=Number(el.dataset.checklist);el.checked?s.add(i):s.delete(i);update(r.id,{checkDone:[...s]})}if(editorContext?.kind==='record'&&editor.contains(el))scheduleDocumentSave()});
+$('#importFile').addEventListener('change',async e=>{let file=e.target.files[0];if(!file)return;try{let data=M.validate(JSON.parse(await file.text()));if(confirm('Replace the current workspace with this backup? Export your current data first if needed.')){M.save(data);db=data;loadError='';navigate('dashboard');toast('Backup restored')}}catch(err){toast('Restore failed: '+err.message)}finally{e.target.value=''}});document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();searchModal()}if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='n'){e.preventDefault();document.querySelector('[data-act=quick-capture]').click()}});render();
+initReminders();
+</script>
+<script>
+(() => {
+  // The Windows desktop launcher injects a private local API token. Do not
+  // register a service worker there: it serves a per-launch authenticated page.
+  if (globalThis.LIFE_DESKTOP_TOKEN || !('serviceWorker' in navigator) || !window.isSecureContext) return;
+  const banner = document.getElementById('pwa-update');
+  const updateNow = document.getElementById('pwa-update-now');
+  const updateLater = document.getElementById('pwa-update-later');
+  if (!banner || !updateNow || !updateLater) return;
+  let waitingWorker = null;
+  let reloadAfterControllerChange = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (reloadAfterControllerChange) window.location.reload();
+  });
+  const showUpdate = worker => {
+    if (!worker) return;
+    waitingWorker = worker;
+    banner.hidden = false;
+  };
+  updateLater.addEventListener('click', () => { banner.hidden = true; });
+  updateNow.addEventListener('click', () => {
+    if (!waitingWorker) return;
+    // Flush the current document through Life's existing save path before
+    // activating a new application shell and reloading the page.
+    if (typeof globalThis.LIFE_PREPARE_FOR_UPDATE === 'function' && !globalThis.LIFE_PREPARE_FOR_UPDATE()) return;
+    reloadAfterControllerChange = true;
+    waitingWorker.postMessage({ type: 'SKIP_WAITING' });
+  });
+  navigator.serviceWorker.register('/service-worker.js', { scope: '/', updateViaCache: 'none' })
+    .then(registration => {
+      if (registration.waiting && navigator.serviceWorker.controller) showUpdate(registration.waiting);
+      registration.addEventListener('updatefound', () => {
+        const installing = registration.installing;
+        if (!installing) return;
+        installing.addEventListener('statechange', () => {
+          if (installing.state === 'installed' && navigator.serviceWorker.controller) showUpdate(registration.waiting || installing);
+        });
+      });
+      // Check for a published release when Life is opened, without polling.
+      registration.update().catch(() => {});
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') registration.update().catch(() => {});
+      });
+    })
+    .catch(error => console.warn('Life offline application setup unavailable:', error));
+})();
+</script>
+</body>
+</html>
