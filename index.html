@@ -210,7 +210,7 @@ dialog.alarm-dialog::backdrop{background:#101713b8;backdrop-filter:blur(4px)}
 @media(prefers-reduced-motion:no-preference){.alarm-dialog-bell{animation:lifeAlarmPulse 1.8s ease-in-out infinite}@keyframes lifeAlarmPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}}
 
 </style>
-<script>globalThis.LIFE_APP_VERSION='1.5.0';</script>
+<script>globalThis.LIFE_APP_VERSION='1.5.1';</script>
 </head>
 <body>
 <div id="app"></div>
@@ -255,7 +255,7 @@ function validate(d){if(!d||d.version!==1||!Array.isArray(d.areas)||!Array.isArr
 function load(){if(globalThis.LIFE_DESKTOP_TOKEN){const data=desktopRequest('/api/state').workspace;return data?validate(data):fresh()}const raw=localStorage.getItem(KEY);return raw?validate(JSON.parse(raw)):fresh()}
 function save(d){if(globalThis.LIFE_DESKTOP_TOKEN){syncDesktop(d);return}localStorage.setItem(KEY,JSON.stringify(d))}
 const active=(r)=>!r.archived&&r.status!=='archived';const open=(r)=>active(r)&&!['done','completed','cancelled'].includes(r.status);
-function make(type,title,extra={}){return {id:uid(),type,title,areaIds:[],relatedIds:[],status:statuses[type][0],notes:'',createdAt:now(),updatedAt:now(),...extra}}
+function make(type,title,extra={}){const hasTaskDate=!!(String(extra.due||'').trim()||String(extra.scheduled||'').trim());const dateDefaults=type==='task'&&!hasTaskDate?{scheduled:day()}:{};const cleanExtra={...extra};if(type==='task'&&!hasTaskDate){if(!String(cleanExtra.due||'').trim())delete cleanExtra.due;if(!String(cleanExtra.scheduled||'').trim())delete cleanExtra.scheduled;}return {id:uid(),type,title,areaIds:[],relatedIds:[],status:statuses[type][0],notes:'',createdAt:now(),updatedAt:now(),...dateDefaults,...cleanExtra}}
 function contextual(d,id){const linked=d.items.filter(r=>active(r)&&visible(r)&&r.areaIds.includes(id));const all=new Set(linked.map(r=>r.id));let changed=true;while(changed){changed=false;for(const r of d.items){if(active(r)&&visible(r)&&!all.has(r.id)&&r.relatedIds.some(x=>all.has(x))){all.add(r.id);changed=true}}}return d.items.filter(r=>all.has(r.id))}
 function linked(d,id){return d.items.filter(r=>active(r)&&visible(r)&&r.relatedIds.includes(id))}
 function periodStart(s,unit){const d=date(s);if(unit==='month')d.setDate(1);else if(unit==='year'){d.setMonth(0,1)}else if(unit==='week')d.setDate(d.getDate()-((d.getDay()+6)%7));return day(d)}
