@@ -243,8 +243,13 @@ dialog.alarm-dialog::backdrop{background:#101713b8;backdrop-filter:blur(4px)}
 @media(max-width:860px){.area-pillars{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.area-pillars{grid-template-columns:1fr}.area-pillar-content{min-height:0}}
 
+
+/* Life v1.5.2.1 — consistent Life Area pillar header alignment */
+.area-pillar-toggle{min-height:64px}
+.area-pillar-copy{justify-content:center}
+
 </style>
-<script>globalThis.LIFE_APP_VERSION='1.5.2';</script>
+<script>globalThis.LIFE_APP_VERSION='1.5.2.1';</script>
 </head>
 <body>
 <div id="app"></div>
@@ -653,8 +658,8 @@ function listPage(type,title,sub){let rs=items(type);if((type==='project'||type=
 function areaPage(a){
  if(!a)return heading('Area not found');
  const rs=M.contextual(db,a.id).filter(r=>!M.retiredTypes.includes(r.type));
- const core=[['goal','Goals','goal','Desired outcomes and ambitions.'],['project','Projects','project','Finite undertakings and meaningful outcomes.'],['task','Tasks','task','Actionable next steps and work.'],['reference','Info Vault','reference','Notes, resources, documents and ideas.']];
- const pillars=core.map(([type,label,ico,desc])=>{
+ const core=[['goal','Goals','goal'],['project','Projects','project'],['task','Tasks','task'],['reference','Info Vault','reference']];
+ const pillars=core.map(([type,label,ico])=>{
   const list=type==='reference'?rs.filter(r=>['reference','interest'].includes(r.type)):type==='task'?rs.filter(r=>['task','recurring'].includes(r.type)):rs.filter(r=>r.type===type);
   const expanded=db.settings.areaSectionExpanded?.[a.id]?.[type]!==false;
   let add='';
@@ -664,11 +669,11 @@ function areaPage(a){
   const emptyText={goal:'No goals in this life area yet.',project:'No projects in this life area yet.',task:'No tasks or recurring activities in this life area yet.',reference:'No references or ideas in this life area yet.'}[type];
   const body=list.length?list.map(r=>row(r,{context:true})).join(''):empty(emptyText,add,ico);
   const sectionId=`area-pillar-${attr(a.id)}-${type}`;
-  return `<section class="area-pillar"><button type="button" class="area-pillar-toggle" data-act="area-pillar-toggle" data-id="${attr(a.id)}" data-type="${type}" aria-expanded="${expanded}" aria-controls="${sectionId}"><span class="area-pillar-icon">${icon(ico)}</span><span class="area-pillar-copy"><strong>${label}</strong><small>${desc}</small></span><span class="area-pillar-count">${list.length}</span><span class="area-pillar-chevron" aria-hidden="true">${expanded?'⌄':'›'}</span></button><div class="area-pillar-content" id="${sectionId}" ${expanded?'':'hidden'}>${body}</div></section>`;
+  return `<section class="area-pillar"><button type="button" class="area-pillar-toggle" data-act="area-pillar-toggle" data-id="${attr(a.id)}" data-type="${type}" aria-expanded="${expanded}" aria-controls="${sectionId}"><span class="area-pillar-icon">${icon(ico)}</span><span class="area-pillar-copy"><strong>${label}</strong></span><span class="area-pillar-count">${list.length}</span><span class="area-pillar-chevron" aria-hidden="true">${expanded?'⌄':'›'}</span></button><div class="area-pillar-content" id="${sectionId}" ${expanded?'':'hidden'}>${body}</div></section>`;
  }).join('');
  const statusMenu=`<details class="area-status-menu"><summary class="status area-status-trigger" aria-label="Change life area status"><span class="area-status-label">${dot(a.status)} ${esc(M.states[a.status])}</span><span class="area-status-caret" aria-hidden="true">⌄</span></summary><div class="area-status-options" role="group" aria-label="Life area status">${Object.entries(M.states).map(([key,label])=>btn(`${dot(key)}<span>${esc(label)}</span>${key===a.status?'<span class="area-status-current" aria-hidden="true">✓</span>':''}`,'area-set-status','area-status-option'+(key===a.status?' active':''),`data-id="${attr(a.id)}" data-status="${attr(key)}"`)).join('')}</div></details>`;
  const other=rs.filter(r=>['event','milestone'].includes(r.type));
- let html=heading(`${a.emoji||M.defaultEmoji(a.name)} ${a.name}`,"Explore this area's goals, projects, tasks and Info Vault.",btn(icon('plus')+' Add task','new','primary',`data-type="task" data-area="${attr(a.id)}"`),'Life area')+`<div class="detail-top">${statusMenu}${btn('Edit area','edit-area','outline',`data-id="${attr(a.id)}`)}${btn('Mark reviewed','area-review','outline area-review-disabled',`data-id="${attr(a.id)}" disabled aria-disabled="true" title="Temporarily disabled"`)}<span class="muted">${rs.length} linked records</span></div>${a.description?`<p class="description">${esc(a.description)}</p>`:''}<p class="note">${a.reviewedAt?'Last reviewed '+fmt(a.reviewedAt):'Not reviewed yet'}${a.reviewDays?' · Review every '+a.reviewDays+' days':''}</p><div class="area-pillars">${pillars}</div>`;
+ let html=heading(`${a.emoji||M.defaultEmoji(a.name)} ${a.name}`,"Explore this area's goals, projects, tasks and Info Vault.",btn(icon('plus')+' Add task','new','primary',`data-type="task" data-area="${attr(a.id)}"`),'Life area')+`<div class="detail-top">${statusMenu}${btn('Edit area','edit-area','outline',`data-id="${attr(a.id)}`)}</div>${a.description?`<p class="description">${esc(a.description)}</p>`:''}<p class="note">${a.reviewedAt?'Last reviewed '+fmt(a.reviewedAt):'Not reviewed yet'}${a.reviewDays?' · Review every '+a.reviewDays+' days':''}</p><div class="area-pillars">${pillars}</div>`;
  if(other.length)html+=`<div class="section" style="margin-top:24px">${panel('Other linked items',other.map(r=>row(r,{context:true})).join(''))}</div>`;
  return html;
 }
