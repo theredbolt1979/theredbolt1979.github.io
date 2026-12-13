@@ -1,15 +1,21 @@
 /* Life PWA application-shell cache. Workspace data is never cached here. */
-const APP_VERSION = '1.4.0';
-const CACHE_PREFIX = 'life-pwa-shell-';
+const APP_VERSION = '1.4.1';
+
+// Derive every asset URL and cache namespace from this registration's scope.
+// This keeps the production root deployment and /life-preview/ isolated.
+const SCOPE_URL = new URL(self.registration.scope);
+const BASE_PATH = SCOPE_URL.pathname.endsWith('/') ? SCOPE_URL.pathname : SCOPE_URL.pathname + '/';
+const BASE_ID = BASE_PATH.replace(/^\/+|\/+$/g, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase() || 'root';
+const CACHE_PREFIX = 'life-pwa-shell-' + BASE_ID + '-';
 const CACHE_NAME = CACHE_PREFIX + APP_VERSION;
 const APP_SHELL = [
-  '/',
-  '/index.html',
-  '/manifest.webmanifest',
-  '/icons/icon-180.png',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
-  '/icons/icon-maskable-512.png'
+  BASE_PATH,
+  BASE_PATH + 'index.html',
+  BASE_PATH + 'manifest.webmanifest',
+  BASE_PATH + 'icons/icon-180.png',
+  BASE_PATH + 'icons/icon-192.png',
+  BASE_PATH + 'icons/icon-512.png',
+  BASE_PATH + 'icons/icon-maskable-512.png'
 ];
 
 self.addEventListener('install', event => {
@@ -24,9 +30,13 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const names = await caches.keys();
-    await Promise.all(names
-      .filter(name => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME)
-      .map(name => caches.delete(name)));
+    await Promise.all(names.filter(name => {
+      const obsoleteScopedCache = name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME;
+      // Remove the previous root-only cache names on the production origin,
+      // but never let a project preview delete the production cache.
+      const obsoleteLegacyRootCache = BASE_PATH === '/' && name.startsWith('life-pwa-shell-') && !name.startsWith(CACHE_PREFIX);
+      return obsoleteScopedCache || obsoleteLegacyRootCache;
+    }).map(name => caches.delete(name)));
     await self.clients.claim();
   })());
 });
@@ -39,18 +49,16 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin || !url.pathname.startsWith(BASE_PATH)) return;
 
-  // The application is currently a self-contained HTML bundle. Serve the
-  // active release from Cache Storage, falling back to the network only if
-  // the shell has not been cached yet.
-  if (request.mode === 'navigate' || url.pathname === '/' || url.pathname === '/index.html') {
+  // Only serve the application shell inside this worker's own scope.
+  if (request.mode === 'navigate' || url.pathname === BASE_PATH || url.pathname === BASE_PATH + 'index.html') {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
-      const cached = await cache.match('/index.html') || await cache.match('/');
+      const cached = await cache.match(BASE_PATH + 'index.html') || await cache.match(BASE_PATH);
       if (cached) return cached;
       const response = await fetch(request);
-      if (response.ok) await cache.put('/index.html', response.clone());
+      if (response.ok) await cache.put(BASE_PATH + 'index.html', response.clone());
       return response;
     })());
     return;
