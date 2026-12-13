@@ -1,5 +1,5 @@
 /* Life PWA application-shell cache. Workspace data is never cached here. */
-const APP_VERSION = '1.4.1';
+const APP_VERSION = '1.5.0';
 
 // Derive every asset URL and cache namespace from this registration's scope.
 // This keeps the production root deployment and /life-preview/ isolated.
@@ -43,6 +43,37 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('message', event => {
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
+// Notification delivery is deliberately separate from reminder scheduling.
+// A future Web Push backend can wake this worker without changing ReminderEngine.
+self.addEventListener('notificationclick', event => {
+  const data = event.notification.data || {};
+  event.notification.close();
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const target = windows.find(client => {
+      try {
+        const url = new URL(client.url);
+        return url.origin === self.location.origin && url.pathname.startsWith(BASE_PATH);
+      } catch (_) { return false; }
+    });
+    if (target) {
+      try {
+        await target.focus();
+        target.postMessage({ type: 'LIFE_NOTIFICATION_OPEN', itemId: data.itemId || null, key: data.key || null });
+        return;
+      } catch (_) {}
+    }
+    let targetUrl = new URL(BASE_PATH, self.location.origin).href;
+    try {
+      if (data.url) {
+        const candidate = new URL(data.url, self.location.origin);
+        if (candidate.origin === self.location.origin && candidate.pathname.startsWith(BASE_PATH)) targetUrl = candidate.href;
+      }
+    } catch (_) {}
+    await self.clients.openWindow(targetUrl);
+  })());
 });
 
 self.addEventListener('fetch', event => {
