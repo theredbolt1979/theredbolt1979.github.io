@@ -1,5 +1,5 @@
 /* Life PWA application-shell cache. Workspace data is never cached here. */
-const APP_VERSION = '1.7.1.2';
+const APP_VERSION = '1.7.2';
 
 // Derive every asset URL and cache namespace from this registration's scope.
 // This keeps the production root deployment and /life-preview/ isolated.
@@ -8,6 +8,7 @@ const BASE_PATH = SCOPE_URL.pathname.endsWith('/') ? SCOPE_URL.pathname : SCOPE_
 const BASE_ID = BASE_PATH.replace(/^\/+|\/+$/g, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase() || 'root';
 const CACHE_PREFIX = 'life-pwa-shell-' + BASE_ID + '-';
 const CACHE_NAME = CACHE_PREFIX + APP_VERSION;
+const SOUND_CACHE_NAME = CACHE_PREFIX + 'sounds-v1';
 const APP_SHELL = [
   BASE_PATH,
   BASE_PATH + 'index.html',
@@ -31,7 +32,7 @@ self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const names = await caches.keys();
     await Promise.all(names.filter(name => {
-      const obsoleteScopedCache = name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME;
+      const obsoleteScopedCache = name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME && name !== SOUND_CACHE_NAME;
       // Remove the previous root-only cache names on the production origin,
       // but never let a project preview delete the production cache.
       const obsoleteLegacyRootCache = BASE_PATH === '/' && name.startsWith('life-pwa-shell-') && !name.startsWith(CACHE_PREFIX);
@@ -81,6 +82,20 @@ self.addEventListener('fetch', event => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin || !url.pathname.startsWith(BASE_PATH)) return;
+
+  // Sound assets have their own optional cache and do not participate in
+  // the all-or-nothing application-shell installation.
+  if (url.pathname.startsWith(BASE_PATH + 'sounds/')) {
+    event.respondWith((async () => {
+      const cache = await caches.open(SOUND_CACHE_NAME);
+      const cached = await cache.match(request, { ignoreSearch: true });
+      if (cached) return cached;
+      const response = await fetch(request);
+      if (response.ok) await cache.put(request, response.clone());
+      return response;
+    })());
+    return;
+  }
 
   // Only serve the application shell inside this worker's own scope.
   if (request.mode === 'navigate' || url.pathname === BASE_PATH || url.pathname === BASE_PATH + 'index.html') {

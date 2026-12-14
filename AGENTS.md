@@ -33,6 +33,7 @@ Read `docs/PROJECT_GUIDE.md` before changing code. It is the living project hand
 ## Architecture guardrails
 
 - `index.html` contains the inline CSS and application JavaScript, including Model, ReminderEngine, RichDocument, cloud synchronization and UI rendering. It is not a generated file in the current repository; it is the source and deployed app.
+- Interface sound effects use the centralized `globalThis.LIFE_SOUND.play(eventName, fallbackCategory)` registry and bundled `/sounds/` assets. Do not add ad-hoc audio players. Keep interface sounds device-local and separate from the existing reminder-alarm audio controller and `alarmSound` setting.
 - `service-worker.js` caches the application shell, not workspace data.
 - No build system, package manifest, npm dependency or automated test suite is included in the current repository.
 - Avoid new runtime dependencies and CDNs. Keep the PWA usable when offline after the shell has been cached.

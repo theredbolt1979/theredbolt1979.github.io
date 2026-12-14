@@ -1,6 +1,6 @@
 # Life — Personal Workspace
 
-**Current application version: 1.7.1.2**  
+**Current application version: 1.7.2**  
 **Application type:** Single-file HTML/CSS/JavaScript Progressive Web App (PWA)  
 **Hosting:** The project's existing GitHub Pages repository  
 **Cloud backend:** Optional Arianet BaaS
@@ -15,12 +15,12 @@ Life is a personal workspace for organizing life areas, goals, projects, tasks, 
 ## Current design principles
 
 - Local-first: save on the device first; cloud synchronization is optional.
-- Offline-capable: the service worker caches the application shell, while workspace data remains in local storage.
+- Offline-capable: the service worker caches the application shell and optional sound assets, while workspace data remains in local storage.
 - One application: desktop and mobile use the same source and deployment URL.
 - Data safety: preserve existing records and relationships; export a JSON backup before storage-related changes.
 - Minimal maintenance: keep the current vanilla JavaScript architecture and one GitHub repository unless a concrete need justifies a change.
 
-## Current v1.7.1.2 capabilities
+## Current v1.7.2 capabilities
 
 - Life-area navigation with an independently collapsible sidebar list and four collapsible overview pillars: Goals, Projects, Tasks and Info Vault.
 - Shared record model for tasks, projects, goals, events, recurring activities, references, interests, milestones and inbox items.
@@ -33,6 +33,7 @@ Life is a personal workspace for organizing life areas, goals, projects, tasks, 
 - JSON workspace export and restore.
 - Device-local Light/Dark themes and customizable accent colors.
 - Foundational motion system with shared transitions, navigation, modal and sidebar transitions, record feedback, a per-device animation toggle, and Fast / Standard / Slow speed profiles that respect reduced-motion accessibility settings.
+- Optional interface sound effects through a centralized `LIFE_SOUND` controller, with bundled local assets, a device-local enable/disable preference, offline sound caching and a separate reminder-alarm audio system.
 
 ## Quick deployment notes
 
