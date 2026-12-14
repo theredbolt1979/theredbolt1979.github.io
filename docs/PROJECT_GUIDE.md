@@ -5,7 +5,7 @@
 | Field | Current verified position |
 |---|---|
 | Application | Life — Personal Workspace |
-| Application version | **1.6.1** |
+| Application version | **1.7.0** |
 | Documentation baseline | Initial consolidated guide for v1.6.0 |
 | App type | Static, vanilla HTML/CSS/JavaScript PWA |
 | Main entry/source | `index.html` |
@@ -21,7 +21,7 @@
 
 Life is an existing personal life-management application. Continue it incrementally; do not rebuild it, split it into a framework, or replace its storage model merely for stylistic reasons.
 
-**Source authority:** the newest complete repository ZIP and actual source files determine what is implemented. This guide records the product intent, architecture and verified v1.6.1 behavior. If a later source package differs, inspect the difference and update this guide rather than blindly trusting old notes.
+**Source authority:** the newest complete repository ZIP and actual source files determine what is implemented. This guide records the product intent, architecture and verified v1.7.0 behavior. If a later source package differs, inspect the difference and update this guide rather than blindly trusting old notes.
 
 The user wants:
 
@@ -78,12 +78,12 @@ The source ZIP has no separate `app.js`, `model.js`, `style.css`, `reminders.js`
 
 ### 3.1 Main code regions in `index.html`
 
-Approximate source organization in the v1.6.1 file (line numbers can change):
+Approximate source organization in the v1.7.0 file (line numbers can change):
 
 | Region | Responsibility |
 |---|---|
 | Document head and CSS | Global design tokens, panels, forms, layout and responsive styles |
-| `LIFE_APP_VERSION` marker | Current app version (`1.6.0`) |
+| `LIFE_APP_VERSION` marker | Current app version (`1.7.0`) |
 | `Model` IIFE | Workspace defaults, validation, local/desktop persistence, record relationships, dates, recurrence and derived views |
 | `ReminderEngine` | Converts reminder definitions into scheduled jobs |
 | `NotificationDelivery` | Browser Notification API and service-worker notifications |
@@ -107,6 +107,14 @@ The app's CSS is embedded in `index.html`. The same responsive UI is used on wid
 - **`RichDocument`**: uses the browser's built-in `contenteditable` engine and a strict JSON normalizer. It is not the Tiptap package.
 
 Do not casually extract modules or change the single-file architecture as part of a feature release. A deliberate modularization proposal would need to explain deployment, offline, and backward-compatibility effects and receive user approval.
+
+### 3.3 Appearance preferences (v1.7.0)
+
+The application now supports manually selected Light and Dark themes plus accent-color customization. These are presentation preferences, not workspace data. They are stored in a separate, path-scoped browser `localStorage` key: `life.appearance.v1@<base-path>`. They are intentionally excluded from `Model`, workspace JSON exports, the Arianet `life_workspaces` row and cloud merge logic. Each device/browser can therefore use a different theme and accent without changing the other device.
+
+The initial preference is seeded once from the device's current color-scheme preference to preserve the appearance the user already sees on first upgrade; after that, the saved Light/Dark selection is manual and does not continue following OS theme changes. The default accent is Life green, with Forest, Ocean, Teal, Violet, Amber, Rose and a custom color-picker option. Accent foreground contrast is selected programmatically, and the soft highlight color is derived from the chosen accent. The current theme also updates the browser `theme-color` meta tag.
+
+Implementation is a small pre-paint bootstrap in the document head plus the Appearance panel in Settings & backup. CSS design tokens define the theme palettes; no framework, library, server, database migration or service integration is required. Future animation and sound work should remain separate from this preference layer.
 
 ## 4. Workspace data model
 
@@ -403,7 +411,7 @@ Separate:
 9. **No closed-browser push yet:** current reminders are browser-page based; push requires a separate future design.
 10. **Documentation stays lean:** this file is the only routinely updated project guide and contains the release history. Do not create a new set of docs for every update.
 
-## 12. Known limitations at v1.6.1
+## 12. Known limitations at v1.7.0
 
 - One large `index.html` contains the app; no modular build system.
 - No automated test suite or CI pipeline in the supplied repository.
@@ -412,6 +420,8 @@ Separate:
 - The observed sync speed is user-reported; source polling interval is 30 seconds while visible.
 - Arianet inactivity suspension/wake is not specially managed; no independent keep-alive runs when Life is closed.
 - No Arianet Storage/file attachments are implemented.
+- Theme and accent preferences are saved per device/browser and are intentionally not synchronized through Arianet.
+- General interface animation and click-sound preferences are not implemented yet; only the existing reminder alarm sound is present.
 - Browser reminder scheduling is not reliable when Life/browser is closed.
 - The current repository does not include the old Python desktop service or Windows background-agent package, despite retaining conditional legacy hooks.
 
@@ -429,7 +439,7 @@ Do not implement roadmap items until the user requests them. For large changes, 
 
 ## 14. Release history
 
-This history is reconstructed from the available source archives, release notes and project conversation. Where a feature detail is not preserved, do not invent it. The current source version is v1.6.1.
+This history is reconstructed from the available source archives, release notes and project conversation. Where a feature detail is not preserved, do not invent it. The current source version is v1.7.0.
 
 | Version | Recorded changes |
 |---|---|
@@ -450,6 +460,7 @@ This history is reconstructed from the available source archives, release notes 
 | **v1.6.0** | Added optional Arianet email/password authentication and local-first cross-device workspace sync through `public.life_workspaces.workspace_data` JSONB. Added sync merge/deletion tracking and per-device cloud setup. |
 | **Documentation foundation** | Added this consolidated project guide and permanent AI instructions. No application behavior or workspace data changed. |
 | **v1.6.1** | Rearranged sidebar navigation: moved Manage life areas beside the My Life Areas heading, added a persisted whole-list collapse control, and consolidated notification settings, scheduled reminders, alert history and legacy background-agent controls inside Settings & backup. Preserved individual area expansion and all reminder behavior. Verified with JavaScript/CSS/manifest checks and synthetic browser tests at desktop and mobile viewport sizes; actual PC/phone deployment remains user verification. |
+| **v1.7.0** | Added manually selectable Light and Dark themes and customizable accent colors (Forest, Ocean, Teal, Violet, Amber, Rose and custom). Appearance preferences are stored separately per device/browser and are excluded from workspace data, exports and Arianet synchronization. No database or workspace-schema migration; no external dependencies. Sounds and general UI animations remain deferred to later releases. |
 
 ## 15. How a new AI agent should resume work
 
