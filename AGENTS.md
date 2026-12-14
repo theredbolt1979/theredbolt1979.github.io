@@ -34,6 +34,7 @@ Read `docs/PROJECT_GUIDE.md` before changing code. It is the living project hand
 
 - `index.html` contains the inline CSS and application JavaScript, including Model, ReminderEngine, RichDocument, cloud synchronization and UI rendering. It is not a generated file in the current repository; it is the source and deployed app.
 - Interface sound effects use the centralized `globalThis.LIFE_SOUND.play(eventName, fallbackCategory)` registry and bundled `/sounds/` assets. Do not add ad-hoc audio players. Keep interface sounds device-local and separate from the existing reminder-alarm audio controller and `alarmSound` setting.
+- The sound asset map in `index.html` must match the exact, case-sensitive filenames in `/sounds/` (currently the seven original `COMSE_*` filenames, including punctuation and the `defalut` spelling). Keep `urlFor()` URL-encoding filenames, and update the service-worker cache path only if the `/sounds/` directory structure changes.
 - `service-worker.js` caches the application shell, not workspace data.
 - No build system, package manifest, npm dependency or automated test suite is included in the current repository.
 - Avoid new runtime dependencies and CDNs. Keep the PWA usable when offline after the shell has been cached.

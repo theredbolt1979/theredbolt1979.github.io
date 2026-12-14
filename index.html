@@ -542,7 +542,7 @@ dialog:not(.alarm-dialog).motion-closing::backdrop{animation:life-backdrop-out v
 @media(prefers-reduced-motion:reduce){:root[data-motion="off"] dialog.alarm-dialog .alarm-dialog-bell{animation:none!important}}
 
 </style>
-<script>globalThis.LIFE_APP_VERSION='1.7.2';</script>
+<script>globalThis.LIFE_APP_VERSION='1.7.2.1';</script>
 </head>
 <body>
 <div id="app"></div>
@@ -992,13 +992,13 @@ globalThis.LIFE_MOTION=Motion;
 const Sound=(()=>{
  const key='life.sound.v1@'+new URL('./',location.href).pathname;
  const assets={
-  click:'click-navigation.wav',
-  transition:'speedy-transition.wav',
-  reopen:'short-deep-jingle.wav',
-  create:'light-jingle.wav',
-  deleteWarning:'delete-warning.wav',
-  completed:'task-goal-project-completed.wav',
-  confirmed:'general-confirmed.wav'
+  click:'COMSE_00.defalut_click_&_navigation.wav',
+  transition:'COMSE_03.speedy_transition.wav',
+  reopen:'COMSE_08.short_and_deep_jingle.wav',
+  create:'COMSE_11.light_jingle.wav',
+  deleteWarning:'COMSE_02.before_deletion_negative_warning_popup.wav',
+  completed:'COMSE_10.task.goal,project_completed.wav',
+  confirmed:'COMSE_01.general_confirmed.wav'
  };
  const events={
   'ui.click':'click','ui.navigation':'transition','ui.tab':'transition',
@@ -1025,7 +1025,7 @@ const Sound=(()=>{
   if(typeof saved?.enabled==='boolean')enabled=saved.enabled;
  }catch(_){storageAvailable=false;}
 
- const urlFor=name=>new URL('./sounds/'+assets[name],location.href).href;
+ const urlFor=name=>new URL('./sounds/'+encodeURIComponent(assets[name]),location.href).href;
  function getContext(){
   if(audioContext)return audioContext;
   const AudioContextClass=window.AudioContext||window.webkitAudioContext;

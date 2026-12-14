@@ -1,6 +1,6 @@
 # Life — Personal Workspace
 
-**Current application version: 1.7.2**  
+**Current application version: 1.7.2.1**  
 **Application type:** Single-file HTML/CSS/JavaScript Progressive Web App (PWA)  
 **Hosting:** The project's existing GitHub Pages repository  
 **Cloud backend:** Optional Arianet BaaS
@@ -20,7 +20,7 @@ Life is a personal workspace for organizing life areas, goals, projects, tasks, 
 - Data safety: preserve existing records and relationships; export a JSON backup before storage-related changes.
 - Minimal maintenance: keep the current vanilla JavaScript architecture and one GitHub repository unless a concrete need justifies a change.
 
-## Current v1.7.2 capabilities
+## Current v1.7.2.1 capabilities
 
 - Life-area navigation with an independently collapsible sidebar list and four collapsible overview pillars: Goals, Projects, Tasks and Info Vault.
 - Shared record model for tasks, projects, goals, events, recurring activities, references, interests, milestones and inbox items.
@@ -46,3 +46,8 @@ A documentation-only change does not require an application version or service-w
 ## Security
 
 Never commit personal workspace exports, passwords, authentication tokens, Arianet Service Keys or Secret Keys. Browser code may use only the Arianet Publishable Key or Anon Key, with Row Level Security enabled. See the Project Guide for the exact integration contract and setup notes.
+
+
+### v1.7.2.1 hotfix
+
+Corrected the interface-sound asset URL map to request the seven exact COMSE filenames already present in the repository's `/sounds/` folder. Filenames are URL-encoded (including `&` and `,`), and the service-worker cache version is incremented so GitHub Pages clients fetch the corrected application shell.
