@@ -5,7 +5,7 @@
 | Field | Current verified position |
 |---|---|
 | Application | Life — Personal Workspace |
-| Application version | **1.7.1.2** |
+| Application version | **1.7.2** |
 | Documentation baseline | Initial consolidated guide for v1.6.0 |
 | App type | Static, vanilla HTML/CSS/JavaScript PWA |
 | Main entry/source | `index.html` |
@@ -107,6 +107,7 @@ The app's CSS is embedded in `index.html`. The same responsive UI is used on wid
 - **Cloud functions**: use Arianet Auth and REST endpoints directly through `fetch`; no SDK or external client package is loaded.
 - **`RichDocument`**: uses the browser's built-in `contenteditable` engine and a strict JSON normalizer. It is not the Tiptap package.
 - **`Motion`**: centralized interface motion controller. Use `globalThis.LIFE_MOTION.enter(element)` for a new element's entrance or `globalThis.LIFE_MOTION.leave(element, callback)` before removing a component. Use the existing shared CSS classes for controls and panels; avoid feature-specific one-off animation code.
+- **`Sound`**: centralized interface sound controller, exposed as `globalThis.LIFE_SOUND`. Use `LIFE_SOUND.play(eventName, fallbackCategory)` for interface feedback; do not create feature-specific audio players. The reminder alarm has a separate controller and must remain independent.
 
 Do not casually extract modules or change the single-file architecture as part of a feature release. A deliberate modularization proposal would need to explain deployment, offline, and backward-compatibility effects and receive user approval.
 
@@ -129,6 +130,31 @@ The application now has a shared, application-level motion layer rather than one
 - Explicit transition calls only for navigation and the relevant interaction. Ordinary `render()` calls caused by unrelated data changes do not animate the entire page, and there is no blanket `MutationObserver` that would replay effects on every rerender.
 
 The animation preference is stored separately in `life.motion.v1@<base-path>`, not in `Model`, workspace exports, or Arianet. Motion is enabled by default and can be disabled per device in Settings & backup → Appearance. Fast is the migration default, preserving the previous v1.7.1.1 experience for existing installations that have no saved speed value. Users can choose Fast, Standard or Slow in Appearance; the selected profile and enabled toggle are saved together on that device only. Existing `{enabled: boolean}` preference records remain compatible. The operating system's `prefers-reduced-motion` setting always takes priority and disables both the animation toggle and profile controls while active. The existing reminder alarm dialog and sound scheduling are kept outside the general modal/motion lifecycle; the alarm's existing visual pulse remains independent of the general motion toggle, while system reduced-motion is respected. No external animation library, npm package, build step, database migration or cloud change is introduced.
+
+
+### 3.5 Interface sound system (v1.7.2)
+
+The interface sound layer is centralized in the single application script and exposed as `globalThis.LIFE_SOUND`. New interactions should call `LIFE_SOUND.play(eventName, fallbackCategory)` rather than constructing their own audio elements or `AudioContext`. Known event names resolve through a central registry; unknown future events can request a semantic fallback category such as `interaction`, `creation`, `confirmation`, `completion`, `reversal`, `destructive`, `navigation`, `tab`, `modalOpen`, `modalClose`, `toggleOn`, `toggleOff` or `toast`. If an event or category is not recognized, the controller falls back to the default click sound.
+
+The bundled audio assets are in `/sounds/`. The selected assignments are:
+- `click-navigation.wav`: generic button interaction.
+- `speedy-transition.wav`: primary page/view navigation.
+- `short-deep-jingle.wav`: task reopening and reversal/restore feedback.
+- `light-jingle.wav`: new item or area creation.
+- `delete-warning.wav`: before destructive confirmation prompts.
+- `task-goal-project-completed.wav`: task, goal and project completion.
+- `general-confirmed.wav`: successful save/confirmation.
+- Modal open, tab changes and page navigation inherit `speedy-transition.wav`.
+- Modal close and toggle-off feedback inherit `click-navigation.wav`.
+- Toggle-on, successful saves and concise toast feedback inherit `general-confirmed.wav`.
+
+The global sound preference is stored separately in `life.sound.v1@<base-path>`. It is device-local and excluded from `Model`, workspace exports, Arianet synchronization and the reminder-alarm setting. The default is disabled; users enable or disable it in Settings & backup → Appearance. There is deliberately no sound-pack selector, custom upload interface or volume slider in v1.7.2. Per-asset gain levels are balanced centrally in the controller.
+
+Playback uses the native Web Audio API with an HTML audio fallback. The controller preloads/decode-caches the short assets, uses direct HTML audio for the destructive-warning sound so it can start before a blocking confirmation prompt, unlocks playback after a user gesture, limits excessive overlap and fades the playback envelope slightly to avoid abrupt clicks. Browser autoplay rules still apply. The service worker stores sounds on demand in a separate cache (`sounds-v1`) when the enabled sound controller first requests them. This avoids downloading audio when sound is disabled and prevents audio requests from delaying or failing the essential application-shell install. The sound cache version should be incremented when bundled sound files are replaced under the same filenames.
+
+The existing reminder alarm remains independent: its `alarmSound` workspace setting, repeating tone and `alarmAudioContext` are not controlled by the interface-sound preference. Turning interface sounds off must never silence reminders.
+
+**Asset rights note:** the supplied `persona3_style_SFX.zip` identifies its contents as “Persona 3 Reload SFX” and its `pack.json` contains no license field; no license document was included. The archive was inspected and auditioned, but none of its game-derived files are included in this deployable release because GitHub Pages serves bundled assets publicly. If the user obtains permission or a suitable redistribution license, those sounds can be added later through the existing registry. The seven separately uploaded COMSE files were supplied by the user; their independent license status was not established and should also be checked before public redistribution.
 
 ## 4. Workspace data model
 
@@ -425,7 +451,7 @@ Separate:
 9. **No closed-browser push yet:** current reminders are browser-page based; push requires a separate future design.
 10. **Documentation stays lean:** this file is the only routinely updated project guide and contains the release history. Do not create a new set of docs for every update.
 
-## 12. Known limitations at v1.7.1.2
+## 12. Known limitations at v1.7.2
 
 - One large `index.html` contains the app; no modular build system.
 - No automated test suite or CI pipeline in the supplied repository.
@@ -436,7 +462,8 @@ Separate:
 - No Arianet Storage/file attachments are implemented.
 - Theme, accent and general motion preferences are saved per device/browser and are intentionally not synchronized through Arianet.
 - General interface animations are subtle CSS/JavaScript effects; there is no animation authoring framework or timeline editor. Future components should use existing shared classes and `globalThis.LIFE_MOTION` primitives.
-- General click sound effects are not implemented yet; only the existing reminder alarm sound is present.
+- Interface sound effects are optional and default to off. Playback requires a user gesture to unlock; if audio is unavailable or an asset fails to load, the app continues silently. There is no custom sound upload, sound-pack selector or volume slider in this release.
+- The Persona 3 Reload archive was excluded from the deployable release because it contains game-derived audio without license metadata. The seven separately uploaded COMSE files are included at the user's request, but their independent license status was not established and should be checked before public redistribution.
 - Browser reminder scheduling is not reliable when Life/browser is closed.
 - The current repository does not include the old Python desktop service or Windows background-agent package, despite retaining conditional legacy hooks.
 
@@ -450,13 +477,13 @@ These are candidates, not promises or approved work:
 4. Design server-side scheduling + Web Push for reminders that arrive when the PWA is closed. Keep the current reminder engine/data format compatible where possible.
 5. Add stronger automated regression checks only where they materially reduce risk; avoid a large tooling migration for its own sake.
 
-**Approved next visual phase:** v1.7.2 will add optional interface sound effects through a centralized sound controller, separate from the existing reminder alarm, with device-local enable/volume preferences. Keep the existing reminder alarm tone and scheduling untouched.
+**Sound effects phase completed:** v1.7.2 adds a centralized interface-sound controller with a device-local enable/disable preference and a separate optional audio cache. Custom uploads, sound-pack selection and volume controls were deliberately excluded. Keep the existing reminder alarm tone and scheduling untouched.
 
 Do not implement other roadmap items until the user requests them. For large changes, batch related features and integrations into a single coherent plan, then split only when risks or dependencies justify it.
 
 ## 14. Release history
 
-This history is reconstructed from the available source archives, release notes and project conversation. Where a feature detail is not preserved, do not invent it. The current source version is v1.7.1.2.
+This history is reconstructed from the available source archives, release notes and project conversation. Where a feature detail is not preserved, do not invent it. The current source version is v1.7.2.
 
 | Version | Recorded changes |
 |---|---|
@@ -481,6 +508,7 @@ This history is reconstructed from the available source archives, release notes 
 | **v1.7.1** | Established a foundational motion system using shared CSS timing/easing tokens and a small JavaScript `Motion` controller. Added subtle shared control/card/panel transitions, page navigation, modal and sidebar/context-panel transitions, toast and record feedback, and animated collapsible regions. Added a device-local animation on/off preference in Appearance; operating-system reduced-motion takes priority. The existing reminder alarm dialog/scheduling and sound behavior remain separate. No workspace/schema or Arianet changes and no external dependencies. |
 | **v1.7.1.1** | Motion refinement patch based on the user's PC and mobile testing feedback. Increased centralized fast/standard/slow durations from 120/180/240ms to 170/260/350ms (approximately 40–45% longer), replaced abrupt easing with smoother balanced curves, reduced travel distances and check-control press scale, migrated remaining 150ms sidebar/property-chip transitions to shared tokens, and added temporary compositor hints only to actively animated elements. Preserved the device-local motion toggle, reduced-motion behavior, reminder alarm pulse, themes, accent preferences, workspace data and Arianet sync. No new dependencies or database changes. |
 | **v1.7.1.2** | Added three device-local animation speed profiles in Settings → Appearance: Fast preserves v1.7.1.1 timings (170/260/350ms), Standard uses 210/325/400ms, and Slow uses 255/390/450ms. The selection is stored alongside the existing animation enabled preference, loaded before first paint, and remains separate from workspace data and Arianet sync. Existing saved `{enabled: boolean}` preferences migrate automatically to Fast. Reduced-motion accessibility behavior remains authoritative. No changes to the reminder alarm, workspace schema, cloud integration or external dependencies. |
+| **v1.7.2** | Added the centralized `LIFE_SOUND` interface-audio controller with semantic event/category fallbacks; bundled the user's seven named WAV assets; reviewed the Persona 3 Reload archive but excluded its unlicensed game-derived files from the public deployment, mapping uncovered UI categories to the seven supplied sounds; added a device-local enable/disable setting in Appearance; integrated feedback for navigation, tabs, dialogs, toggles, item creation/saving/completion/reopening and destructive warnings; added a separate optional service-worker sound cache. The existing reminder alarm controller and its setting remain independent. No workspace schema, Arianet, cloud or external dependency changes. Custom uploads, sound-pack selection and volume controls intentionally excluded. The seven supplied COMSE files also have unverified license status; verify rights before public redistribution. |
 
 ## 15. How a new AI agent should resume work
 
