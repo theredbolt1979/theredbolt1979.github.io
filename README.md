@@ -1,6 +1,6 @@
 # Life — Personal Workspace
 
-**Current application version: 1.8.0**  
+**Current application version: 1.8.1**  
 **Application type:** Single-file HTML/CSS/JavaScript Progressive Web App (PWA)  
 **Hosting:** The project's existing GitHub Pages repository  
 **Cloud backend:** Optional Arianet BaaS
@@ -17,7 +17,7 @@ Life is a local-first personal workspace for organizing life areas, goals, proje
 - Dashboard, Inbox and Calendar.
 - Life areas with independently configurable visibility for Goals, Projects, Tasks and Info Vault.
 - Four main record sections: Tasks, Projects, Goals and Info Vault (references).
-- Repeat-enabled tasks; recurring behavior is configured on a task rather than created as a separate new item type.
+- Repeat-enabled Tasks, Projects, Goals and Info Vault references; recurrence advances the same record using its due or review date.
 - Rich documents and notes attached to records.
 - Reminders, alert history and notification settings inside Settings & backup.
 - JSON workspace export and restore.
@@ -32,6 +32,14 @@ Life is a local-first personal workspace for organizing life areas, goals, proje
 - A direct item-type choice menu that removes the extra nested dropdown interaction.
 - New Calendar entries are created as scheduled tasks.
 - Obsolete types (Calendar event, Recurring activity, Interest / possibility and Milestone) are no longer offered for new records. Existing records of those types are preserved in workspace data and backups; they are not silently deleted or rewritten.
+
+## v1.8.1 capabilities
+
+- Redesigned every item-property control: the property name appears as a small descriptor above a separate, consistently sized selection button, with responsive grid layout to prevent long values from pushing controls off-screen.
+- Added the existing None / Low / Medium / High priority selector to Tasks, Projects, Goals and References.
+- Extended the existing daily, weekly, monthly and custom repeat rules to Projects, Goals and References as well as Tasks. Non-task items repeat from their due/review date; completing an occurrence advances that date on the same record, restores a Project/Goal's previous status, or reopens a Reference.
+- Added a Review date property to References so reference recurrence has an explicit date anchor.
+- Preserved workspace schema version 1 and existing task recurrence behavior; no database migration or new runtime dependency is required.
 
 ## Design and deployment principles
 
