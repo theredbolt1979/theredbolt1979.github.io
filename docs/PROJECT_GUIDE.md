@@ -5,7 +5,7 @@
 | Field | Current verified position |
 |---|---|
 | Application | Life — Personal Workspace |
-| Application version | **1.7.1** |
+| Application version | **1.7.1.1** |
 | Documentation baseline | Initial consolidated guide for v1.6.0 |
 | App type | Static, vanilla HTML/CSS/JavaScript PWA |
 | Main entry/source | `index.html` |
@@ -21,7 +21,7 @@
 
 Life is an existing personal life-management application. Continue it incrementally; do not rebuild it, split it into a framework, or replace its storage model merely for stylistic reasons.
 
-**Source authority:** the newest complete repository ZIP and actual source files determine what is implemented. This guide records the product intent, architecture and verified v1.7.1 behavior. If a later source package differs, inspect the difference and update this guide rather than blindly trusting old notes.
+**Source authority:** the newest complete repository ZIP and actual source files determine what is implemented. This guide records the product intent, architecture and verified v1.7.1.1 behavior. If a later source package differs, inspect the difference and update this guide rather than blindly trusting old notes.
 
 The user wants:
 
@@ -54,7 +54,7 @@ Core product principle: comprehensive coverage, simple operation. Records should
 
 ## 3. Repository layout and actual source architecture
 
-The current v1.7.1 repository retains this structure:
+The current v1.7.1.1 repository retains this structure:
 
 ```text
 repository-root/
@@ -78,7 +78,7 @@ The source ZIP has no separate `app.js`, `model.js`, `style.css`, `reminders.js`
 
 ### 3.1 Main code regions in `index.html`
 
-Approximate source organization in the v1.7.1 file (line numbers can change):
+Approximate source organization in the v1.7.1.1 file (line numbers can change):
 
 | Region | Responsibility |
 |---|---|
@@ -118,17 +118,17 @@ The initial preference is seeded once from the device's current color-scheme pre
 
 Implementation is a small pre-paint bootstrap in the document head plus the Appearance panel in Settings & backup. CSS design tokens define the theme palettes; no framework, library, server, database migration or service integration is required.
 
-### 3.4 Motion system (v1.7.1)
+### 3.4 Motion system (v1.7.1; timing refined in v1.7.1.1)
 
 The application now has a shared, application-level motion layer rather than one-off animations attached to individual records. It consists of:
 
 - A pre-paint bootstrap that reads the device-local preference and sets `html[data-motion]` before the UI appears.
-- Central CSS timing/easing tokens (`--motion-fast`, `--motion-standard`, `--motion-slow`, `--motion-ease`) and reusable keyframes.
+- Central CSS timing/easing tokens (`--motion-fast: 170ms`, `--motion-standard: 260ms`, `--motion-slow: 350ms`) and reusable keyframes. v1.7.1.1 lengthens the original timings by roughly 40–45%, switches to more balanced easing curves, and reduces travel distances to make movement calmer and less abrupt.
 - Shared transitions on standard controls and existing reusable UI patterns (buttons, inputs, panels, record rows, life-area cards/pillars, property chips and status menus). New features using these patterns inherit their interaction feedback automatically.
 - A small `Motion` controller, also exposed as `globalThis.LIFE_MOTION`, for deliberate lifecycle effects: page entry, modal open/close, mobile navigation drawer and contextual-panel open/close, record enter/complete/reopen/remove, and collapsible-region reveal/hide. Future UI patterns can use `LIFE_MOTION.enter(element)` or `LIFE_MOTION.leave(element, callback)` rather than writing independent animation code.
 - Explicit transition calls only for navigation and the relevant interaction. Ordinary `render()` calls caused by unrelated data changes do not animate the entire page, and there is no blanket `MutationObserver` that would replay effects on every rerender.
 
-The animation preference is stored separately in `life.motion.v1@<base-path>`, not in `Model`, workspace exports, or Arianet. Motion is enabled by default and can be disabled per device in Settings & backup → Appearance. The operating system's `prefers-reduced-motion` setting always takes priority. The existing reminder alarm dialog and sound scheduling are kept outside the general modal/motion lifecycle; the alarm's existing visual pulse remains independent of the general motion toggle, while system reduced-motion is respected. No external animation library, npm package, build step, database migration or cloud change is introduced.
+The animation preference is stored separately in `life.motion.v1@<base-path>`, not in `Model`, workspace exports, or Arianet. Motion is enabled by default and can be disabled per device in Settings & backup → Appearance. The timing refinement also migrated the remaining 150ms sidebar-chevron/property-chip transitions to the shared timing tokens and softened the check-control press scale. Temporary `will-change` hints apply only while motion classes are active; no persistent compositor layers are kept. The operating system's `prefers-reduced-motion` setting always takes priority. The existing reminder alarm dialog and sound scheduling are kept outside the general modal/motion lifecycle; the alarm's existing visual pulse remains independent of the general motion toggle, while system reduced-motion is respected. No external animation library, npm package, build step, database migration or cloud change is introduced.
 
 ## 4. Workspace data model
 
@@ -425,7 +425,7 @@ Separate:
 9. **No closed-browser push yet:** current reminders are browser-page based; push requires a separate future design.
 10. **Documentation stays lean:** this file is the only routinely updated project guide and contains the release history. Do not create a new set of docs for every update.
 
-## 12. Known limitations at v1.7.1
+## 12. Known limitations at v1.7.1.1
 
 - One large `index.html` contains the app; no modular build system.
 - No automated test suite or CI pipeline in the supplied repository.
@@ -456,7 +456,7 @@ Do not implement other roadmap items until the user requests them. For large cha
 
 ## 14. Release history
 
-This history is reconstructed from the available source archives, release notes and project conversation. Where a feature detail is not preserved, do not invent it. The current source version is v1.7.1.
+This history is reconstructed from the available source archives, release notes and project conversation. Where a feature detail is not preserved, do not invent it. The current source version is v1.7.1.1.
 
 | Version | Recorded changes |
 |---|---|
@@ -479,6 +479,7 @@ This history is reconstructed from the available source archives, release notes 
 | **v1.6.1** | Rearranged sidebar navigation: moved Manage life areas beside the My Life Areas heading, added a persisted whole-list collapse control, and consolidated notification settings, scheduled reminders, alert history and legacy background-agent controls inside Settings & backup. Preserved individual area expansion and all reminder behavior. Verified with JavaScript/CSS/manifest checks and synthetic browser tests at desktop and mobile viewport sizes; actual PC/phone deployment remains user verification. |
 | **v1.7.0** | Added manually selectable Light and Dark themes and customizable accent colors (Forest, Ocean, Teal, Violet, Amber, Rose and custom). Appearance preferences are stored separately per device/browser and are excluded from workspace data, exports and Arianet synchronization. No database or workspace-schema migration; no external dependencies. Sounds and general UI animations remain deferred to later releases. |
 | **v1.7.1** | Established a foundational motion system using shared CSS timing/easing tokens and a small JavaScript `Motion` controller. Added subtle shared control/card/panel transitions, page navigation, modal and sidebar/context-panel transitions, toast and record feedback, and animated collapsible regions. Added a device-local animation on/off preference in Appearance; operating-system reduced-motion takes priority. The existing reminder alarm dialog/scheduling and sound behavior remain separate. No workspace/schema or Arianet changes and no external dependencies. |
+| **v1.7.1.1** | Motion refinement patch based on the user's PC and mobile testing feedback. Increased centralized fast/standard/slow durations from 120/180/240ms to 170/260/350ms (approximately 40–45% longer), replaced abrupt easing with smoother balanced curves, reduced travel distances and check-control press scale, migrated remaining 150ms sidebar/property-chip transitions to shared tokens, and added temporary compositor hints only to actively animated elements. Preserved the device-local motion toggle, reduced-motion behavior, reminder alarm pulse, themes, accent preferences, workspace data and Arianet sync. No new dependencies or database changes. |
 
 ## 15. How a new AI agent should resume work
 
@@ -493,3 +494,4 @@ Then use this handoff prompt:
 > We are continuing development of the existing Life personal workspace. Read `AGENTS.md` and `docs/PROJECT_GUIDE.md` first, then inspect the complete latest source package. Treat the source as authoritative for implementation and the Project Guide as the record of product intent and decisions. Confirm the actual app version and identify any differences from the guide. Do not rebuild the app or change code yet. Summarize the current architecture, persistence, Arianet sync, reminder behavior, known limitations and the safest update workflow. Then ask what change I want to work on. For future releases, batch related improvements where sensible, test them, and update this same Project Guide and its release-history section rather than generating multiple new documents.
 
 The agent should not request the entire old chat export unless a historical detail is genuinely missing. The chat export is supplementary evidence; this guide plus the latest source should be sufficient for normal continuation.
+
