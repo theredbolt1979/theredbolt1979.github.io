@@ -5,7 +5,7 @@
 | Field | Current verified position |
 |---|---|
 | Application | Life — Personal Workspace |
-| Application version | **1.9.0** |
+| Application version | **1.9.1** |
 | Documentation baseline | Initial consolidated guide for v1.6.0 |
 | App type | Static, vanilla HTML/CSS/JavaScript PWA |
 | Main entry/source | `index.html` |
@@ -21,7 +21,7 @@
 
 Life is an existing personal life-management application. Continue it incrementally; do not rebuild it, split it into a framework, or replace its storage model merely for stylistic reasons.
 
-**Source authority:** the newest complete repository ZIP and actual source files determine what is implemented. This guide records the product intent, architecture and verified v1.9.0 behavior. If a later source package differs, inspect the difference and update this guide rather than blindly trusting old notes.
+**Source authority:** the newest complete repository ZIP and actual source files determine what is implemented. This guide records the product intent, architecture and verified v1.9.1 behavior. If a later source package differs, inspect the difference and update this guide rather than blindly trusting old notes.
 
 The user wants:
 
@@ -55,7 +55,7 @@ Core product principle: comprehensive coverage, simple operation. Records should
 
 ## 3. Repository layout and actual source architecture
 
-The current v1.9.0 repository retains this structure:
+The current v1.9.1 repository retains this structure:
 
 ```text
 repository-root/
@@ -79,12 +79,12 @@ The source ZIP has no separate `app.js`, `model.js`, `style.css`, `reminders.js`
 
 ### 3.1 Main code regions in `index.html`
 
-Approximate source organization in the v1.9.0 file (line numbers can change):
+Approximate source organization in the v1.9.1 file (line numbers can change):
 
 | Region | Responsibility |
 |---|---|
 | Document head and CSS | Global design tokens, panels, forms, layout and responsive styles |
-| `LIFE_APP_VERSION` marker | Current app version (`1.9.0`) |
+| `LIFE_APP_VERSION` marker | Current app version (`1.9.1`) |
 | `Model` IIFE | Workspace defaults, validation, local/desktop persistence, record relationships, dates, recurrence and derived views |
 | `ReminderEngine` | Converts reminder definitions into scheduled jobs |
 | `NotificationDelivery` | Browser Notification API and service-worker notifications |
@@ -248,11 +248,11 @@ Tasks, Projects, Goals and References share the existing `priority` field and Lo
 
 The repeat controls continue to use the same local-first save path and the existing cloud merge model. Completing a repeating record advances its date and appends history on that record; it does not create a second record. Reminder definitions remain attached to the record and continue to resolve against the updated due date.
 
-### 4.8 Calendar views and live clock (v1.9.0)
+### 4.8 Calendar views and live clock (v1.9.0–v1.9.1)
 
 The right sidebar's mini calendar is month-navigable using independent previous/next controls. Its displayed month is held in UI state (`miniCalMonth`); selecting a date sets the main calendar's selected day and opens that date in Agenda. The main calendar's selected date remains in `calDay`.
 
-The main Calendar toolbar offers Month, Week, Agenda and Today. Today selects the live view rather than re-rendering the current month. In live view, the same timeline component used in the right sidebar displays a twelve-hour window: six hours before and six hours after the current local system time. The NOW line is fixed at the vertical midpoint. Hour markers and timed calendar entries move relative to it, giving the impression that the clock advances behind a stationary current-time handle.
+The sidebar live-clock section and its track use the dedicated `live-clock-sidebar` CSS class, rather than the generic `sidebar` class used by the main navigation. The latter is intentionally hidden by the mobile navigation breakpoint; sharing that class accidentally hid the live clock inside the right panel on phones. The timeline's semantic `data-live-kind="sidebar"` identifier is unchanged, so periodic refresh continues to regenerate the sidebar variant correctly. The main Calendar toolbar offers Month, Week, Agenda and Today. Today selects the live view rather than re-rendering the current month. In live view, the same timeline component used in the right sidebar displays a twelve-hour window: six hours before and six hours after the current local system time. The NOW line is fixed at the vertical midpoint. Hour markers and timed calendar entries move relative to it, giving the impression that the clock advances behind a stationary current-time handle.
 
 Only entries with a valid explicit `HH:MM` time are placed on the live timeline. Date-only entries are not assigned a fabricated time; they remain available in Month, Week, Agenda and the existing Next on your calendar list. Entries crossing midnight are supported because their full local date and time are converted to timestamps before the twelve-hour range is applied. Clicking a timeline entry opens the existing record editor.
 
@@ -502,7 +502,7 @@ Separate:
 9. **No closed-browser push yet:** current reminders are browser-page based; push requires a separate future design.
 10. **Documentation stays lean:** this file remains the only living technical project guide and contains the release history. Update `README.md` alongside every release so its version and capability summary stay current. Do not create a new set of docs for every update.
 
-## 12. Known limitations at v1.9.0
+## 12. Known limitations at v1.9.1
 
 - One large `index.html` contains the app; no modular build system.
 - No automated test suite or CI pipeline in the supplied repository.
@@ -537,7 +537,7 @@ Do not implement other roadmap items until the user requests them. For large cha
 
 ## 14. Release history
 
-This history is reconstructed from the available source archives, release notes and project conversation. Where a feature detail is not preserved, do not invent it. The current source version is v1.9.0.
+This history is reconstructed from the available source archives, release notes and project conversation. Where a feature detail is not preserved, do not invent it. The current source version is v1.9.1.
 
 | Version | Recorded changes |
 |---|---|
@@ -571,6 +571,7 @@ This history is reconstructed from the available source archives, release notes 
 | **v1.8.2** | Reworked the record editor property strip into one compact horizontal row with seven consistent columns and smaller controls, including narrow-screen sizing. Replaced the nested native selects inside Status and Priority popovers with direct choice buttons, eliminating the extra dropdown interaction. Removed the More / Properties control and added a dedicated Links popover for editing life-area (`areaIds`) and record (`relatedIds`) relationships. Moved Needs attention into the Status control as a toggle backed by the existing `flag` field, preserving attention-engine behavior without adding a status enum or changing workspace data. Kept Project/Goal outcome and manual-progress fields available inline and moved legacy recurring-activity configuration into its Repeat control. No workspace schema migration, new runtime dependency, or cloud-sync change. Bumped `LIFE_APP_VERSION` and service-worker `APP_VERSION` together to 1.8.2 for the application-shell update. 
 | **v1.8.4** | Corrected the record-editor property strip after feedback that the v1.8.2 controls were too small: replaced seven equal-width columns with content-sized controls, restored selected-value typography to 13px and muted descriptors to 10px, and set a compact 34px minimum control height. Desktop retains one horizontal row; narrow screens use a readable two-column layout instead of shrinking text. Fixed sidebar scroll loss caused by `render()` replacing the complete `#app` shell: the last manually selected `.sidebar.scrollTop` is tracked and restored on the replacement sidebar, including navigation, settings changes and collapse/expand. The saved value is not overwritten when a collapsed or temporarily shorter sidebar clamps its actual scroll position. No workspace schema, localStorage key, Arianet merge behavior, reminder scheduling, record relationships or runtime dependencies changed. Updated `AGENTS.md` to make the agreed README-and-Project-Guide update cadence explicit. Bumped `LIFE_APP_VERSION` and service-worker `APP_VERSION` together to 1.8.4 for the application-shell update. 
 | **v1.9.0** | Added a shared live twelve-hour timeline to the right sidebar and Calendar's Today view, with a stationary NOW marker and smoothly advancing time/event positions. The window spans six hours before and after local system time; timed entries across date boundaries are supported, while date-only entries are not assigned invented times. Moved Today beside Month/Week/Agenda and made it open the live view. Added independent previous/next month navigation to the right-sidebar mini calendar; selecting a date continues to open it in main Calendar Agenda. Kept the existing ReminderEngine/browserReminderTick path unchanged, so reminders remain independent of timeline visibility. No workspace schema, local-storage key, Arianet data format, merge behavior or runtime dependency changes. Bumped `LIFE_APP_VERSION` and service-worker `APP_VERSION` together to 1.9.0. Development checks: inline JavaScript syntax, service-worker syntax, manifest/CSS validation, synthetic timeline range/date-boundary tests, mini-calendar state/action checks and ZIP integrity. Real browser and device verification remain user-side checks. |
+| **v1.9.1** | Fixed the mobile right-sidebar live clock being hidden by the main navigation's mobile `.sidebar { display: none; }` rule. The sidebar clock section and timeline track now use a dedicated `live-clock-sidebar` class, while the existing `data-live-kind="sidebar"` refresh identifier is preserved. Updated the app and service-worker versions together to 1.9.1 to refresh the application shell. No workspace schema, data, calendar logic, reminder delivery, or Arianet behavior changed. Development checks covered JavaScript syntax, CSS parsing, class separation, version alignment and ZIP integrity; actual phone/desktop visual verification remains a user-side check. |
 
 ## 15. How a new AI agent should resume work
 
