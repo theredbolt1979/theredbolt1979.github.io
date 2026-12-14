@@ -1,11 +1,11 @@
 # Life — Project Guide & AI Handoff
 
-> **Living project document.** Give this file, `AGENTS.md`, and the latest complete application ZIP to a new AI agent to resume development. Update this document in place after each release; its release history is also the project's changelog.
+> **Living project document.** Give this file, `AGENTS.md`, and the latest complete application ZIP to a new AI agent to resume development. Update this document and `README.md` after each release; this file's release history is the project's detailed changelog.
 
 | Field | Current verified position |
 |---|---|
 | Application | Life — Personal Workspace |
-| Application version | **1.7.4** |
+| Application version | **1.8.0** |
 | Documentation baseline | Initial consolidated guide for v1.6.0 |
 | App type | Static, vanilla HTML/CSS/JavaScript PWA |
 | Main entry/source | `index.html` |
@@ -21,7 +21,7 @@
 
 Life is an existing personal life-management application. Continue it incrementally; do not rebuild it, split it into a framework, or replace its storage model merely for stylistic reasons.
 
-**Source authority:** the newest complete repository ZIP and actual source files determine what is implemented. This guide records the product intent, architecture and verified v1.7.1.2 behavior. If a later source package differs, inspect the difference and update this guide rather than blindly trusting old notes.
+**Source authority:** the newest complete repository ZIP and actual source files determine what is implemented. This guide records the product intent, architecture and verified v1.8.0 behavior. If a later source package differs, inspect the difference and update this guide rather than blindly trusting old notes.
 
 The user wants:
 
@@ -41,9 +41,10 @@ Life organizes a person's responsibilities and plans into a shared workspace:
 
 - Dashboard, Inbox and Calendar.
 - Life areas.
-- Goals, Projects, Tasks and Info Vault.
-- Recurring activities and repeat-enabled tasks.
-- Calendar events, milestones, references and interests.
+- Goals, Projects, Tasks and Info Vault (references).
+- Repeat-enabled tasks; recurrence is configured on the task itself.
+- Calendar views for scheduled work and deadlines; new Calendar entries create scheduled tasks.
+- Existing legacy event, recurring-activity, interest and milestone records remain preserved for compatibility.
 - Rich documents/notes attached to records.
 - Reminders and alert history, now grouped inside Settings & backup.
 - Sidebar life-area list can be collapsed as a whole; each individual area retains its independent expansion state.
@@ -54,7 +55,7 @@ Core product principle: comprehensive coverage, simple operation. Records should
 
 ## 3. Repository layout and actual source architecture
 
-The current v1.7.1.2 repository retains this structure:
+The current v1.8.0 repository retains this structure:
 
 ```text
 repository-root/
@@ -78,12 +79,12 @@ The source ZIP has no separate `app.js`, `model.js`, `style.css`, `reminders.js`
 
 ### 3.1 Main code regions in `index.html`
 
-Approximate source organization in the v1.7.4 file (line numbers can change):
+Approximate source organization in the v1.8.0 file (line numbers can change):
 
 | Region | Responsibility |
 |---|---|
 | Document head and CSS | Global design tokens, panels, forms, layout and responsive styles |
-| `LIFE_APP_VERSION` marker | Current app version (`1.7.4`) |
+| `LIFE_APP_VERSION` marker | Current app version (`1.8.0`) |
 | `Model` IIFE | Workspace defaults, validation, local/desktop persistence, record relationships, dates, recurrence and derived views |
 | `ReminderEngine` | Converts reminder definitions into scheduled jobs |
 | `NotificationDelivery` | Browser Notification API and service-worker notifications |
@@ -180,17 +181,19 @@ Life areas are stored in `areas`, not separately in the navigation. Each has an 
 - `intentionally_inactive`
 - `unknown`
 
-Each life area now stores its own `sections` visibility map on the canonical area record. The Edit life area modal provides five independent switches: **Goals, Projects, Tasks, Info Vault, and Events & milestones**. All five default to enabled for new areas and for older workspace records/backups that do not yet contain the field. Disabled sections disappear from that area's overview and the corresponding sidebar shortcuts; existing records are never deleted and remain accessible from global views and search. Events & milestones controls the separate Other linked items panel. The four main pillars can still collapse independently; their collapse state remains in `settings.areaSectionExpanded`. The overview also allows changing area status directly. The old Mark reviewed control and linked-record total were removed from the visible overview, but underlying review metadata and record relationships are retained. The pillar grid adapts to the number of enabled sections.
+Each life area stores its own `sections` visibility map on the canonical area record. In v1.8.0, the Edit life area modal presents four independent switches: **Goals, Projects, Tasks and Info Vault**. These four sections default to enabled for new areas and for older workspace records/backups that do not yet contain the field. Disabled sections disappear from that area's overview and corresponding sidebar shortcuts; existing records are never deleted. The former `events` visibility property is retained by validation and saves for backward compatibility, but the Events & milestones fifth pillar and its separate Other linked items panel are no longer rendered. Legacy event and milestone records remain in workspace data and backups, and can still be found through search or existing record relationships. The four main pillars can still collapse independently; their collapse state remains in `settings.areaSectionExpanded`. The overview also allows changing area status directly. The old Mark reviewed control and linked-record total were removed from the visible overview, but underlying review metadata and record relationships are retained. The pillar grid adapts to the number of enabled sections.
 
 The sidebar is generated from every canonical area. There is no active pin/unpin mechanism. Individual life-area expansion preferences are stored in `settings.expandedAreas`; the entire My Life Areas list has a separate persisted `settings.areaListExpanded` preference (default `true`). The Manage action sits beside the My Life Areas heading, and the section can be collapsed without changing any area or item data. Because this preference is stored in the workspace settings object, it follows the existing workspace synchronization behavior across signed-in devices.
 
 ### 4.3 Items and relationships
 
-Current item type names in the model include:
+The workspace validator still recognizes these stored item type names:
 
 `task`, `project`, `goal`, `responsibility`, `commitment`, `event`, `recurring`, `interest`, `reference`, `milestone`, `inbox`.
 
-`responsibility` and `commitment` are legacy types. Their records remain in storage and backups, but they are excluded from active navigation/views. Do not delete these records as a cleanup operation.
+New item creation in v1.8.0 offers only `task`, `project`, `goal`, `reference` and `inbox`. The `event`, `recurring`, `interest` and `milestone` types are hidden from the new-item type picker and no longer have dedicated creation sections. Existing records of those types are not deleted, rewritten or automatically converted; they remain valid in workspace data and JSON backups. Legacy event and recurring records continue to appear in their existing calendar/search contexts, while interests and milestones remain searchable and can still be reached through existing record relationships. When one of these legacy records is edited, its current type remains available as a clearly marked legacy choice so it can be preserved unless the user deliberately changes it.
+
+`responsibility` and `commitment` are older legacy types. Their records remain in storage and backups, but they are excluded from active navigation/views. Do not delete any legacy records as a cleanup operation.
 
 Common item fields include `id`, `type`, `title`, `areaIds`, `relatedIds`, `status`, `notes`, `createdAt`, `updatedAt`, and optional `archived`. Type-specific properties include dates, priorities, outcomes, progress, recurrence, reminders, activity history and rich documents.
 
@@ -210,13 +213,26 @@ Repeat-enabled tasks keep one task record. The optional `repeat` object supports
 - Anchor: `due` or `scheduled`.
 - Optional `anchorDay` for monthly date handling.
 
-When a repeating task occurrence is completed, the same record advances to the next date and appends the completed occurrence to `history`; no duplicate task is created. The Tasks workspace includes a Recurring activities filter/tab, including repeat-enabled tasks and legacy recurring-activity records.
+When a repeating task occurrence is completed, the same record advances to the next date and appends the completed occurrence to `history`; no duplicate task is created. The separate Recurring activities tab/type is no longer offered in the task workflow. Legacy `recurring` records are preserved unchanged and remain accessible through search and their existing calendar entries.
 
 ### 4.5 Rich documents
 
 Records may contain `document: { schemaVersion: 1, content: ... }`. The content is a normalized document tree. The current adapter supports paragraphs, headings (levels 1–3), bullet and ordered lists, blockquotes, inline text and hard breaks, with bold, italic, underline and strike marks. Legacy plain-text `notes` are retained. The editing surface uses native browser `contenteditable`; Tiptap/ProseMirror packages are not installed.
 
 Tables, image attachments and file uploads are not part of the current rich-document implementation. Do not assume they exist because the stored format is inspired by ProseMirror/Tiptap concepts.
+
+### 4.6 Unified list creation, filters and completion (v1.8.0)
+
+The global Tasks, Projects, Goals and Info Vault pages use the same inline quick-add bar beneath the page heading. The redundant top-right create buttons were removed from these four pages. Their life-area subsection pages use the same quick-add pattern. Quick-add submissions still create canonical records through `Model.make()` and the existing local-first `change()` / `persist()` path.
+
+The four sections share a consistent filter-tab presentation:
+- Tasks, Projects and Goals expose **All**, **Active**, **Today**, **Upcoming**, **Overdue** and **Completed** filters. Task date filters use scheduled/due dates; project and goal date filters use their due/target date.
+- Info Vault exposes **All references**, **Active** and **Completed**. References do not have task-style scheduling filters.
+- The task-only Inbox, Waiting, Someday and Recurring activities tabs were removed. The separate global Inbox page remains; task status values and task repeat settings remain supported.
+
+Tasks, Projects, Goals and References now display a completion checkbox followed by the corresponding record-type icon. Tasks retain their existing `done` status. Projects and Goals use their existing `completed` status and save their prior status in optional `completionPreviousStatus` metadata so reopening restores the earlier planned/active/paused state. References now accept `completed` alongside their existing `open` and `archived` statuses; reopening a completed reference returns it to `open`. Workspace schema version remains 1, and older reference records continue to validate.
+
+The item-type property chip now opens a direct list of type choices instead of a second nested native select, removing an unnecessary interaction. Calendar's New task action creates a task with the selected calendar date as Scheduled work. Existing legacy calendar-event records are retained and continue to appear in the calendar.
 
 ## 5. Local persistence, backups and offline operation
 
@@ -408,8 +424,12 @@ For every release, select the checks relevant to the changed code:
 
 ### Feature-specific regression
 
-- Task dates, repeat schedules and completion advancement.
-- Life-area status, independent pillar collapse/layout, and the separate whole-sidebar life-area-list collapse control.
+- Task dates, repeat schedules and completion advancement; verify the removed recurring filter does not affect task-level repeat behavior.
+- Quick-add creation for Tasks, Projects, Goals and Info Vault, including life-area/project links.
+- Filter tabs and counts across all four sections, including date filters and completed references.
+- Checkbox completion/reopening for tasks, projects, goals and references; confirm project/goal previous status is restored.
+- Four life-area visibility switches, independent pillar collapse/layout, and the separate whole-sidebar life-area-list collapse control.
+- Confirm legacy event, recurring, interest and milestone records remain in JSON exports and are not silently deleted or rewritten.
 - Sidebar Manage action navigates to the existing Manage life areas page.
 - Top-bar bell and record-editor Notification settings shortcut open the reminder section inside Settings & backup; verify notification controls, scheduled reminders and alert history remain available.
 - Rich-document editing, autosave, close/navigation save and legacy notes.
@@ -447,9 +467,9 @@ Separate:
 7. **Arianet for sync:** selected because it was accessible to the user when Firebase and Supabase were not; verify all new external providers from the user's network before adopting.
 8. **Database and files remain separate:** future attachments should use object storage and store file references in workspace records.
 9. **No closed-browser push yet:** current reminders are browser-page based; push requires a separate future design.
-10. **Documentation stays lean:** this file is the only routinely updated project guide and contains the release history. Do not create a new set of docs for every update.
+10. **Documentation stays lean:** this file remains the only living technical project guide and contains the release history. Update `README.md` alongside every release so its version and capability summary stay current. Do not create a new set of docs for every update.
 
-## 12. Known limitations at v1.7.4
+## 12. Known limitations at v1.8.0
 
 - One large `index.html` contains the app; no modular build system.
 - No automated test suite or CI pipeline in the supplied repository.
@@ -464,6 +484,8 @@ Separate:
 - The Persona 3 Reload archive was excluded from the deployable release because it contains game-derived audio without license metadata. The seven separately uploaded COMSE files are included at the user's request, but their independent license status was not established and should be checked before public redistribution.
 - Browser reminder scheduling is not reliable when Life/browser is closed.
 - The current repository does not include the old Python desktop service or Windows background-agent package, despite retaining conditional legacy hooks.
+- The v1.8.0 creation interface no longer offers Calendar event, Recurring activity, Interest / possibility or Milestone as new item types. Existing records of these types remain in the workspace and backups; no automatic conversion or deletion is performed. Legacy records can still appear in search, calendar or existing relationship contexts.
+- The Info Vault's current completion model supports active/open and completed references; archived references continue to use the existing archive/restore flow.
 
 ## 13. Roadmap — not yet implemented
 
@@ -481,7 +503,7 @@ Do not implement other roadmap items until the user requests them. For large cha
 
 ## 14. Release history
 
-This history is reconstructed from the available source archives, release notes and project conversation. Where a feature detail is not preserved, do not invent it. The current source version is v1.7.4.
+This history is reconstructed from the available source archives, release notes and project conversation. Where a feature detail is not preserved, do not invent it. The current source version is v1.8.0.
 
 | Version | Recorded changes |
 |---|---|
@@ -510,6 +532,7 @@ This history is reconstructed from the available source archives, release notes 
 | **v1.7.2.1** | Fixed the v1.7.2 sound playback failure: the controller now requests the exact seven COMSE filenames present in the user's GitHub `/sounds/` folder instead of the normalized aliases used in the initial patch. The URL builder percent-encodes special filename characters such as `&` and `,`. Bumped the app and service-worker versions to force a fresh cached application shell. No workspace schema, reminder-alarm or Arianet changes. |
 | **v1.7.3** | Reassigned navigation, tab and modal-transition feedback to the same `COMSE_00.defalut_click_&_navigation.wav` asset used for ordinary clicks; the mislabeled `COMSE_03.speedy_transition.wav` file remains bundled but is no longer played. Added a 0–125% master volume slider in Settings → Appearance → Interface sounds, with 100% preserving existing per-sound levels and a modest 125% boost. The enabled state and volume share the existing path-scoped device-local sound preference; legacy `{enabled: boolean}` settings default to 100% without losing the enabled choice. The volume is applied to both Web Audio and HTML Audio fallback playback. Bumped the app and service-worker versions to 1.7.3; retained the separate `sounds-v1` cache because audio assets themselves did not change. No workspace schema, Arianet, cloud or reminder-alarm changes and no external dependencies. |
 | **v1.7.4** | Added independent per-life-area visibility controls for Goals, Projects, Tasks, Info Vault, and Events & milestones in the Edit life area modal. Disabled sections are removed from that area's overview and relevant sidebar shortcuts, while their records remain intact and available from global views/search. New areas default to all sections enabled; `Model.validate()` safely supplies the same defaults when loading existing v1 workspace data or older JSON backups, so no workspace-version migration is required. The overview grid adapts to the enabled pillar count, and stale/direct links to disabled subpages return to the area overview. Section choices are stored on canonical area records and use the existing local-first/Arianet synchronization path. The initial-sync fresh-workspace check also treats customized section maps as real local changes, preventing an empty but customized workspace from being mistaken for untouched defaults. No new dependencies; reminder, sound, motion, and workspace schema-version behavior remain unchanged. |
+| **v1.8.0** | Unified the four main sections (Tasks, Projects, Goals and Info Vault) with inline quick-add bars and consistent filter-tab layouts; removed the redundant top-right create buttons from those pages. Removed Inbox, Waiting, Someday and Recurring activities from the task filter row. Added project/goal/reference completion checkboxes with type icons beside each checkbox; projects and goals restore their previous status when reopened, and references now support `completed`. Replaced the nested item-type native select with a direct choice list. New Calendar entries create scheduled tasks. Calendar event, recurring activity, interest/possibility and milestone types are no longer offered for new records; existing records are retained and not automatically converted or deleted. Life-area editing now presents four visible section switches; the old `events` preference remains in stored area data for compatibility. No workspace schema-version migration or new runtime dependency; `APP_VERSION` and `LIFE_APP_VERSION` were bumped together to 1.8.0. Development checks passed: all eight inline scripts and the service worker passed `node --check`; the manifest parsed; synthetic Model validation, legacy-record preservation, reference completion, shared filter logic, row checkbox/icon markup and quick-add markup tests passed. A headless Chromium smoke test could not be completed in this environment, so live browser, deployed PC and phone verification remain outstanding. |
 
 ## 15. How a new AI agent should resume work
 
@@ -521,7 +544,7 @@ Upload or provide:
 
 Then use this handoff prompt:
 
-> We are continuing development of the existing Life personal workspace. Read `AGENTS.md` and `docs/PROJECT_GUIDE.md` first, then inspect the complete latest source package. Treat the source as authoritative for implementation and the Project Guide as the record of product intent and decisions. Confirm the actual app version and identify any differences from the guide. Do not rebuild the app or change code yet. Summarize the current architecture, persistence, Arianet sync, reminder behavior, known limitations and the safest update workflow. Then ask what change I want to work on. For future releases, batch related improvements where sensible, test them, and update this same Project Guide and its release-history section rather than generating multiple new documents.
+> We are continuing development of the existing Life personal workspace. Read `AGENTS.md`, `README.md` and `docs/PROJECT_GUIDE.md` first, then inspect the complete latest source package. Treat the source as authoritative for implementation and the Project Guide as the record of product intent and decisions. Confirm the actual app version and identify any differences from the guide. Do not rebuild the app or change code yet. Summarize the current architecture, persistence, Arianet sync, reminder behavior, known limitations and the safest update workflow. Then ask what change I want to work on. For future releases, batch related improvements where sensible, test them, update both the README and this same Project Guide (including its release-history section), and package only the actual modified files plus those two updated documents.
 
 The agent should not request the entire old chat export unless a historical detail is genuinely missing. The chat export is supplementary evidence; this guide plus the latest source should be sufficient for normal continuation.
 
