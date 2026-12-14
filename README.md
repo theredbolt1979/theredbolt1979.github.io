@@ -1,6 +1,6 @@
 # Life — Personal Workspace
 
-**Current application version: 1.8.1**  
+**Current application version: 1.8.2**  
 **Application type:** Single-file HTML/CSS/JavaScript Progressive Web App (PWA)  
 **Hosting:** The project's existing GitHub Pages repository  
 **Cloud backend:** Optional Arianet BaaS
@@ -58,3 +58,13 @@ Keep the application version marker in `index.html` and `APP_VERSION` in `servic
 ## Security
 
 Never commit personal workspace exports, passwords, authentication tokens, Arianet Service Keys or Secret Keys. Browser code may use only the Arianet Publishable Key or Anon Key, with Row Level Security enabled. See the Project Guide for the exact integration contract and setup notes.
+
+
+## v1.8.2 capabilities
+
+- Compact the item-property strip into one horizontal row, with substantially smaller controls and responsive sizing across desktop and mobile.
+- Replace the nested native dropdowns for Status and Priority with direct in-popover choice lists, matching the existing item-type selector and removing the extra interaction.
+- Remove the More / Properties control and introduce a dedicated Links control for selecting related life areas and records.
+- Move the Needs attention toggle into the Status control while retaining the existing `flag` data field and attention-engine behavior.
+- Keep Project/Goal desired-outcome and manual-progress fields available inline, and retain legacy recurring-activity settings in their Repeat control.
+- Preserve the existing workspace schema, record relationships, reminders and recurrence behavior; no database migration or new runtime dependency is required.
