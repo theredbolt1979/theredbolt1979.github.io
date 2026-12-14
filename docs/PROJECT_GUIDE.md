@@ -5,7 +5,7 @@
 | Field | Current verified position |
 |---|---|
 | Application | Life — Personal Workspace |
-| Application version | **1.8.0** |
+| Application version | **1.8.1** |
 | Documentation baseline | Initial consolidated guide for v1.6.0 |
 | App type | Static, vanilla HTML/CSS/JavaScript PWA |
 | Main entry/source | `index.html` |
@@ -21,7 +21,7 @@
 
 Life is an existing personal life-management application. Continue it incrementally; do not rebuild it, split it into a framework, or replace its storage model merely for stylistic reasons.
 
-**Source authority:** the newest complete repository ZIP and actual source files determine what is implemented. This guide records the product intent, architecture and verified v1.8.0 behavior. If a later source package differs, inspect the difference and update this guide rather than blindly trusting old notes.
+**Source authority:** the newest complete repository ZIP and actual source files determine what is implemented. This guide records the product intent, architecture and verified v1.8.1 behavior. If a later source package differs, inspect the difference and update this guide rather than blindly trusting old notes.
 
 The user wants:
 
@@ -42,7 +42,7 @@ Life organizes a person's responsibilities and plans into a shared workspace:
 - Dashboard, Inbox and Calendar.
 - Life areas.
 - Goals, Projects, Tasks and Info Vault (references).
-- Repeat-enabled tasks; recurrence is configured on the task itself.
+- Repeat-enabled Tasks, Projects, Goals and Info Vault references; recurrence advances the same canonical record using its due or review date.
 - Calendar views for scheduled work and deadlines; new Calendar entries create scheduled tasks.
 - Existing legacy event, recurring-activity, interest and milestone records remain preserved for compatibility.
 - Rich documents/notes attached to records.
@@ -55,7 +55,7 @@ Core product principle: comprehensive coverage, simple operation. Records should
 
 ## 3. Repository layout and actual source architecture
 
-The current v1.8.0 repository retains this structure:
+The current v1.8.1 repository retains this structure:
 
 ```text
 repository-root/
@@ -84,7 +84,7 @@ Approximate source organization in the v1.8.0 file (line numbers can change):
 | Region | Responsibility |
 |---|---|
 | Document head and CSS | Global design tokens, panels, forms, layout and responsive styles |
-| `LIFE_APP_VERSION` marker | Current app version (`1.8.0`) |
+| `LIFE_APP_VERSION` marker | Current app version (`1.8.1`) |
 | `Model` IIFE | Workspace defaults, validation, local/desktop persistence, record relationships, dates, recurrence and derived views |
 | `ReminderEngine` | Converts reminder definitions into scheduled jobs |
 | `NotificationDelivery` | Browser Notification API and service-worker notifications |
@@ -201,19 +201,19 @@ Common item fields include `id`, `type`, `title`, `areaIds`, `relatedIds`, `stat
 - `relatedIds` links records to other records.
 - Views derive context from these relationships; they should not create duplicate copies of records.
 
-### 4.4 Task dates and recurrence
+### 4.4 Record dates and recurrence
 
 New tasks created without either a due date or scheduled date receive today's local date as **Scheduled work**. This is not a deadline. An explicitly supplied due/scheduled date is preserved. Existing tasks are not retroactively changed.
 
-Repeat-enabled tasks keep one task record. The optional `repeat` object supports:
+Repeat-enabled Tasks, Projects, Goals and Info Vault References keep one canonical record each. The optional `repeat` object supports:
 
 - Frequencies: `daily`, `weekly`, `monthly`, `custom`.
 - Units: `day`, `week`, `month`.
 - Interval: integer from 1 to 365.
-- Anchor: `due` or `scheduled`.
+- Anchor: `due` or `scheduled` for Tasks; `due` for Projects, Goals and References.
 - Optional `anchorDay` for monthly date handling.
 
-When a repeating task occurrence is completed, the same record advances to the next date and appends the completed occurrence to `history`; no duplicate task is created. The separate Recurring activities tab/type is no longer offered in the task workflow. Legacy `recurring` records are preserved unchanged and remain accessible through search and their existing calendar entries.
+Tasks retain their existing behavior: a repeating task advances from its due or scheduled date. Projects and Goals advance from their due/target date; References advance from their review date. Completing a repeating occurrence appends the completed date to `history`, advances the same record to its next date, and does not create a duplicate. Repeating Tasks return to `not_started`; repeating Projects and Goals return to their previous non-completed status (or `active` as a safe fallback); repeating References return to `open`. The configured anchor date is required before a repeat rule can be saved. Workspace schema remains version 1. The separate Recurring activities type is no longer offered for new records; legacy `recurring` records are preserved unchanged and remain accessible through search and their existing calendar entries.
 
 ### 4.5 Rich documents
 
@@ -228,11 +228,19 @@ The global Tasks, Projects, Goals and Info Vault pages use the same inline quick
 The four sections share a consistent filter-tab presentation:
 - Tasks, Projects and Goals expose **All**, **Active**, **Today**, **Upcoming**, **Overdue** and **Completed** filters. Task date filters use scheduled/due dates; project and goal date filters use their due/target date.
 - Info Vault exposes **All references**, **Active** and **Completed**. References do not have task-style scheduling filters.
-- The task-only Inbox, Waiting, Someday and Recurring activities tabs were removed. The separate global Inbox page remains; task status values and task repeat settings remain supported.
+- The task-only Inbox, Waiting, Someday and Recurring activities tabs were removed. The separate global Inbox page remains. Repeat settings are now available across Tasks, Projects, Goals and References as described in section 4.7.
 
 Tasks, Projects, Goals and References now display a completion checkbox followed by the corresponding record-type icon. Tasks retain their existing `done` status. Projects and Goals use their existing `completed` status and save their prior status in optional `completionPreviousStatus` metadata so reopening restores the earlier planned/active/paused state. References now accept `completed` alongside their existing `open` and `archived` statuses; reopening a completed reference returns it to `open`. Workspace schema version remains 1, and older reference records continue to validate.
 
 The item-type property chip now opens a direct list of type choices instead of a second nested native select, removing an unnecessary interaction. Calendar's New task action creates a task with the selected calendar date as Scheduled work. Existing legacy calendar-event records are retained and continue to appear in the calendar.
+
+### 4.7 Property controls, priority and repeat settings (v1.8.1)
+
+The item editor's property controls use a shared responsive grid. Each property descriptor (for example, Item type, Status, Priority or Repeat) appears above its own consistently sized selection button; the selected value is displayed inside that button. This replaces the earlier combined label/value control and prevents long status or type values from expanding one control and pushing neighboring properties outside the visible editor. The layout applies to all editable record types, including legacy records.
+
+Tasks, Projects, Goals and References share the existing `priority` field and Low / Medium / High / None choices. The existing task repeat editor and date-advancement engine are now available to Projects, Goals and References. These non-task records use `due` as their recurrence anchor; References expose a Review date property for this purpose. Repeat rules are validated by the existing workspace validator for all four supported types. No new workspace fields are mandatory, no schema-version migration is required, and older records without priority or repeat settings remain valid.
+
+The repeat controls continue to use the same local-first save path and the existing cloud merge model. Completing a repeating record advances its date and appends history on that record; it does not create a second record. Reminder definitions remain attached to the record and continue to resolve against the updated due date.
 
 ## 5. Local persistence, backups and offline operation
 
@@ -469,7 +477,7 @@ Separate:
 9. **No closed-browser push yet:** current reminders are browser-page based; push requires a separate future design.
 10. **Documentation stays lean:** this file remains the only living technical project guide and contains the release history. Update `README.md` alongside every release so its version and capability summary stay current. Do not create a new set of docs for every update.
 
-## 12. Known limitations at v1.8.0
+## 12. Known limitations at v1.8.1
 
 - One large `index.html` contains the app; no modular build system.
 - No automated test suite or CI pipeline in the supplied repository.
@@ -503,7 +511,7 @@ Do not implement other roadmap items until the user requests them. For large cha
 
 ## 14. Release history
 
-This history is reconstructed from the available source archives, release notes and project conversation. Where a feature detail is not preserved, do not invent it. The current source version is v1.8.0.
+This history is reconstructed from the available source archives, release notes and project conversation. Where a feature detail is not preserved, do not invent it. The current source version is v1.8.1.
 
 | Version | Recorded changes |
 |---|---|
@@ -533,6 +541,7 @@ This history is reconstructed from the available source archives, release notes 
 | **v1.7.3** | Reassigned navigation, tab and modal-transition feedback to the same `COMSE_00.defalut_click_&_navigation.wav` asset used for ordinary clicks; the mislabeled `COMSE_03.speedy_transition.wav` file remains bundled but is no longer played. Added a 0–125% master volume slider in Settings → Appearance → Interface sounds, with 100% preserving existing per-sound levels and a modest 125% boost. The enabled state and volume share the existing path-scoped device-local sound preference; legacy `{enabled: boolean}` settings default to 100% without losing the enabled choice. The volume is applied to both Web Audio and HTML Audio fallback playback. Bumped the app and service-worker versions to 1.7.3; retained the separate `sounds-v1` cache because audio assets themselves did not change. No workspace schema, Arianet, cloud or reminder-alarm changes and no external dependencies. |
 | **v1.7.4** | Added independent per-life-area visibility controls for Goals, Projects, Tasks, Info Vault, and Events & milestones in the Edit life area modal. Disabled sections are removed from that area's overview and relevant sidebar shortcuts, while their records remain intact and available from global views/search. New areas default to all sections enabled; `Model.validate()` safely supplies the same defaults when loading existing v1 workspace data or older JSON backups, so no workspace-version migration is required. The overview grid adapts to the enabled pillar count, and stale/direct links to disabled subpages return to the area overview. Section choices are stored on canonical area records and use the existing local-first/Arianet synchronization path. The initial-sync fresh-workspace check also treats customized section maps as real local changes, preventing an empty but customized workspace from being mistaken for untouched defaults. No new dependencies; reminder, sound, motion, and workspace schema-version behavior remain unchanged. |
 | **v1.8.0** | Unified the four main sections (Tasks, Projects, Goals and Info Vault) with inline quick-add bars and consistent filter-tab layouts; removed the redundant top-right create buttons from those pages. Removed Inbox, Waiting, Someday and Recurring activities from the task filter row. Added project/goal/reference completion checkboxes with type icons beside each checkbox; projects and goals restore their previous status when reopened, and references now support `completed`. Replaced the nested item-type native select with a direct choice list. New Calendar entries create scheduled tasks. Calendar event, recurring activity, interest/possibility and milestone types are no longer offered for new records; existing records are retained and not automatically converted or deleted. Life-area editing now presents four visible section switches; the old `events` preference remains in stored area data for compatibility. No workspace schema-version migration or new runtime dependency; `APP_VERSION` and `LIFE_APP_VERSION` were bumped together to 1.8.0. Development checks passed: all eight inline scripts and the service worker passed `node --check`; the manifest parsed; synthetic Model validation, legacy-record preservation, reference completion, shared filter logic, row checkbox/icon markup and quick-add markup tests passed. A headless Chromium smoke test could not be completed in this environment, so live browser, deployed PC and phone verification remain outstanding. |
+| **v1.8.1** | Redesigned the shared item-property controls so descriptors sit above separate, consistently sized selection buttons; the responsive grid prevents long values from pushing controls off-screen and applies across record types. Added Priority and Repeat properties to Tasks, Projects, Goals and References. Projects and Goals repeat from their due/target date; References now have a Review date used as their repeat anchor. The existing daily/weekly/monthly/custom recurrence engine advances the same record on completion and records the completed occurrence in history; Projects/Goals return to their previous non-completed status, References return to `open`, and Tasks retain their existing `not_started` behavior. Extended Model validation and completion handling to the three additional record types. Workspace schema remains version 1; no new dependencies, database migration or cloud-sync architecture changes. Bumped the app and service-worker versions to 1.8.1 for the application-shell update. |
 
 ## 15. How a new AI agent should resume work
 
