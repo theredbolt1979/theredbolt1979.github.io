@@ -1,6 +1,6 @@
 # Life — Personal Workspace
 
-**Current application version: 1.6.1**  
+**Current application version: 1.7.1**  
 **Application type:** Single-file HTML/CSS/JavaScript Progressive Web App (PWA)  
 **Hosting:** The project's existing GitHub Pages repository  
 **Cloud backend:** Optional Arianet BaaS
@@ -20,7 +20,7 @@ Life is a personal workspace for organizing life areas, goals, projects, tasks, 
 - Data safety: preserve existing records and relationships; export a JSON backup before storage-related changes.
 - Minimal maintenance: keep the current vanilla JavaScript architecture and one GitHub repository unless a concrete need justifies a change.
 
-## Current v1.6.1 capabilities
+## Current v1.7.1 capabilities
 
 - Life-area navigation with an independently collapsible sidebar list and four collapsible overview pillars: Goals, Projects, Tasks and Info Vault.
 - Shared record model for tasks, projects, goals, events, recurring activities, references, interests, milestones and inbox items.
@@ -31,6 +31,8 @@ Life is a personal workspace for organizing life areas, goals, projects, tasks, 
 - Optional Arianet email/password authentication and cross-device workspace synchronization.
 - Reminder notification settings, scheduled reminders and alert history are grouped inside Settings & backup.
 - JSON workspace export and restore.
+- Device-local Light/Dark themes and customizable accent colors.
+- Foundational motion system with subtle shared transitions, navigation, modal and sidebar transitions, record feedback, and a per-device animation toggle that respects reduced-motion accessibility settings.
 
 ## Quick deployment notes
 
