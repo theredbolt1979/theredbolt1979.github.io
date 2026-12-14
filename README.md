@@ -1,6 +1,6 @@
 # Life — Personal Workspace
 
-**Current application version: 1.8.4**  
+**Current application version: 1.9.0**  
 **Application type:** Single-file HTML/CSS/JavaScript Progressive Web App (PWA)  
 **Hosting:** The project's existing GitHub Pages repository  
 **Cloud backend:** Optional Arianet BaaS
@@ -41,11 +41,28 @@ Life is a local-first personal workspace for organizing life areas, goals, proje
 - Added a Review date property to References so reference recurrence has an explicit date anchor.
 - Preserved workspace schema version 1 and existing task recurrence behavior; no database migration or new runtime dependency is required.
 
+## v1.8.2 capabilities
+
+- Compact the item-property strip into one horizontal row, with substantially smaller controls and responsive sizing across desktop and mobile.
+- Replace the nested native dropdowns for Status and Priority with direct in-popover choice lists, matching the existing item-type selector and removing the extra interaction.
+- Remove the More / Properties control and introduce a dedicated Links control for selecting related life areas and records.
+- Move the Needs attention toggle into the Status control while retaining the existing `flag` data field and attention-engine behavior.
+- Keep Project/Goal desired-outcome and manual-progress fields available inline, and retain legacy recurring-activity settings in their Repeat control.
+- Preserve the existing workspace schema, record relationships, reminders and recurrence behavior; no database migration or new runtime dependency is required.
+
 ## v1.8.4 capabilities
 
 - Reworked record-editor property controls to use content-sized buttons instead of seven equally wide columns. Property values use the application's normal 13px control typography, descriptors use 10px muted text, and the compact controls retain a single row on desktop. Narrow screens use a readable two-column layout rather than shrinking text to an unusable size.
 - Preserved the sidebar's manually selected scroll position across full rerenders, navigation, settings changes and collapse/expand. The saved position survives temporary browser clamping while the sidebar is collapsed and is restored when it can scroll again.
 - No workspace schema, local-storage key, Arianet data format, reminder behavior, or record relationship format changed.
+
+## v1.9.0 capabilities
+
+- Added a live 12-hour clock timeline to the right sidebar, centered on the current local system time with six hours before and after. Timed calendar entries are positioned on the timeline; the fixed NOW marker stays centered while time labels and entries advance smoothly behind it.
+- Added the same live timeline as a dedicated Calendar view. The Today button now switches to this live view and sits beside Month, Week and Agenda.
+- Added previous/next month navigation to the right-sidebar mini calendar. Selecting a date still opens that date in the main Calendar.
+- Kept the existing reminder engine and delivery path unchanged. Reminders continue to be checked independently of the timeline, including when the timeline is not visible.
+- Date-only entries without a specific time are not assigned an invented clock position; they remain available in the calendar and Next on your calendar list. No workspace schema or cloud data format changed.
 
 ## Design and deployment principles
 
@@ -64,13 +81,3 @@ Keep the application version marker in `index.html` and `APP_VERSION` in `servic
 ## Security
 
 Never commit personal workspace exports, passwords, authentication tokens, Arianet Service Keys or Secret Keys. Browser code may use only the Arianet Publishable Key or Anon Key, with Row Level Security enabled. See the Project Guide for the exact integration contract and setup notes.
-
-
-## v1.8.2 capabilities
-
-- Compact the item-property strip into one horizontal row, with substantially smaller controls and responsive sizing across desktop and mobile.
-- Replace the nested native dropdowns for Status and Priority with direct in-popover choice lists, matching the existing item-type selector and removing the extra interaction.
-- Remove the More / Properties control and introduce a dedicated Links control for selecting related life areas and records.
-- Move the Needs attention toggle into the Status control while retaining the existing `flag` data field and attention-engine behavior.
-- Keep Project/Goal desired-outcome and manual-progress fields available inline, and retain legacy recurring-activity settings in their Repeat control.
-- Preserve the existing workspace schema, record relationships, reminders and recurrence behavior; no database migration or new runtime dependency is required.
