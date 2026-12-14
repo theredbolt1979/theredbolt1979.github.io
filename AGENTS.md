@@ -1,6 +1,6 @@
 # Instructions for AI agents working on Life
 
-Read `docs/PROJECT_GUIDE.md` before changing code. It is the living project handoff and contains the verified v1.6.0 architecture, data model, integration details, release history and current limitations.
+Read `docs/PROJECT_GUIDE.md` before changing code. It is the living project handoff and contains the current verified architecture, data model, integration details, release history and limitations.
 
 ## Source of truth
 
