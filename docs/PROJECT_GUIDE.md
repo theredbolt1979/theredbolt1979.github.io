@@ -5,7 +5,7 @@
 | Field | Current verified position |
 |---|---|
 | Application | Life — Personal Workspace |
-| Application version | **1.6.0** |
+| Application version | **1.6.1** |
 | Documentation baseline | Initial consolidated guide for v1.6.0 |
 | App type | Static, vanilla HTML/CSS/JavaScript PWA |
 | Main entry/source | `index.html` |
@@ -21,7 +21,7 @@
 
 Life is an existing personal life-management application. Continue it incrementally; do not rebuild it, split it into a framework, or replace its storage model merely for stylistic reasons.
 
-**Source authority:** the newest complete repository ZIP and actual source files determine what is implemented. This guide records the product intent, architecture and verified v1.6.0 behavior. If a later source package differs, inspect the difference and update this guide rather than blindly trusting old notes.
+**Source authority:** the newest complete repository ZIP and actual source files determine what is implemented. This guide records the product intent, architecture and verified v1.6.1 behavior. If a later source package differs, inspect the difference and update this guide rather than blindly trusting old notes.
 
 The user wants:
 
@@ -45,7 +45,8 @@ Life organizes a person's responsibilities and plans into a shared workspace:
 - Recurring activities and repeat-enabled tasks.
 - Calendar events, milestones, references and interests.
 - Rich documents/notes attached to records.
-- Reminders and alert history.
+- Reminders and alert history, now grouped inside Settings & backup.
+- Sidebar life-area list can be collapsed as a whole; each individual area retains its independent expansion state.
 - JSON export and restore.
 - Optional Arianet account sign-in and cross-device workspace synchronization.
 
@@ -53,7 +54,7 @@ Core product principle: comprehensive coverage, simple operation. Records should
 
 ## 3. Repository layout and actual source architecture
 
-The supplied v1.6.0 repository ZIP contains:
+The supplied v1.6.1 repository ZIP contains:
 
 ```text
 repository-root/
@@ -77,7 +78,7 @@ The source ZIP has no separate `app.js`, `model.js`, `style.css`, `reminders.js`
 
 ### 3.1 Main code regions in `index.html`
 
-Approximate source organization in the v1.6.0 file (line numbers can change):
+Approximate source organization in the v1.6.1 file (line numbers can change):
 
 | Region | Responsibility |
 |---|---|
@@ -92,7 +93,7 @@ Approximate source organization in the v1.6.0 file (line numbers can change):
 | UI/application controller | Rendering, pages, modals, record editor, delegated events and settings |
 | Final PWA bootstrap | Registers the service worker and displays the safe update prompt |
 
-The application uses vanilla JavaScript, template-string rendering and delegated DOM event listeners. `render()` rebuilds the visible shell and `content()` selects the current page. Page builders create the dashboard, task list, calendar, life-area views, record details, settings and alerts. Actions are dispatched using `data-act` attributes.
+The application uses vanilla JavaScript, template-string rendering and delegated DOM event listeners. `render()` rebuilds the visible shell and `content()` selects the current page. Page builders create the dashboard, task list, calendar, life-area views, record details and settings. Reminder notification settings, optional legacy background-agent controls, scheduled reminders and alert history are rendered inside Settings & backup rather than as a separate sidebar destination. Actions are dispatched using `data-act` attributes.
 
 The app's CSS is embedded in `index.html`. The same responsive UI is used on wide desktop, tablet and mobile layouts; there is no separate mobile app.
 
@@ -116,7 +117,7 @@ Do not casually extract modules or change the single-file architecture as part o
 - `version`: currently `1`.
 - `areas`: canonical life-area records.
 - `items`: canonical records of all item types.
-- `settings`: UI preferences and attention/reminder preferences.
+- `settings`: UI preferences and attention/reminder preferences, including `areaListExpanded` for the whole sidebar life-area list.
 - `reviews`: retained review history.
 - `snoozes`: snoozed attention signals.
 - `reminderHistory`: reminder delivery/acknowledgement history.
@@ -135,7 +136,7 @@ Life areas are stored in `areas`, not separately in the navigation. Each has an 
 
 The Life Area overview uses four pillars: **Goals, Projects, Tasks and Info Vault**. Each pillar can collapse independently; its state is stored in `settings.areaSectionExpanded`. The current overview allows changing area status directly. The old Mark reviewed control and linked-record total were removed from the visible overview, but underlying review metadata and record relationships are retained. The pillar layout was fixed so collapsing one pillar does not reorder the others.
 
-The sidebar is generated from every canonical area. There is no active pin/unpin mechanism. Sidebar expansion preferences are stored separately in `settings.expandedAreas`.
+The sidebar is generated from every canonical area. There is no active pin/unpin mechanism. Individual life-area expansion preferences are stored in `settings.expandedAreas`; the entire My Life Areas list has a separate persisted `settings.areaListExpanded` preference (default `true`). The Manage action sits beside the My Life Areas heading, and the section can be collapsed without changing any area or item data. Because this preference is stored in the workspace settings object, it follows the existing workspace synchronization behavior across signed-in devices.
 
 ### 4.3 Items and relationships
 
@@ -182,11 +183,11 @@ In normal browser/PWA mode, `Model.load()` and `Model.save()` use `localStorage`
 
 This path scoping keeps two installations at different paths from sharing the same browser workspace. Browser local storage is device- and browser-specific; without cloud sync, PC and phone have separate workspaces.
 
-The Settings & backup page provides JSON export and restore. Export a backup before releases that touch storage, data validation, cloud synchronization, relationships or imports. A restore replaces the current local workspace after confirmation; it is not a merge tool.
+The Settings & backup page provides JSON export and restore, Arianet cloud configuration, and the consolidated Reminders & alerts section (notification settings, optional legacy background-agent controls, scheduled reminders and alert history). The top-bar bell and reminder shortcut in the record editor navigate to this section. There is no longer a separate Reminders & alerts destination in the sidebar. Export a backup before releases that touch storage, data validation, cloud synchronization, relationships or imports. A restore replaces the current local workspace after confirmation; it is not a merge tool.
 
 ### 5.2 Legacy desktop compatibility
 
-`Model.load()` and `Model.save()` have a conditional branch when `globalThis.LIFE_DESKTOP_TOKEN` exists, using a local `/api/state` service. Reminder code also has conditional Windows desktop branches. However, the supplied v1.6.0 GitHub Pages repository ZIP does **not** contain the old Python service, Windows launchers, scheduled-task installer or background agent. Treat these branches as legacy compatibility hooks, not as a complete supported desktop package. Do not tell the user that the current PWA repository contains or installs the Windows background agent.
+`Model.load()` and `Model.save()` have a conditional branch when `globalThis.LIFE_DESKTOP_TOKEN` exists, using a local `/api/state` service. Reminder code also has conditional Windows desktop branches. However, the supplied v1.6.1 GitHub Pages repository ZIP does **not** contain the old Python service, Windows launchers, scheduled-task installer or background agent. Treat these branches as legacy compatibility hooks, not as a complete supported desktop package. Do not tell the user that the current PWA repository contains or installs the Windows background agent.
 
 ### 5.3 Service worker
 
@@ -196,13 +197,13 @@ The HTML registers the worker, checks for updates on launch and when the page be
 
 Offline use depends on the cached app shell and browser local storage. Cloud synchronization naturally waits until a connection is available.
 
-## 6. Arianet cloud synchronization — v1.6.0
+## 6. Arianet cloud synchronization — v1.6.1
 
 Cloud sync is optional. The application saves locally first, then synchronizes the workspace to one private Arianet row for the authenticated user. The user has tested PC-to-phone and phone-to-PC synchronization and reported that updates appeared within a few seconds in their tests.
 
 ### 6.1 Arianet project configuration
 
-The v1.6.0 source uses this project endpoint:
+The v1.6.1 source uses this project endpoint:
 
 `https://lx89h5ykd4573km1d21w.baas.arianet.app`
 
@@ -285,13 +286,13 @@ This is a pragmatic personal-workspace merge, not a full CRDT or collaborative-e
 
 ### 6.6 Failure handling and inactivity
 
-Local saves continue if Arianet is unreachable. The sync status changes to a paused/error state and later startup, foreground, online, periodic or manual triggers can retry. The current v1.6.0 code does not implement a dedicated `Retry-After` handler for Arianet's project-wake `503` response, nor an independent scheduled heartbeat when Life is closed.
+Local saves continue if Arianet is unreachable. The sync status changes to a paused/error state and later startup, foreground, online, periodic or manual triggers can retry. The current v1.6.1 code does not implement a dedicated `Retry-After` handler for Arianet's project-wake `503` response, nor an independent scheduled heartbeat when Life is closed.
 
 The user-provided free-plan details state that Arianet may automatically pause an inactive project after seven days. The browser's periodic sync requests occur only while Life is open and visible; they cannot guarantee activity while both devices are closed. Do not claim this prevents suspension. If improving this, first verify Arianet's current inactivity/wake documentation and consider a simple retry that respects `Retry-After`; avoid artificial requests unless the provider confirms they count as activity and permit them.
 
 ### 6.7 Storage and future attachments
 
-Arianet Storage is **not integrated** in v1.6.0. There is no image/PDF upload, attachment picker, bucket policy, file reference model or upload progress UI yet.
+Arianet Storage is **not integrated** in v1.6.1. There is no image/PDF upload, attachment picker, bucket policy, file reference model or upload progress UI yet.
 
 The user-provided free-plan figures at the time of setup included 30 MB database, 50 MB Storage and 10 MB maximum per file. These are plan details supplied by the user, not enforced constants in the application; re-check the Arianet dashboard before designing uploads. A future design should store the actual file in a private object-storage bucket and save only its path/metadata in `workspace_data`. Keep file storage behind a small adapter so another provider can replace it later without redesigning tasks/projects. Do not add attachments until explicitly requested.
 
@@ -362,7 +363,9 @@ For every release, select the checks relevant to the changed code:
 ### Feature-specific regression
 
 - Task dates, repeat schedules and completion advancement.
-- Life-area status and independent pillar collapse/layout.
+- Life-area status, independent pillar collapse/layout, and the separate whole-sidebar life-area-list collapse control.
+- Sidebar Manage action navigates to the existing Manage life areas page.
+- Top-bar bell and record-editor Notification settings shortcut open the reminder section inside Settings & backup; verify notification controls, scheduled reminders and alert history remain available.
 - Rich-document editing, autosave, close/navigation save and legacy notes.
 - Reminder timing, acknowledgement, sound and notification permissions.
 - Cloud sign-in, local save while offline, upload, download, account matching, concurrent edits and deletion propagation.
@@ -400,7 +403,7 @@ Separate:
 9. **No closed-browser push yet:** current reminders are browser-page based; push requires a separate future design.
 10. **Documentation stays lean:** this file is the only routinely updated project guide and contains the release history. Do not create a new set of docs for every update.
 
-## 12. Known limitations at v1.6.0
+## 12. Known limitations at v1.6.1
 
 - One large `index.html` contains the app; no modular build system.
 - No automated test suite or CI pipeline in the supplied repository.
@@ -426,7 +429,7 @@ Do not implement roadmap items until the user requests them. For large changes, 
 
 ## 14. Release history
 
-This history is reconstructed from the available source archives, release notes and project conversation. Where a feature detail is not preserved, do not invent it. The current source version is v1.6.0.
+This history is reconstructed from the available source archives, release notes and project conversation. Where a feature detail is not preserved, do not invent it. The current source version is v1.6.1.
 
 | Version | Recorded changes |
 |---|---|
@@ -446,6 +449,7 @@ This history is reconstructed from the available source archives, release notes 
 | **v1.5.2.2** | Fixed malformed HTML attribute that broke the Life Area layout; stabilized four-column placement, fixed-height expanded panels and responsive column behavior. |
 | **v1.6.0** | Added optional Arianet email/password authentication and local-first cross-device workspace sync through `public.life_workspaces.workspace_data` JSONB. Added sync merge/deletion tracking and per-device cloud setup. |
 | **Documentation foundation** | Added this consolidated project guide and permanent AI instructions. No application behavior or workspace data changed. |
+| **v1.6.1** | Rearranged sidebar navigation: moved Manage life areas beside the My Life Areas heading, added a persisted whole-list collapse control, and consolidated notification settings, scheduled reminders, alert history and legacy background-agent controls inside Settings & backup. Preserved individual area expansion and all reminder behavior. Verified with JavaScript/CSS/manifest checks and synthetic browser tests at desktop and mobile viewport sizes; actual PC/phone deployment remains user verification. |
 
 ## 15. How a new AI agent should resume work
 
