@@ -5,7 +5,7 @@
 | Field | Current verified position |
 |---|---|
 | Application | Life — Personal Workspace |
-| Application version | **1.7.3** |
+| Application version | **1.7.4** |
 | Documentation baseline | Initial consolidated guide for v1.6.0 |
 | App type | Static, vanilla HTML/CSS/JavaScript PWA |
 | Main entry/source | `index.html` |
@@ -78,12 +78,12 @@ The source ZIP has no separate `app.js`, `model.js`, `style.css`, `reminders.js`
 
 ### 3.1 Main code regions in `index.html`
 
-Approximate source organization in the v1.7.1.2 file (line numbers can change):
+Approximate source organization in the v1.7.4 file (line numbers can change):
 
 | Region | Responsibility |
 |---|---|
 | Document head and CSS | Global design tokens, panels, forms, layout and responsive styles |
-| `LIFE_APP_VERSION` marker | Current app version (`1.7.1`) |
+| `LIFE_APP_VERSION` marker | Current app version (`1.7.4`) |
 | `Model` IIFE | Workspace defaults, validation, local/desktop persistence, record relationships, dates, recurrence and derived views |
 | `ReminderEngine` | Converts reminder definitions into scheduled jobs |
 | `NotificationDelivery` | Browser Notification API and service-worker notifications |
@@ -180,7 +180,7 @@ Life areas are stored in `areas`, not separately in the navigation. Each has an 
 - `intentionally_inactive`
 - `unknown`
 
-The Life Area overview uses four pillars: **Goals, Projects, Tasks and Info Vault**. Each pillar can collapse independently; its state is stored in `settings.areaSectionExpanded`. The current overview allows changing area status directly. The old Mark reviewed control and linked-record total were removed from the visible overview, but underlying review metadata and record relationships are retained. The pillar layout was fixed so collapsing one pillar does not reorder the others.
+Each life area now stores its own `sections` visibility map on the canonical area record. The Edit life area modal provides five independent switches: **Goals, Projects, Tasks, Info Vault, and Events & milestones**. All five default to enabled for new areas and for older workspace records/backups that do not yet contain the field. Disabled sections disappear from that area's overview and the corresponding sidebar shortcuts; existing records are never deleted and remain accessible from global views and search. Events & milestones controls the separate Other linked items panel. The four main pillars can still collapse independently; their collapse state remains in `settings.areaSectionExpanded`. The overview also allows changing area status directly. The old Mark reviewed control and linked-record total were removed from the visible overview, but underlying review metadata and record relationships are retained. The pillar grid adapts to the number of enabled sections.
 
 The sidebar is generated from every canonical area. There is no active pin/unpin mechanism. Individual life-area expansion preferences are stored in `settings.expandedAreas`; the entire My Life Areas list has a separate persisted `settings.areaListExpanded` preference (default `true`). The Manage action sits beside the My Life Areas heading, and the section can be collapsed without changing any area or item data. Because this preference is stored in the workspace settings object, it follows the existing workspace synchronization behavior across signed-in devices.
 
@@ -449,7 +449,7 @@ Separate:
 9. **No closed-browser push yet:** current reminders are browser-page based; push requires a separate future design.
 10. **Documentation stays lean:** this file is the only routinely updated project guide and contains the release history. Do not create a new set of docs for every update.
 
-## 12. Known limitations at v1.7.3
+## 12. Known limitations at v1.7.4
 
 - One large `index.html` contains the app; no modular build system.
 - No automated test suite or CI pipeline in the supplied repository.
@@ -481,7 +481,7 @@ Do not implement other roadmap items until the user requests them. For large cha
 
 ## 14. Release history
 
-This history is reconstructed from the available source archives, release notes and project conversation. Where a feature detail is not preserved, do not invent it. The current source version is v1.7.3.
+This history is reconstructed from the available source archives, release notes and project conversation. Where a feature detail is not preserved, do not invent it. The current source version is v1.7.4.
 
 | Version | Recorded changes |
 |---|---|
@@ -509,6 +509,7 @@ This history is reconstructed from the available source archives, release notes 
 | **v1.7.2** | Added the centralized `LIFE_SOUND` interface-audio controller with semantic event/category fallbacks; bundled the user's seven named WAV assets; reviewed the Persona 3 Reload archive but excluded its unlicensed game-derived files from the public deployment, mapping uncovered UI categories to the seven supplied sounds; added a device-local enable/disable setting in Appearance; integrated feedback for navigation, tabs, dialogs, toggles, item creation/saving/completion/reopening and destructive warnings; added a separate optional service-worker sound cache. The existing reminder alarm controller and its setting remain independent. No workspace schema, Arianet, cloud or external dependency changes. Custom uploads, sound-pack selection and volume controls intentionally excluded. The seven supplied COMSE files also have unverified license status; verify rights before public redistribution. |
 | **v1.7.2.1** | Fixed the v1.7.2 sound playback failure: the controller now requests the exact seven COMSE filenames present in the user's GitHub `/sounds/` folder instead of the normalized aliases used in the initial patch. The URL builder percent-encodes special filename characters such as `&` and `,`. Bumped the app and service-worker versions to force a fresh cached application shell. No workspace schema, reminder-alarm or Arianet changes. |
 | **v1.7.3** | Reassigned navigation, tab and modal-transition feedback to the same `COMSE_00.defalut_click_&_navigation.wav` asset used for ordinary clicks; the mislabeled `COMSE_03.speedy_transition.wav` file remains bundled but is no longer played. Added a 0–125% master volume slider in Settings → Appearance → Interface sounds, with 100% preserving existing per-sound levels and a modest 125% boost. The enabled state and volume share the existing path-scoped device-local sound preference; legacy `{enabled: boolean}` settings default to 100% without losing the enabled choice. The volume is applied to both Web Audio and HTML Audio fallback playback. Bumped the app and service-worker versions to 1.7.3; retained the separate `sounds-v1` cache because audio assets themselves did not change. No workspace schema, Arianet, cloud or reminder-alarm changes and no external dependencies. |
+| **v1.7.4** | Added independent per-life-area visibility controls for Goals, Projects, Tasks, Info Vault, and Events & milestones in the Edit life area modal. Disabled sections are removed from that area's overview and relevant sidebar shortcuts, while their records remain intact and available from global views/search. New areas default to all sections enabled; `Model.validate()` safely supplies the same defaults when loading existing v1 workspace data or older JSON backups, so no workspace-version migration is required. The overview grid adapts to the enabled pillar count, and stale/direct links to disabled subpages return to the area overview. Section choices are stored on canonical area records and use the existing local-first/Arianet synchronization path. The initial-sync fresh-workspace check also treats customized section maps as real local changes, preventing an empty but customized workspace from being mistaken for untouched defaults. No new dependencies; reminder, sound, motion, and workspace schema-version behavior remain unchanged. |
 
 ## 15. How a new AI agent should resume work
 
