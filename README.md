@@ -1,6 +1,6 @@
 # Life — Personal Workspace
 
-**Current application version: 1.9.0**  
+**Current application version: 1.9.1**  
 **Application type:** Single-file HTML/CSS/JavaScript Progressive Web App (PWA)  
 **Hosting:** The project's existing GitHub Pages repository  
 **Cloud backend:** Optional Arianet BaaS
@@ -63,6 +63,12 @@ Life is a local-first personal workspace for organizing life areas, goals, proje
 - Added previous/next month navigation to the right-sidebar mini calendar. Selecting a date still opens that date in the main Calendar.
 - Kept the existing reminder engine and delivery path unchanged. Reminders continue to be checked independently of the timeline, including when the timeline is not visible.
 - Date-only entries without a specific time are not assigned an invented clock position; they remain available in the calendar and Next on your calendar list. No workspace schema or cloud data format changed.
+
+## v1.9.1 capabilities
+
+- Fixed the mobile right-sidebar live clock being hidden by the navigation sidebar's `.sidebar { display: none; }` responsive rule. The sidebar clock now uses the dedicated `live-clock-sidebar` presentation class, while retaining `data-live-kind="sidebar"` for its refresh behavior.
+- Updated the live-timeline track selectors to use the dedicated class on desktop and mobile. The main Calendar live view, mini calendar, Next on your calendar list, and reminder engine are otherwise unchanged.
+- No workspace data, schema, local-storage key, Arianet synchronization, or reminder-delivery behavior changed.
 
 ## Design and deployment principles
 

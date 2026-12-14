@@ -101,7 +101,7 @@
 .live-clock-time{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent)}
 .live-clock-range{margin:3px 0 9px;color:var(--muted);font-size:10px}
 .live-timeline-track{height:480px;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:11px;background:var(--paper);isolation:isolate}
-.live-timeline-track.sidebar{height:360px}
+.live-timeline-track.live-clock-sidebar{height:360px}
 .live-timeline-tick{position:absolute;left:0;right:0;height:0;border-top:1px solid var(--line);z-index:0;transition:top 1s linear}.live-timeline-tick[hidden],.live-timeline-event[hidden]{display:none!important}
 .live-timeline-tick span{position:absolute;left:0;top:-8px;padding:0 5px 0 7px;background:var(--paper);color:var(--muted);font-size:10px;font-variant-numeric:tabular-nums}
 .live-timeline-now{position:absolute;top:50%;left:0;right:0;height:0;border-top:2px solid var(--accent);z-index:5;pointer-events:none}
@@ -125,7 +125,7 @@
  .calendar-toolbar h2{font-size:15px;flex:1;min-width:130px}
  .calendar-view-controls{width:100%;justify-content:flex-end}
  .live-timeline-track,.live-clock-section.main .live-timeline-track{height:432px}
- .live-timeline-track.sidebar{height:360px}
+ .live-timeline-track.live-clock-sidebar{height:360px}
  .live-timeline-event{left:43px;right:4px;height:28px;padding:3px 4px;gap:4px;font-size:10px}
  .live-event-time{font-size:9px}
 }
@@ -624,7 +624,7 @@ dialog:not(.alarm-dialog).motion-closing::backdrop{animation:life-backdrop-out v
 @media(prefers-reduced-motion:reduce){:root[data-motion="off"] dialog.alarm-dialog .alarm-dialog-bell{animation:none!important}}
 
 </style>
-<script>globalThis.LIFE_APP_VERSION='1.9.0';</script>
+<script>globalThis.LIFE_APP_VERSION='1.9.1';</script>
 </head>
 <body>
 <div id="app"></div>
@@ -1439,6 +1439,7 @@ function liveClockEntries(nowMs=Date.now()){
 }
 function liveClockSignature(nowMs=Date.now()){return JSON.stringify(liveClockEntries(nowMs).map(e=>[e.id,e.timestamp,e.kind,e.title,(byId(e.id)?.reminders||[]).length]))}
 function liveTimelineContents(kind='sidebar',nowMs=Date.now()){
+ const variant=kind==='sidebar'?'live-clock-sidebar':kind;
  const start=nowMs-6*60*60*1000,duration=12*60*60*1000,end=start+duration,events=liveClockEntries(nowMs);
  const ticks=[];let tick=Math.ceil(start/3600000)*3600000;
  for(;tick<=end;tick+=3600000){const top=(tick-start)/duration*100;ticks.push(`<div class="live-timeline-tick" data-live-clock-point data-clock-ts="${tick}" style="top:${top.toFixed(3)}%"><span>${clockTimeLabel(tick)}</span></div>`)}
@@ -1446,11 +1447,11 @@ function liveTimelineContents(kind='sidebar',nowMs=Date.now()){
   const top=Math.max(3,Math.min(97,(e.timestamp-start)/duration*100)),record=byId(e.id),hasReminder=!!(record?.reminders||[]).length;
   return `<button type="button" class="live-timeline-event ${attr(e.kind)}" data-live-clock-point data-clock-ts="${e.timestamp}" style="top:${top.toFixed(3)}%" data-act="edit" data-id="${attr(e.id)}" title="${attr(e.title+' · '+clockTimeLabel(e.timestamp))}"><span class="live-event-time">${clockTimeLabel(e.timestamp)}</span><span class="live-event-title">${esc(e.title)}</span>${hasReminder?`<span class="live-event-reminder" aria-label="Has reminder">${icon('bell')}</span>`:''}</button>`;
  }).join('');
- return `<div class="live-timeline-track ${kind}" aria-label="Live 12-hour timeline">${ticks.join('')}${cards}<div class="live-timeline-empty" ${events.length?'hidden':''}>Nothing with a set time in this 12-hour window.</div><div class="live-timeline-now"><span data-live-now-label>NOW · ${clockTimeLabel(nowMs)}</span></div></div><div class="live-timeline-footnote">Timed items only · six hours before and after now</div>`;
+ return `<div class="live-timeline-track ${variant}" aria-label="Live 12-hour timeline">${ticks.join('')}${cards}<div class="live-timeline-empty" ${events.length?'hidden':''}>Nothing with a set time in this 12-hour window.</div><div class="live-timeline-now"><span data-live-now-label>NOW · ${clockTimeLabel(nowMs)}</span></div></div><div class="live-timeline-footnote">Timed items only · six hours before and after now</div>`;
 }
 function liveTimeline(kind='sidebar'){
- const now=Date.now();
- return `<section class="live-clock-section ${kind}"><div class="live-clock-head"><h3>${kind==='main'?'Live today':'Live clock'}</h3><span class="live-clock-time" data-live-clock-time>${clockTimeLabel(now)}</span></div><p class="live-clock-range" data-live-clock-date>${dateLong(today())}</p><div data-live-timeline data-live-kind="${kind}" data-live-signature="${attr(liveClockSignature(now))}">${liveTimelineContents(kind,now)}</div></section>`;
+ const now=Date.now(),variant=kind==='sidebar'?'live-clock-sidebar':kind;
+ return `<section class="live-clock-section ${variant}"><div class="live-clock-head"><h3>${kind==='main'?'Live today':'Live clock'}</h3><span class="live-clock-time" data-live-clock-time>${clockTimeLabel(now)}</span></div><p class="live-clock-range" data-live-clock-date>${dateLong(today())}</p><div data-live-timeline data-live-kind="${kind}" data-live-signature="${attr(liveClockSignature(now))}">${liveTimelineContents(kind,now)}</div></section>`;
 }
 function refreshLiveClockPositions(){
  const now=Date.now(),start=now-6*60*60*1000,duration=12*60*60*1000,end=start+duration;
