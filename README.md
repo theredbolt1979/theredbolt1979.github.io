@@ -1,6 +1,6 @@
 # Life — Personal Workspace
 
-**Current application version: 1.8.2**  
+**Current application version: 1.8.4**  
 **Application type:** Single-file HTML/CSS/JavaScript Progressive Web App (PWA)  
 **Hosting:** The project's existing GitHub Pages repository  
 **Cloud backend:** Optional Arianet BaaS
@@ -40,6 +40,12 @@ Life is a local-first personal workspace for organizing life areas, goals, proje
 - Extended the existing daily, weekly, monthly and custom repeat rules to Projects, Goals and References as well as Tasks. Non-task items repeat from their due/review date; completing an occurrence advances that date on the same record, restores a Project/Goal's previous status, or reopens a Reference.
 - Added a Review date property to References so reference recurrence has an explicit date anchor.
 - Preserved workspace schema version 1 and existing task recurrence behavior; no database migration or new runtime dependency is required.
+
+## v1.8.4 capabilities
+
+- Reworked record-editor property controls to use content-sized buttons instead of seven equally wide columns. Property values use the application's normal 13px control typography, descriptors use 10px muted text, and the compact controls retain a single row on desktop. Narrow screens use a readable two-column layout rather than shrinking text to an unusable size.
+- Preserved the sidebar's manually selected scroll position across full rerenders, navigation, settings changes and collapse/expand. The saved position survives temporary browser clamping while the sidebar is collapsed and is restored when it can scroll again.
+- No workspace schema, local-storage key, Arianet data format, reminder behavior, or record relationship format changed.
 
 ## Design and deployment principles
 

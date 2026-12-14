@@ -219,19 +219,19 @@ dialog.document-modal{
 .document-open-details{grid-column:1/-1;padding-top:8px}
 .document-open-details button{font-size:12px}
 
-/* v1.3.1 — quick item-property controls */
+/* v1.8.4 — content-sized, readable item-property controls */
 .document-title-input{margin-bottom:14px}
-.document-property-bar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:start;gap:6px;margin:0 0 16px;position:relative;z-index:4}
-.document-property-chip{position:relative;display:block;min-width:0;width:100%;max-width:100%}
+.document-property-bar{display:flex;flex-wrap:nowrap;align-items:flex-start;gap:8px;margin:0 0 16px;position:relative;z-index:4;min-width:0}
+.document-property-chip{position:relative;display:block;flex:0 1 auto;min-width:88px;width:fit-content;max-width:170px}
 .document-property-chip>summary{list-style:none}
 .document-property-chip>summary::-webkit-details-marker{display:none}
-.property-chip-summary{display:grid;grid-template-rows:auto auto;align-content:start;gap:1px;min-width:0;cursor:pointer;outline-offset:2px}
+.property-chip-summary{display:grid;grid-template-rows:auto auto;align-content:start;gap:3px;min-width:0;width:100%;cursor:pointer;outline-offset:2px}
 .property-chip-summary:focus-visible{outline:2px solid var(--accent);border-radius:7px}
-.property-chip-control{display:flex;align-items:center;justify-content:space-between;gap:2px;min-height:21px;width:100%;min-width:0;padding:2px 4px;border:1px solid var(--line);border-radius:7px;background:var(--side);color:var(--ink);font-size:8px;transition:background-color var(--motion-standard) var(--motion-ease),border-color var(--motion-standard) var(--motion-ease)}
+.property-chip-control{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:34px;width:100%;min-width:0;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--side);color:var(--ink);font-size:13px;transition:background-color var(--motion-standard) var(--motion-ease),border-color var(--motion-standard) var(--motion-ease)}
 .property-chip-summary:hover .property-chip-control,.document-property-chip[open]>.property-chip-summary .property-chip-control{background:var(--soft);border-color:var(--accent)}
-.property-chip-label{display:block;min-width:0;padding-left:1px;color:var(--muted);font-size:7px;font-weight:500;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.property-chip-value{display:block;flex:1;min-width:0;font-size:8px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.property-chip-chevron{flex:none;color:var(--muted);font-size:9px;line-height:1;margin-left:1px}
+.property-chip-label{display:block;min-width:0;padding-left:1px;color:var(--muted);font-size:10px;font-weight:500;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.property-chip-value{display:block;flex:1;min-width:0;font-size:13px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.property-chip-chevron{flex:none;color:var(--muted);font-size:10px;line-height:1;margin-left:3px}
 .document-property-chip[open] .property-chip-chevron{transform:rotate(180deg)}
 .property-popover{position:absolute;top:calc(100% + 6px);left:0;z-index:9;width:min(320px,calc(100vw - 32px));max-height:min(62vh,460px);overflow:auto;padding:12px;background:var(--paper);border:1px solid var(--line);border-radius:11px;box-shadow:var(--shadow);overscroll-behavior:contain}
 .property-popover-wide{width:min(440px,calc(100vw - 32px))}
@@ -270,15 +270,16 @@ dialog.document-modal{
 .document-editor-label{margin-top:0}
 @media(max-width:720px){
   .document-title-input{margin-bottom:12px}
-  .document-property-bar{grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin-bottom:15px}
-  .property-chip-control{min-height:22px;padding:2px 3px;gap:2px}
-  .property-chip-label{font-size:7px}
-  .property-chip-value{font-size:8px}
-  .property-chip-chevron{font-size:8px}
+  .document-property-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 8px;margin-bottom:15px}
+  .document-property-chip{width:100%;min-width:0;max-width:none}
+  .property-chip-control{min-height:36px;padding:7px 9px;gap:6px}
+  .property-chip-label{font-size:10px}
+  .property-chip-value{font-size:13px}
+  .property-chip-chevron{font-size:10px}
   .property-popover{width:min(260px,calc(100vw - 24px));max-height:58dvh;padding:11px}
   .property-popover-wide{width:min(320px,calc(100vw - 24px));max-height:58dvh;padding:11px}
-  .document-property-chip:nth-child(-n+4) .property-popover{left:0;right:auto}
-  .document-property-chip:nth-child(n+5) .property-popover{right:0;left:auto}
+  .document-property-chip:nth-child(odd) .property-popover{left:0;right:auto}
+  .document-property-chip:nth-child(even) .property-popover{right:0;left:auto}
   .document-inline-properties{grid-template-columns:1fr;gap:8px;margin-top:-5px;padding:8px}
 }
 
@@ -579,7 +580,7 @@ dialog:not(.alarm-dialog).motion-closing::backdrop{animation:life-backdrop-out v
 @media(prefers-reduced-motion:reduce){:root[data-motion="off"] dialog.alarm-dialog .alarm-dialog-bell{animation:none!important}}
 
 </style>
-<script>globalThis.LIFE_APP_VERSION='1.8.2';</script>
+<script>globalThis.LIFE_APP_VERSION='1.8.4';</script>
 </head>
 <body>
 <div id="app"></div>
@@ -1410,7 +1411,21 @@ function appearanceSettingsContent(){
 }
 function settingsPage(){return heading('Settings & backup','Your data belongs to you.')+`<div class="settings-grid">${appearanceSettingsContent()}${panel('Data & privacy',`<p class="description">${desktopMode?'Records are saved to a local file by the desktop launcher.':'Records are saved in this browser on this device.'} Life saves locally first. Optional cloud synchronization is configured separately below. Export a backup before clearing browser storage or changing devices.</p><div class="toolbar">${btn('Export JSON','export','primary')}${btn('Restore backup','import','outline')}${btn('Export calendar (.ics)','export-cal','outline')}</div>${btn('Reset workspace','reset','danger')}`)}${cloudPanel()}${reminderSettingsContent()}${panel('Attention preferences',`<div class="config-row"><label for="staleDays">Flag active projects after</label><input id="staleDays" type="number" min="1" max="365" value="${db.settings.staleDays}" style="width:75px"> days</div><div class="config-row"><label for="deadlineDays">Approaching deadline window</label><input id="deadlineDays" type="number" min="0" max="90" value="${db.settings.deadlineDays}" style="width:75px"> days</div>`)}${panel('Dashboard',Object.keys(db.settings.zones).map(k=>`<div class="config-row"><label><input type="checkbox" data-zone="${k}" ${db.settings.zones[k]?'checked':''}>${cap(k==='areas'?'Life overview':k)}</label></div>`).join(''))}${panel('Archived records',db.items.filter(r=>!M.active(r)&&!M.retiredTypes.includes(r.type)).map(r=>`<div class="rowitem"><span class="item-body">${esc(r.title)} <small>${esc(M.types[r.type])}</small></span>${btn('Restore','restore-item','outline',`data-id="${attr(r.id)}"`)}</div>`).join('')||empty('No archived items.'))}</div>`}
 function content(){if(view.startsWith('area-items:')){const [,id,type]=view.split(':');return areaItemsPage(area(id),type)}if(view.startsWith('area:'))return areaPage(area(view.slice(5)));if(view.startsWith('item:'))return itemPage(byId(view.slice(5)));switch(view){case'dashboard':return dashboard();case'tasks':return tasksPage();case'areas':return areasPage();case'projects':return listPage('project','Projects','All projects across your life areas.');case'goals':return listPage('goal','Goals','All goals across your life areas.');case'inbox':return heading('Inbox','Capture first. Organize when you are ready.')+capture()+panel('Unclassified items',rows(items('inbox'),'Your inbox is clear.'));case'calendar':return calendarPage();case'attention':return heading('Attention','Signals, not judgments.')+panel('Items to review',attentionRows());case'settings':return settingsPage();case'alerts':return settingsPage();case'reference':return infoVaultPage();default:return dashboard()}}
-function render(){const left=db.settings.left,right=db.settings.right;$('#app').innerHTML=`<div class="shell ${left?'':'no-left'} ${right?'':'no-right'} ${mobileNav?'mobile-nav':''} ${showRight?'show-right':''}">${sidebar()}<main class="main"><header class="topbar">${ib('menu','toggle-left','Toggle navigation') }<span class="crumb">${esc(titleView())}</span><span class="spacer"></span>${btn(`${icon('search')}<span class="search-label">Search</span><span class="key">Ctrl K</span>`,'search','search')}${ib('plus','quick-capture','Quick capture')}${ib('bell','reminder-settings','Open reminder settings')}${ib('panel','toggle-right','Toggle contextual panel')}</header><div class="content">${loadError?`<p class="error">${esc(loadError)} ${go('settings','Open settings')}</p>`:''}${content()}</div></main>${right||showRight?rightPanel():''}</div>`;Motion.afterRender()}
+const sidebarScrollMemory={top:0,lastApplied:0};
+function render(){
+ const previousSidebar=document.querySelector('.sidebar');
+ if(previousSidebar){
+  const currentTop=previousSidebar.scrollTop||0;
+  // Only treat a difference from the last restored position as a user scroll.
+  // This keeps the saved position even if a collapsed/short sidebar clamps scrollTop.
+  if(currentTop!==sidebarScrollMemory.lastApplied)sidebarScrollMemory.top=currentTop;
+ }
+ const left=db.settings.left,right=db.settings.right;
+ $('#app').innerHTML=`<div class="shell ${left?'':'no-left'} ${right?'':'no-right'} ${mobileNav?'mobile-nav':''} ${showRight?'show-right':''}">${sidebar()}<main class="main"><header class="topbar">${ib('menu','toggle-left','Toggle navigation') }<span class="crumb">${esc(titleView())}</span><span class="spacer"></span>${btn(`${icon('search')}<span class="search-label">Search</span><span class="key">Ctrl K</span>`,'search','search')}${ib('plus','quick-capture','Quick capture')}${ib('bell','reminder-settings','Open reminder settings')}${ib('panel','toggle-right','Toggle contextual panel')}</header><div class="content">${loadError?`<p class="error">${esc(loadError)} ${go('settings','Open settings')}</p>`:''}${content()}</div></main>${right||showRight?rightPanel():''}</div>`;
+ const nextSidebar=document.querySelector('.sidebar');
+ if(nextSidebar){nextSidebar.scrollTop=sidebarScrollMemory.top;sidebarScrollMemory.lastApplied=nextSidebar.scrollTop||0;}
+ Motion.afterRender()
+}
 const modal=$('#modal'),editor=$('#editor');
 function openModal(title,body,actions='',context={}){
   clearTimeout(documentSaveTimer);documentDirty=false;editorContext=context;
