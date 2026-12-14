@@ -1,0 +1,462 @@
+# Life — Project Guide & AI Handoff
+
+> **Living project document.** Give this file, `AGENTS.md`, and the latest complete application ZIP to a new AI agent to resume development. Update this document in place after each release; its release history is also the project's changelog.
+
+| Field | Current verified position |
+|---|---|
+| Application | Life — Personal Workspace |
+| Application version | **1.6.0** |
+| Documentation baseline | Initial consolidated guide for v1.6.0 |
+| App type | Static, vanilla HTML/CSS/JavaScript PWA |
+| Main entry/source | `index.html` |
+| PWA worker | `service-worker.js` |
+| Hosting workflow | One existing GitHub Pages repository; manual uploads/commits |
+| Cloud backend | Optional Arianet BaaS |
+| Workspace schema | Version 1 |
+| Runtime dependencies | No external JavaScript package/CDN in current release |
+
+---
+
+## 1. Read this first
+
+Life is an existing personal life-management application. Continue it incrementally; do not rebuild it, split it into a framework, or replace its storage model merely for stylistic reasons.
+
+**Source authority:** the newest complete repository ZIP and actual source files determine what is implemented. This guide records the product intent, architecture and verified v1.6.0 behavior. If a later source package differs, inspect the difference and update this guide rather than blindly trusting old notes.
+
+The user wants:
+
+- One web application that works on desktop and mobile using the same GitHub Pages address.
+- Local-first saves and offline access, with optional cloud sync between devices.
+- A simple, low-maintenance personal system, not a multi-user SaaS product.
+- One main GitHub repository and manual update instructions; avoid extra repositories and unnecessary setup.
+- Related improvements batched into sensible releases instead of many tiny update cycles.
+- Plain-language explanations and clear disclosure of what has and has not been tested.
+- Providers and services checked for accessibility from the user's environment before adding dependencies; service availability can differ in Iran.
+
+Do not include personal workspace data, credentials, API tokens, passwords or private backups in this repository or handoff.
+
+## 2. Product overview
+
+Life organizes a person's responsibilities and plans into a shared workspace:
+
+- Dashboard, Inbox and Calendar.
+- Life areas.
+- Goals, Projects, Tasks and Info Vault.
+- Recurring activities and repeat-enabled tasks.
+- Calendar events, milestones, references and interests.
+- Rich documents/notes attached to records.
+- Reminders and alert history.
+- JSON export and restore.
+- Optional Arianet account sign-in and cross-device workspace synchronization.
+
+Core product principle: comprehensive coverage, simple operation. Records should be canonical and linked; don't duplicate records to make them appear in multiple views.
+
+## 3. Repository layout and actual source architecture
+
+The supplied v1.6.0 repository ZIP contains:
+
+```text
+repository-root/
+├── index.html                 # Entire app: HTML, embedded CSS and inline JS
+├── service-worker.js          # PWA shell cache, update activation, notification click routing
+├── manifest.webmanifest       # Installable PWA metadata and icons
+├── _headers                   # Static-host cache/security headers
+├── robots.txt
+├── README.md
+├── AGENTS.md                  # AI development rules
+├── docs/
+│   └── PROJECT_GUIDE.md       # This living project/handoff document
+└── icons/
+    ├── icon-180.png
+    ├── icon-192.png
+    ├── icon-512.png
+    └── icon-maskable-512.png
+```
+
+The source ZIP has no separate `app.js`, `model.js`, `style.css`, `reminders.js`, `rich_editor.js`, Python launcher, package manifest, build script or configured test suite. Do not assume files from older desktop packages are present. The current `index.html` is both the maintainable application source and the deployed page; there is no build step.
+
+### 3.1 Main code regions in `index.html`
+
+Approximate source organization in the v1.6.0 file (line numbers can change):
+
+| Region | Responsibility |
+|---|---|
+| Document head and CSS | Global design tokens, panels, forms, layout and responsive styles |
+| `LIFE_APP_VERSION` marker | Current app version (`1.6.0`) |
+| `Model` IIFE | Workspace defaults, validation, local/desktop persistence, record relationships, dates, recurrence and derived views |
+| `ReminderEngine` | Converts reminder definitions into scheduled jobs |
+| `NotificationDelivery` | Browser Notification API and service-worker notifications |
+| Browser alarm functions | In-app modal, repeating Web Audio tone, acknowledgement and one-second reminder tick |
+| Cloud functions | Arianet Auth, session refresh, REST requests, workspace merge and sync scheduling |
+| `RichDocument` | Normalizes document JSON and converts it to/from safe HTML/plain text |
+| UI/application controller | Rendering, pages, modals, record editor, delegated events and settings |
+| Final PWA bootstrap | Registers the service worker and displays the safe update prompt |
+
+The application uses vanilla JavaScript, template-string rendering and delegated DOM event listeners. `render()` rebuilds the visible shell and `content()` selects the current page. Page builders create the dashboard, task list, calendar, life-area views, record details, settings and alerts. Actions are dispatched using `data-act` attributes.
+
+The app's CSS is embedded in `index.html`. The same responsive UI is used on wide desktop, tablet and mobile layouts; there is no separate mobile app.
+
+### 3.2 Important internal modules
+
+- **`Model`**: central data rules and storage. Treat this as the canonical workspace model.
+- **`ReminderEngine`**: computes reminder jobs from record dates and reminder anchors.
+- **`NotificationDelivery`**: displays best-effort system notifications when browser permission is granted.
+- **Browser alarm controller**: manages pending alarm entries, dialog acknowledgement and repeating sound.
+- **Cloud functions**: use Arianet Auth and REST endpoints directly through `fetch`; no SDK or external client package is loaded.
+- **`RichDocument`**: uses the browser's built-in `contenteditable` engine and a strict JSON normalizer. It is not the Tiptap package.
+
+Do not casually extract modules or change the single-file architecture as part of a feature release. A deliberate modularization proposal would need to explain deployment, offline, and backward-compatibility effects and receive user approval.
+
+## 4. Workspace data model
+
+### 4.1 Top-level workspace
+
+`Model.fresh()` creates a version-1 workspace. Its main properties are:
+
+- `version`: currently `1`.
+- `areas`: canonical life-area records.
+- `items`: canonical records of all item types.
+- `settings`: UI preferences and attention/reminder preferences.
+- `reviews`: retained review history.
+- `snoozes`: snoozed attention signals.
+- `reminderHistory`: reminder delivery/acknowledgement history.
+- `_sync`: optional cloud synchronization metadata added by the sync layer (including deletion tombstones and update timestamps).
+
+The validator merges safe defaults into settings and areas. It strips the legacy `pinned` area field during normalization. It validates IDs, types, life-area links, record links, rich documents, reminders and repeat rules. Do not change the workspace version or storage key without an explicit migration plan.
+
+### 4.2 Life areas
+
+Life areas are stored in `areas`, not separately in the navigation. Each has an ID, name, emoji, description, status, review interval/timestamps and created/updated timestamps. Status values in the current model are:
+
+- `on_track`
+- `needs_attention`
+- `intentionally_inactive`
+- `unknown`
+
+The Life Area overview uses four pillars: **Goals, Projects, Tasks and Info Vault**. Each pillar can collapse independently; its state is stored in `settings.areaSectionExpanded`. The current overview allows changing area status directly. The old Mark reviewed control and linked-record total were removed from the visible overview, but underlying review metadata and record relationships are retained. The pillar layout was fixed so collapsing one pillar does not reorder the others.
+
+The sidebar is generated from every canonical area. There is no active pin/unpin mechanism. Sidebar expansion preferences are stored separately in `settings.expandedAreas`.
+
+### 4.3 Items and relationships
+
+Current item type names in the model include:
+
+`task`, `project`, `goal`, `responsibility`, `commitment`, `event`, `recurring`, `interest`, `reference`, `milestone`, `inbox`.
+
+`responsibility` and `commitment` are legacy types. Their records remain in storage and backups, but they are excluded from active navigation/views. Do not delete these records as a cleanup operation.
+
+Common item fields include `id`, `type`, `title`, `areaIds`, `relatedIds`, `status`, `notes`, `createdAt`, `updatedAt`, and optional `archived`. Type-specific properties include dates, priorities, outcomes, progress, recurrence, reminders, activity history and rich documents.
+
+- `areaIds` links an item to one or more life areas.
+- `relatedIds` links records to other records.
+- Views derive context from these relationships; they should not create duplicate copies of records.
+
+### 4.4 Task dates and recurrence
+
+New tasks created without either a due date or scheduled date receive today's local date as **Scheduled work**. This is not a deadline. An explicitly supplied due/scheduled date is preserved. Existing tasks are not retroactively changed.
+
+Repeat-enabled tasks keep one task record. The optional `repeat` object supports:
+
+- Frequencies: `daily`, `weekly`, `monthly`, `custom`.
+- Units: `day`, `week`, `month`.
+- Interval: integer from 1 to 365.
+- Anchor: `due` or `scheduled`.
+- Optional `anchorDay` for monthly date handling.
+
+When a repeating task occurrence is completed, the same record advances to the next date and appends the completed occurrence to `history`; no duplicate task is created. The Tasks workspace includes a Recurring activities filter/tab, including repeat-enabled tasks and legacy recurring-activity records.
+
+### 4.5 Rich documents
+
+Records may contain `document: { schemaVersion: 1, content: ... }`. The content is a normalized document tree. The current adapter supports paragraphs, headings (levels 1–3), bullet and ordered lists, blockquotes, inline text and hard breaks, with bold, italic, underline and strike marks. Legacy plain-text `notes` are retained. The editing surface uses native browser `contenteditable`; Tiptap/ProseMirror packages are not installed.
+
+Tables, image attachments and file uploads are not part of the current rich-document implementation. Do not assume they exist because the stored format is inspired by ProseMirror/Tiptap concepts.
+
+## 5. Local persistence, backups and offline operation
+
+### 5.1 Browser storage
+
+In normal browser/PWA mode, `Model.load()` and `Model.save()` use `localStorage`.
+
+- At the site root the workspace key is `life.workspace.v1`.
+- Under a GitHub Pages project subpath, the key is path-scoped as `life.workspace.v1@<base-path>`.
+
+This path scoping keeps two installations at different paths from sharing the same browser workspace. Browser local storage is device- and browser-specific; without cloud sync, PC and phone have separate workspaces.
+
+The Settings & backup page provides JSON export and restore. Export a backup before releases that touch storage, data validation, cloud synchronization, relationships or imports. A restore replaces the current local workspace after confirmation; it is not a merge tool.
+
+### 5.2 Legacy desktop compatibility
+
+`Model.load()` and `Model.save()` have a conditional branch when `globalThis.LIFE_DESKTOP_TOKEN` exists, using a local `/api/state` service. Reminder code also has conditional Windows desktop branches. However, the supplied v1.6.0 GitHub Pages repository ZIP does **not** contain the old Python service, Windows launchers, scheduled-task installer or background agent. Treat these branches as legacy compatibility hooks, not as a complete supported desktop package. Do not tell the user that the current PWA repository contains or installs the Windows background agent.
+
+### 5.3 Service worker
+
+`service-worker.js` caches only the application shell and icons. It does not cache workspace JSON or cloud data. It derives its base path and cache namespace from the registration scope so root and project-subpath deployments remain isolated. It handles the waiting-worker `SKIP_WAITING` message and notification clicks.
+
+The HTML registers the worker, checks for updates on launch and when the page becomes visible, and shows a **Life update available** prompt. Selecting Update now invokes the save-preparation hook before activating the waiting worker and reloading.
+
+Offline use depends on the cached app shell and browser local storage. Cloud synchronization naturally waits until a connection is available.
+
+## 6. Arianet cloud synchronization — v1.6.0
+
+Cloud sync is optional. The application saves locally first, then synchronizes the workspace to one private Arianet row for the authenticated user. The user has tested PC-to-phone and phone-to-PC synchronization and reported that updates appeared within a few seconds in their tests.
+
+### 6.1 Arianet project configuration
+
+The v1.6.0 source uses this project endpoint:
+
+`https://lx89h5ykd4573km1d21w.baas.arianet.app`
+
+The app calls Arianet's Auth and REST endpoints directly. It does not import an SDK, install npm packages or use a CDN.
+
+Browser setup:
+
+1. In Arianet, create/enable an Auth user with email and password.
+2. In Life → Settings & backup → Cloud synchronization, save the Arianet **Publishable Key** (`baas_pub_…`) or **Anon Key**.
+3. After saving the key, the email/password form becomes visible.
+4. Sign in with the Auth user and allow the first sync to finish.
+5. Repeat key setup and sign-in on each device, using the same Arianet user.
+
+The app does not provide an in-app sign-up flow; the Auth user is created in Arianet first. The password is sent to Auth over HTTPS and is not stored by the application. The session tokens are stored in that browser's local storage.
+
+**Never use or commit an Arianet Service Key or Secret Key in browser code.** The Publishable/Anon key is intended for client-side use; Row Level Security is the protection boundary.
+
+### 6.2 Database table and RLS
+
+The expected table is `public.life_workspaces` with these columns, matching the user's Arianet table setup:
+
+| Column | Type | Configuration |
+|---|---|---|
+| `id` | `bigint` | Identity, primary key |
+| `created_at` | `timestamptz` | `now()`, not null |
+| `user_id` | `uuid` | `auth.uid()`, not null, unique, FK to `auth.users.id`, delete cascade |
+| `workspace_data` | `jsonb` | `'{}'::jsonb`, not null |
+| `updated_at` | `timestamptz` | `now()`, not null |
+
+RLS is enabled. The intended policy is for authenticated users to manage only their own row:
+
+```sql
+create policy "life_workspaces: users manage own rows"
+on public.life_workspaces
+for all
+to authenticated
+using (auth.uid() = user_id)
+with check (auth.uid() = user_id);
+```
+
+The app queries the row by the signed-in user's `user_id`, inserts with `on_conflict=user_id`, and updates the row's `workspace_data` and `updated_at`. If the actual Arianet schema or policy is changed, update this guide and test the client permissions before deploying.
+
+### 6.3 Local cloud settings
+
+The app stores per-browser configuration/session/sync state in local storage using these keys:
+
+- `life.cloud.config.v1`
+- `life.cloud.session.v1`
+- `life.cloud.sync.v1@` + the workspace storage key
+
+The publishable/anon key and auth session are local to each browser profile. Configure each device separately. The sync state tracks the user ID, last successful sync time, last local change time and last remote row timestamp.
+
+### 6.4 Sync triggers and timing
+
+Current source behavior:
+
+- On application startup after key/session configuration.
+- About 1.4 seconds after a local workspace save (debounced queue).
+- On browser `online` event.
+- When the page returns to the foreground.
+- Every 30 seconds while the document is visible.
+- On manual **Sync now**.
+
+The code does **not** subscribe to Arianet Realtime/WebSockets. The observed quick synchronization is user-reported, but the source's periodic cross-device check is 30 seconds; do not promise a strict few-second or real-time maximum without verifying the current code and live behavior.
+
+### 6.5 Merge and conflict behavior
+
+The current sync implementation:
+
+- Validates both local and remote workspaces before merging.
+- Uses record IDs to combine areas and items.
+- For the same record ID, generally keeps the copy with the newest `updatedAt`/`createdAt` timestamp.
+- Records deletion tombstones in `_sync.deletedItems` and `_sync.deletedAreas` so deletions can propagate.
+- Selects settings using their sync timestamps.
+- Merges review history by record ID (or serialized value), and combines snoozes and reminder history.
+- Uses a conditional update filtered by the row's previous `updated_at` to reduce overwriting a concurrent remote update; it retries a bounded number of times.
+- On first sync, distinguishes an untouched fresh workspace from a populated one to avoid blindly replacing populated local data with a blank cloud row (and vice versa).
+
+This is a pragmatic personal-workspace merge, not a full CRDT or collaborative-editing system. If the same record is edited on both devices before sync, the latest record timestamp wins. There is no per-field conflict UI or revision history. Keep that limitation in mind when changing merge logic.
+
+### 6.6 Failure handling and inactivity
+
+Local saves continue if Arianet is unreachable. The sync status changes to a paused/error state and later startup, foreground, online, periodic or manual triggers can retry. The current v1.6.0 code does not implement a dedicated `Retry-After` handler for Arianet's project-wake `503` response, nor an independent scheduled heartbeat when Life is closed.
+
+The user-provided free-plan details state that Arianet may automatically pause an inactive project after seven days. The browser's periodic sync requests occur only while Life is open and visible; they cannot guarantee activity while both devices are closed. Do not claim this prevents suspension. If improving this, first verify Arianet's current inactivity/wake documentation and consider a simple retry that respects `Retry-After`; avoid artificial requests unless the provider confirms they count as activity and permit them.
+
+### 6.7 Storage and future attachments
+
+Arianet Storage is **not integrated** in v1.6.0. There is no image/PDF upload, attachment picker, bucket policy, file reference model or upload progress UI yet.
+
+The user-provided free-plan figures at the time of setup included 30 MB database, 50 MB Storage and 10 MB maximum per file. These are plan details supplied by the user, not enforced constants in the application; re-check the Arianet dashboard before designing uploads. A future design should store the actual file in a private object-storage bucket and save only its path/metadata in `workspace_data`. Keep file storage behind a small adapter so another provider can replace it later without redesigning tasks/projects. Do not add attachments until explicitly requested.
+
+## 7. Reminders, alarms and notifications
+
+Reminder definitions are attached to records. Supported anchors include:
+
+- A specific custom date/time.
+- Before a task deadline.
+- Before scheduled work.
+- Before the next occurrence of a calendar-based recurring activity.
+
+`ReminderEngine.jobs()` turns these definitions into timestamped jobs. In browser/PWA mode:
+
+- `browserReminderTick()` checks approximately once per second while the page is running.
+- Due reminders are recorded in `reminderHistory` with a pending alarm state.
+- A modal alarm dialog displays due reminders and requires the user to press OK to acknowledge them.
+- A Web Audio tone repeats while the alarm remains active and sound is enabled; audio may require a user gesture to unlock browser playback.
+- If system-notification permission is granted and the page is hidden while still running, the app may also show a service-worker/browser system notification.
+- Clicking a service-worker notification can focus/open Life and route to the associated item.
+
+**Important limitation:** this is not reliable closed-browser delivery. Closing Life or the browser stops the page-based scheduler. Browser throttling, mobile power management, Focus/Do Not Disturb and permission settings can delay or suppress system notifications. Reliable notifications when Life is closed require a future server-side scheduler + Web Push (or a native background application). Do not describe the current PWA alarm as an always-on alarm clock.
+
+## 8. PWA deployment and manual update workflow
+
+The user intentionally uses one main GitHub repository and updates it manually. Do not create separate test/production repositories unless specifically requested.
+
+For every code release:
+
+1. Download the **latest** main repository ZIP from GitHub and extract it. Do not start from an old downloaded ZIP.
+2. Keep a JSON export of the live workspace before changes that could affect data or sync.
+3. Replace only the exact files provided for the release, at their existing paths.
+4. Upload those files to the same repository and commit to the main branch.
+5. Wait for GitHub Pages to publish.
+6. Open Life on PC and phone. Use the in-app **Update now** prompt when it appears; otherwise reload/reopen the PWA after deployment.
+7. Confirm data remains present, and run the release-specific desktop/mobile checks.
+
+The repository/repository name has changed during the project. Do not hardcode a historical GitHub URL or assume a repository name from old notes. Use the user's current main repository and its current GitHub Pages Settings URL.
+
+For application-shell changes, keep these version markers aligned:
+
+- `globalThis.LIFE_APP_VERSION` in `index.html`.
+- `APP_VERSION` in `service-worker.js`.
+
+The worker cache namespace includes its deployment scope and version. A documentation-only change does not require an app version bump or service-worker cache change.
+
+## 9. Testing and release checklist
+
+There is no configured automated test suite or build pipeline in the current repository. Do not claim a browser/device test has passed unless it was actually run. Lightweight checks are still useful: extract each inline script from `index.html` and run `node --check`; parse `manifest.webmanifest` as JSON; inspect ZIP contents; and run focused model/merge checks with synthetic data where feasible.
+
+For every release, select the checks relevant to the changed code:
+
+### Desktop and mobile
+
+- Open the deployed site in a desktop browser and on the phone.
+- Check the responsive layout, scrolling, sidebars and dialogs.
+- Confirm no horizontal overflow or clipped controls.
+- Verify the installed PWA updates and opens offline after the shell has been cached.
+
+### Workspace and data
+
+- Create, edit, complete, archive and delete synthetic test records as appropriate.
+- Verify life-area links and record-to-record links.
+- Reload and confirm persistence.
+- Test JSON export and restore using a disposable test copy.
+- Verify no existing records are lost or silently rewritten.
+
+### Feature-specific regression
+
+- Task dates, repeat schedules and completion advancement.
+- Life-area status and independent pillar collapse/layout.
+- Rich-document editing, autosave, close/navigation save and legacy notes.
+- Reminder timing, acknowledgement, sound and notification permissions.
+- Cloud sign-in, local save while offline, upload, download, account matching, concurrent edits and deletion propagation.
+- Service-worker update prompt and offline shell if app-shell files change.
+
+### Report honestly
+
+Separate:
+
+- Checks actually run in the development environment.
+- Simulated tests using synthetic data.
+- Live Arianet tests (require actual credentials/network).
+- Real PC/phone tests (require the user's devices).
+
+## 10. Security and privacy rules
+
+- Never commit the user's personal workspace export or backup.
+- Never include passwords, access tokens, refresh tokens, Service Keys or Secret Keys in source, docs, screenshots, ZIPs or commits.
+- Use only Arianet Publishable/Anon keys in browser code, with RLS enabled.
+- Do not disable RLS to make the app work.
+- Keep the user's account/session local to each browser profile.
+- Avoid adding third-party scripts, analytics or remote code without explicit need and approval.
+- Treat `localStorage` as browser-local application data, not encrypted storage. Keep dependencies and origin scripts trustworthy.
+
+## 11. Architectural decisions and guardrails
+
+1. **One PWA:** desktop and mobile share the same application and URL.
+2. **Single-file app retained:** the current app remains vanilla HTML/CSS/JS with embedded CSS/JS; no routine framework migration.
+3. **Local-first:** local persistence remains the first save path; cloud is optional.
+4. **Single repository:** one main GitHub repository and manual upload/commit workflow.
+5. **One canonical workspace:** areas/items are stored once and rendered in multiple contextual views.
+6. **Schema version 1:** keep existing workspace data compatible; optional fields should default safely.
+7. **Arianet for sync:** selected because it was accessible to the user when Firebase and Supabase were not; verify all new external providers from the user's network before adopting.
+8. **Database and files remain separate:** future attachments should use object storage and store file references in workspace records.
+9. **No closed-browser push yet:** current reminders are browser-page based; push requires a separate future design.
+10. **Documentation stays lean:** this file is the only routinely updated project guide and contains the release history. Do not create a new set of docs for every update.
+
+## 12. Known limitations at v1.6.0
+
+- One large `index.html` contains the app; no modular build system.
+- No automated test suite or CI pipeline in the supplied repository.
+- Browser workspace data is local to each browser/device unless cloud sync is configured.
+- Cloud sync uses polling and a pragmatic timestamp/tombstone merge, not realtime subscriptions or CRDTs.
+- The observed sync speed is user-reported; source polling interval is 30 seconds while visible.
+- Arianet inactivity suspension/wake is not specially managed; no independent keep-alive runs when Life is closed.
+- No Arianet Storage/file attachments are implemented.
+- Browser reminder scheduling is not reliable when Life/browser is closed.
+- The current repository does not include the old Python desktop service or Windows background-agent package, despite retaining conditional legacy hooks.
+
+## 13. Roadmap — not yet implemented
+
+These are candidates, not promises or approved work:
+
+1. Improve Arianet wake/retry behavior, including respectful handling of `Retry-After`, after verifying provider behavior.
+2. Add optional private file attachments using Arianet Storage (images/PDFs), with file metadata references in workspace records and upload/download progress.
+3. Consider Arianet Realtime or another lightweight sync improvement only if the current polling model proves inadequate and the service is accessible.
+4. Design server-side scheduling + Web Push for reminders that arrive when the PWA is closed. Keep the current reminder engine/data format compatible where possible.
+5. Add stronger automated regression checks only where they materially reduce risk; avoid a large tooling migration for its own sake.
+
+Do not implement roadmap items until the user requests them. For large changes, batch related features and integrations into a single coherent plan, then split only when risks or dependencies justify it.
+
+## 14. Release history
+
+This history is reconstructed from the available source archives, release notes and project conversation. Where a feature detail is not preserved, do not invent it. The current source version is v1.6.0.
+
+| Version | Recorded changes |
+|---|---|
+| **v1.1.3** | Added the legacy Windows background notification agent, per-user startup scheduling and related controls. This belongs to the earlier desktop package, not the current GitHub Pages ZIP. |
+| **v1.2.0** | Introduced life-area hierarchy and emoji customization; per-area Goals/Projects/Tasks/Info Vault views; safe area deletion/reassignment; canonical area records and contextual navigation. |
+| **v1.2.1** | Moved Recurring activities into a tab in Tasks; retired standalone Responsibilities/Commitments and Reviews UI while preserving legacy data; introduced temporary pinned-area behavior. |
+| **v1.2.2** | Removed pin/unpin and made the sidebar render every area from canonical `db.areas`; preserved expansion preferences and legacy data compatibility. |
+| **v1.2.3** | Fixed sidebar life-area visibility/shrink behavior on short or scaled viewports; improved legacy Windows launcher/background-agent version and path checks. |
+| **v1.3.0** | Added the universal rich-document editor with structured JSON, basic formatting, headings, lists, undo/redo and autosave. Implemented with native `contenteditable`, not the Tiptap package. |
+| **v1.3.1** | Added quick item-property chips and contextual popovers for type, status, dates, task priority and reminders while retaining the document editor. |
+| **v1.4.0** | Established the installable mobile PWA foundation using the same app; added versioned service-worker shell caching and safe update prompting. |
+| **v1.4.1** | Added task repeat schedules (daily/weekly/monthly/custom), moved Recurring activities into the task filter row, and improved root/subpath PWA asset, cache and browser-storage isolation. |
+| **v1.5.0** | Added browser alarm dialog for due reminders, repeating tone until OK acknowledgement, reminder history and best-effort system notifications. Closed-browser delivery remained out of scope. |
+| **v1.5.1** | Newly created tasks without an explicit date receive today's local date as Scheduled work; explicit dates and existing tasks remain unchanged. |
+| **v1.5.2** | Redesigned Life Area overview into four collapsible pillars and enabled direct status changes from the overview. |
+| **v1.5.2.1** | Hotfix removed pillar descriptions, Mark reviewed UI and linked-record total while preserving underlying records/metadata. |
+| **v1.5.2.2** | Fixed malformed HTML attribute that broke the Life Area layout; stabilized four-column placement, fixed-height expanded panels and responsive column behavior. |
+| **v1.6.0** | Added optional Arianet email/password authentication and local-first cross-device workspace sync through `public.life_workspaces.workspace_data` JSONB. Added sync merge/deletion tracking and per-device cloud setup. |
+| **Documentation foundation** | Added this consolidated project guide and permanent AI instructions. No application behavior or workspace data changed. |
+
+## 15. How a new AI agent should resume work
+
+Upload or provide:
+
+1. The latest complete repository ZIP (or access to the current repository contents).
+2. This `docs/PROJECT_GUIDE.md`.
+3. `AGENTS.md`.
+
+Then use this handoff prompt:
+
+> We are continuing development of the existing Life personal workspace. Read `AGENTS.md` and `docs/PROJECT_GUIDE.md` first, then inspect the complete latest source package. Treat the source as authoritative for implementation and the Project Guide as the record of product intent and decisions. Confirm the actual app version and identify any differences from the guide. Do not rebuild the app or change code yet. Summarize the current architecture, persistence, Arianet sync, reminder behavior, known limitations and the safest update workflow. Then ask what change I want to work on. For future releases, batch related improvements where sensible, test them, and update this same Project Guide and its release-history section rather than generating multiple new documents.
+
+The agent should not request the entire old chat export unless a historical detail is genuinely missing. The chat export is supplementary evidence; this guide plus the latest source should be sufficient for normal continuation.
