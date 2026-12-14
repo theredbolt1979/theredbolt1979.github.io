@@ -5,7 +5,7 @@
 | Field | Current verified position |
 |---|---|
 | Application | Life — Personal Workspace |
-| Application version | **1.7.2** |
+| Application version | **1.7.3** |
 | Documentation baseline | Initial consolidated guide for v1.6.0 |
 | App type | Static, vanilla HTML/CSS/JavaScript PWA |
 | Main entry/source | `index.html` |
@@ -132,23 +132,21 @@ The application now has a shared, application-level motion layer rather than one
 The animation preference is stored separately in `life.motion.v1@<base-path>`, not in `Model`, workspace exports, or Arianet. Motion is enabled by default and can be disabled per device in Settings & backup → Appearance. Fast is the migration default, preserving the previous v1.7.1.1 experience for existing installations that have no saved speed value. Users can choose Fast, Standard or Slow in Appearance; the selected profile and enabled toggle are saved together on that device only. Existing `{enabled: boolean}` preference records remain compatible. The operating system's `prefers-reduced-motion` setting always takes priority and disables both the animation toggle and profile controls while active. The existing reminder alarm dialog and sound scheduling are kept outside the general modal/motion lifecycle; the alarm's existing visual pulse remains independent of the general motion toggle, while system reduced-motion is respected. No external animation library, npm package, build step, database migration or cloud change is introduced.
 
 
-### 3.5 Interface sound system (v1.7.2)
+### 3.5 Interface sound system (v1.7.3)
 
 The interface sound layer is centralized in the single application script and exposed as `globalThis.LIFE_SOUND`. New interactions should call `LIFE_SOUND.play(eventName, fallbackCategory)` rather than constructing their own audio elements or `AudioContext`. Known event names resolve through a central registry; unknown future events can request a semantic fallback category such as `interaction`, `creation`, `confirmation`, `completion`, `reversal`, `destructive`, `navigation`, `tab`, `modalOpen`, `modalClose`, `toggleOn`, `toggleOff` or `toast`. If an event or category is not recognized, the controller falls back to the default click sound.
 
 The bundled audio assets are in `/sounds/`. The selected assignments are:
-- `click-navigation.wav`: generic button interaction.
-- `speedy-transition.wav`: primary page/view navigation.
-- `short-deep-jingle.wav`: task reopening and reversal/restore feedback.
-- `light-jingle.wav`: new item or area creation.
-- `delete-warning.wav`: before destructive confirmation prompts.
-- `task-goal-project-completed.wav`: task, goal and project completion.
-- `general-confirmed.wav`: successful save/confirmation.
-- Modal open, tab changes and page navigation inherit `speedy-transition.wav`.
-- Modal close and toggle-off feedback inherit `click-navigation.wav`.
-- Toggle-on, successful saves and concise toast feedback inherit `general-confirmed.wav`.
+- `COMSE_00.defalut_click_&_navigation.wav`: generic button interaction.
+- `COMSE_08.short_and_deep_jingle.wav`: task reopening and reversal/restore feedback.
+- `COMSE_11.light_jingle.wav`: new item or area creation.
+- `COMSE_02.before_deletion_negative_warning_popup.wav`: before destructive confirmation prompts.
+- `COMSE_10.task.goal,project_completed.wav`: task, goal and project completion.
+- `COMSE_01.general_confirmed.wav`: successful save/confirmation.
+- Page navigation, tab changes, modal opening/closing and ordinary clicks all use `COMSE_00.defalut_click_&_navigation.wav`; the original `COMSE_03.speedy_transition.wav` file remains in the repository but is no longer assigned to an interaction.
+- Toggle-on, successful saves and concise toast feedback inherit `COMSE_01.general_confirmed.wav`.
 
-The global sound preference is stored separately in `life.sound.v1@<base-path>`. It is device-local and excluded from `Model`, workspace exports, Arianet synchronization and the reminder-alarm setting. The default is disabled; users enable or disable it in Settings & backup → Appearance. There is deliberately no sound-pack selector, custom upload interface or volume slider in v1.7.2. Per-asset gain levels are balanced centrally in the controller.
+The global sound preference is stored separately in `life.sound.v1@<base-path>`. It is device-local and excluded from `Model`, workspace exports, Arianet synchronization and the reminder-alarm setting. The default is disabled; users enable or disable it in Settings & backup → Appearance. The same saved preference now also contains a master volume value (0–125%), defaulting to 100% so existing installations retain their previous sound balance. The Appearance panel includes a volume slider: 0% mutes interface effects, 100% preserves the existing per-sound balance, and 125% provides a modest boost while keeping the loudest configured effect below full-scale. No sound-pack selector or custom upload interface is included. Per-asset gain levels remain balanced centrally in the controller.
 
 Playback uses the native Web Audio API with an HTML audio fallback. The controller preloads/decode-caches the short assets, uses direct HTML audio for the destructive-warning sound so it can start before a blocking confirmation prompt, unlocks playback after a user gesture, limits excessive overlap and fades the playback envelope slightly to avoid abrupt clicks. Browser autoplay rules still apply. The service worker stores sounds on demand in a separate cache (`sounds-v1`) when the enabled sound controller first requests them. This avoids downloading audio when sound is disabled and prevents audio requests from delaying or failing the essential application-shell install. The sound cache version should be incremented when bundled sound files are replaced under the same filenames.
 
@@ -451,7 +449,7 @@ Separate:
 9. **No closed-browser push yet:** current reminders are browser-page based; push requires a separate future design.
 10. **Documentation stays lean:** this file is the only routinely updated project guide and contains the release history. Do not create a new set of docs for every update.
 
-## 12. Known limitations at v1.7.2
+## 12. Known limitations at v1.7.3
 
 - One large `index.html` contains the app; no modular build system.
 - No automated test suite or CI pipeline in the supplied repository.
@@ -462,7 +460,7 @@ Separate:
 - No Arianet Storage/file attachments are implemented.
 - Theme, accent and general motion preferences are saved per device/browser and are intentionally not synchronized through Arianet.
 - General interface animations are subtle CSS/JavaScript effects; there is no animation authoring framework or timeline editor. Future components should use existing shared classes and `globalThis.LIFE_MOTION` primitives.
-- Interface sound effects are optional and default to off. Playback requires a user gesture to unlock; if audio is unavailable or an asset fails to load, the app continues silently. There is no custom sound upload, sound-pack selector or volume slider in this release.
+- Interface sound effects are optional and default to off. Playback requires a user gesture to unlock; if audio is unavailable or an asset fails to load, the app continues silently. There is no custom sound upload or sound-pack selector in this release; volume is adjustable per device in Settings → Appearance.
 - The Persona 3 Reload archive was excluded from the deployable release because it contains game-derived audio without license metadata. The seven separately uploaded COMSE files are included at the user's request, but their independent license status was not established and should be checked before public redistribution.
 - Browser reminder scheduling is not reliable when Life/browser is closed.
 - The current repository does not include the old Python desktop service or Windows background-agent package, despite retaining conditional legacy hooks.
@@ -477,13 +475,13 @@ These are candidates, not promises or approved work:
 4. Design server-side scheduling + Web Push for reminders that arrive when the PWA is closed. Keep the current reminder engine/data format compatible where possible.
 5. Add stronger automated regression checks only where they materially reduce risk; avoid a large tooling migration for its own sake.
 
-**Sound effects phase completed:** v1.7.2 adds a centralized interface-sound controller with a device-local enable/disable preference and a separate optional audio cache. Custom uploads, sound-pack selection and volume controls were deliberately excluded. Keep the existing reminder alarm tone and scheduling untouched.
+**Sound effects phase completed:** v1.7.2 established the centralized interface-sound controller; v1.7.2.1 fixed exact asset paths; v1.7.3 maps navigation/transitions to the default click asset and adds a device-local master volume slider. Custom uploads and sound-pack selection remain out of scope. Keep the existing reminder alarm tone and scheduling untouched.
 
 Do not implement other roadmap items until the user requests them. For large changes, batch related features and integrations into a single coherent plan, then split only when risks or dependencies justify it.
 
 ## 14. Release history
 
-This history is reconstructed from the available source archives, release notes and project conversation. Where a feature detail is not preserved, do not invent it. The current source version is v1.7.2.
+This history is reconstructed from the available source archives, release notes and project conversation. Where a feature detail is not preserved, do not invent it. The current source version is v1.7.3.
 
 | Version | Recorded changes |
 |---|---|
@@ -509,6 +507,8 @@ This history is reconstructed from the available source archives, release notes 
 | **v1.7.1.1** | Motion refinement patch based on the user's PC and mobile testing feedback. Increased centralized fast/standard/slow durations from 120/180/240ms to 170/260/350ms (approximately 40–45% longer), replaced abrupt easing with smoother balanced curves, reduced travel distances and check-control press scale, migrated remaining 150ms sidebar/property-chip transitions to shared tokens, and added temporary compositor hints only to actively animated elements. Preserved the device-local motion toggle, reduced-motion behavior, reminder alarm pulse, themes, accent preferences, workspace data and Arianet sync. No new dependencies or database changes. |
 | **v1.7.1.2** | Added three device-local animation speed profiles in Settings → Appearance: Fast preserves v1.7.1.1 timings (170/260/350ms), Standard uses 210/325/400ms, and Slow uses 255/390/450ms. The selection is stored alongside the existing animation enabled preference, loaded before first paint, and remains separate from workspace data and Arianet sync. Existing saved `{enabled: boolean}` preferences migrate automatically to Fast. Reduced-motion accessibility behavior remains authoritative. No changes to the reminder alarm, workspace schema, cloud integration or external dependencies. |
 | **v1.7.2** | Added the centralized `LIFE_SOUND` interface-audio controller with semantic event/category fallbacks; bundled the user's seven named WAV assets; reviewed the Persona 3 Reload archive but excluded its unlicensed game-derived files from the public deployment, mapping uncovered UI categories to the seven supplied sounds; added a device-local enable/disable setting in Appearance; integrated feedback for navigation, tabs, dialogs, toggles, item creation/saving/completion/reopening and destructive warnings; added a separate optional service-worker sound cache. The existing reminder alarm controller and its setting remain independent. No workspace schema, Arianet, cloud or external dependency changes. Custom uploads, sound-pack selection and volume controls intentionally excluded. The seven supplied COMSE files also have unverified license status; verify rights before public redistribution. |
+| **v1.7.2.1** | Fixed the v1.7.2 sound playback failure: the controller now requests the exact seven COMSE filenames present in the user's GitHub `/sounds/` folder instead of the normalized aliases used in the initial patch. The URL builder percent-encodes special filename characters such as `&` and `,`. Bumped the app and service-worker versions to force a fresh cached application shell. No workspace schema, reminder-alarm or Arianet changes. |
+| **v1.7.3** | Reassigned navigation, tab and modal-transition feedback to the same `COMSE_00.defalut_click_&_navigation.wav` asset used for ordinary clicks; the mislabeled `COMSE_03.speedy_transition.wav` file remains bundled but is no longer played. Added a 0–125% master volume slider in Settings → Appearance → Interface sounds, with 100% preserving existing per-sound levels and a modest 125% boost. The enabled state and volume share the existing path-scoped device-local sound preference; legacy `{enabled: boolean}` settings default to 100% without losing the enabled choice. The volume is applied to both Web Audio and HTML Audio fallback playback. Bumped the app and service-worker versions to 1.7.3; retained the separate `sounds-v1` cache because audio assets themselves did not change. No workspace schema, Arianet, cloud or reminder-alarm changes and no external dependencies. |
 
 ## 15. How a new AI agent should resume work
 
