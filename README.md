@@ -1,53 +1,52 @@
 # Life — Personal Workspace
 
-**Current application version: 1.7.2.1**  
+**Current application version: 1.8.0**  
 **Application type:** Single-file HTML/CSS/JavaScript Progressive Web App (PWA)  
 **Hosting:** The project's existing GitHub Pages repository  
 **Cloud backend:** Optional Arianet BaaS
 
-Life is a personal workspace for organizing life areas, goals, projects, tasks, recurring activities, calendar events, references and reminders. The same PWA is used on desktop and mobile.
+Life is a local-first personal workspace for organizing life areas, goals, projects, tasks and reference information. The same installable PWA runs on desktop and mobile.
 
 ## Start here
 
-- **[Project Guide & AI Handoff](docs/PROJECT_GUIDE.md)** — the authoritative living document for architecture, data, cloud synchronization, release history, known limitations, roadmap and how another AI agent should continue development.
-- **[AI development rules](AGENTS.md)** — concise rules for anyone changing this repository.
+- **[Project Guide & AI Handoff](docs/PROJECT_GUIDE.md)** — the living source for architecture, data, cloud synchronization, release history, limitations and the development workflow.
+- **[AI development rules](AGENTS.md)** — permanent rules for changing the existing application safely.
 
-## Current design principles
+## Product structure
 
-- Local-first: save on the device first; cloud synchronization is optional.
-- Offline-capable: the service worker caches the application shell and optional sound assets, while workspace data remains in local storage.
-- One application: desktop and mobile use the same source and deployment URL.
-- Data safety: preserve existing records and relationships; export a JSON backup before storage-related changes.
-- Minimal maintenance: keep the current vanilla JavaScript architecture and one GitHub repository unless a concrete need justifies a change.
-
-## Current v1.7.2.1 capabilities
-
-- Life-area navigation with an independently collapsible sidebar list and four collapsible overview pillars: Goals, Projects, Tasks and Info Vault.
-- Shared record model for tasks, projects, goals, events, recurring activities, references, interests, milestones and inbox items.
-- Universal rich-document editing with automatic saving.
-- Task repeat schedules: daily, weekly, monthly and custom intervals.
-- Current-day Scheduled work default for newly created tasks without a date.
-- Browser-based reminder dialog and repeating alarm tone while Life is open; optional browser system notifications.
-- Optional Arianet email/password authentication and cross-device workspace synchronization.
-- Reminder notification settings, scheduled reminders and alert history are grouped inside Settings & backup.
+- Dashboard, Inbox and Calendar.
+- Life areas with independently configurable visibility for Goals, Projects, Tasks and Info Vault.
+- Four main record sections: Tasks, Projects, Goals and Info Vault (references).
+- Repeat-enabled tasks; recurring behavior is configured on a task rather than created as a separate new item type.
+- Rich documents and notes attached to records.
+- Reminders, alert history and notification settings inside Settings & backup.
 - JSON workspace export and restore.
-- Device-local Light/Dark themes and customizable accent colors.
-- Foundational motion system with shared transitions, navigation, modal and sidebar transitions, record feedback, a per-device animation toggle, and Fast / Standard / Slow speed profiles that respect reduced-motion accessibility settings.
-- Optional interface sound effects through a centralized `LIFE_SOUND` controller, with bundled local assets, a device-local enable/disable preference, offline sound caching and a separate reminder-alarm audio system.
+- Optional Arianet account sign-in and cross-device workspace synchronization.
+- Device-local Light/Dark themes, accent colors, motion settings and interface-sound controls.
 
-## Quick deployment notes
+## v1.8.0 capabilities
 
-This repository is a static PWA. There is no npm install, build command or third-party JavaScript CDN requirement in the current release. `index.html` is both the application source and the served application. `service-worker.js` controls application-shell caching and update prompts.
+- Inline quick-add bars on Tasks, Projects, Goals and Info Vault, replacing redundant top-right creation buttons.
+- Consistent filter tabs across the four main sections. Tasks, Projects and Goals support active/completed and date-based filters; Info Vault supports all, active and completed references.
+- Checkboxes for Tasks, Projects, Goals and References, with a distinct type icon beside each checkbox. Completed projects and goals reopen to their previous status.
+- A direct item-type choice menu that removes the extra nested dropdown interaction.
+- New Calendar entries are created as scheduled tasks.
+- Obsolete types (Calendar event, Recurring activity, Interest / possibility and Milestone) are no longer offered for new records. Existing records of those types are preserved in workspace data and backups; they are not silently deleted or rewritten.
 
-For an application-code release, use the latest repository state, replace the exact files supplied for that release, and commit them to the existing main branch. Do not create a second repository for routine testing. Keep the application version marker in `index.html` and `APP_VERSION` in `service-worker.js` aligned when the application shell changes.
+## Design and deployment principles
 
-A documentation-only change does not require an application version or service-worker cache bump.
+- **Local-first:** save on the device first; cloud synchronization is optional.
+- **Offline-capable:** the service worker caches the application shell and optional sound assets, while workspace data remains in local storage.
+- **One application:** desktop and mobile use the same source and deployment URL.
+- **Data safety:** preserve existing records and relationships; export a JSON backup before storage-related changes.
+- **Minimal maintenance:** retain the current vanilla JavaScript architecture and one GitHub repository unless a concrete need justifies a change.
+
+There is no npm install, build command or third-party JavaScript CDN requirement. `index.html` is both the application source and the served page. `service-worker.js` controls application-shell caching and update prompts.
+
+For each release, start from the latest complete repository, replace only the files supplied for that release at their existing paths, and commit them to the existing main branch. The release package includes the modified application files plus an updated `README.md` and `docs/PROJECT_GUIDE.md`. Do not upload personal workspace exports, credentials, backups or unrelated files.
+
+Keep the application version marker in `index.html` and `APP_VERSION` in `service-worker.js` aligned when the application shell changes. Do not bump versions or touch unrelated files for documentation-only or non-versioned changes.
 
 ## Security
 
 Never commit personal workspace exports, passwords, authentication tokens, Arianet Service Keys or Secret Keys. Browser code may use only the Arianet Publishable Key or Anon Key, with Row Level Security enabled. See the Project Guide for the exact integration contract and setup notes.
-
-
-### v1.7.2.1 hotfix
-
-Corrected the interface-sound asset URL map to request the seven exact COMSE filenames already present in the repository's `/sounds/` folder. Filenames are URL-encoded (including `&` and `,`), and the service-worker cache version is incremented so GitHub Pages clients fetch the corrected application shell.

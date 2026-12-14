@@ -48,9 +48,9 @@ Read `docs/PROJECT_GUIDE.md` before changing code. It is the living project hand
 3. Implement the smallest coherent change; avoid unrelated refactors.
 4. Run checks that are possible in the environment: JavaScript syntax, manifest JSON, archive integrity, targeted logic tests and any available browser checks. Do not claim tests that were not run.
 5. State what was tested in the development environment and what still requires the user's real PC/phone/browser.
-6. Update **only `docs/PROJECT_GUIDE.md` for routine project documentation**: add a concise release-history entry, update current architecture/behavior/limitations/roadmap only where changed. Do not recreate a set of documents every release.
-7. Update `README.md` or this `AGENTS.md` only when their stable onboarding or permanent instructions genuinely change.
-8. Package one complete, clearly named ZIP when requested, and provide exact manual GitHub upload/commit instructions.
+6. Update `docs/PROJECT_GUIDE.md` every release: add a concise release-history entry and update architecture, behavior, limitations or roadmap only where changed.
+7. Update `README.md` every release so its current version and user-facing capability summary match the delivered application. Keep it concise; the Project Guide remains the detailed changelog and technical handoff. Update `AGENTS.md` only when permanent development rules or workflow instructions genuinely change.
+8. Package one clearly named release ZIP containing the actual modified files plus the updated `README.md` and `docs/PROJECT_GUIDE.md`, and provide exact manual GitHub upload/commit instructions.
 9. Keep `globalThis.LIFE_APP_VERSION` in `index.html` and `APP_VERSION` in `service-worker.js` aligned for application-shell releases. Do not bump either for documentation-only changes.
 10. Never provide an unverified download path or claim successful live Arianet/real-device testing unless it actually occurred.
 
@@ -61,5 +61,6 @@ The user maintains one main repository. Start from the latest repository ZIP or 
 ## Documentation cadence
 
 - Initial foundation: `README.md`, `AGENTS.md`, and `docs/PROJECT_GUIDE.md`.
-- Every future release: update the single living `docs/PROJECT_GUIDE.md` and its embedded release history.
+- Every future release: update `README.md` and the single living `docs/PROJECT_GUIDE.md`; the Project Guide carries the detailed release history.
+- Update `AGENTS.md` only when permanent instructions change.
 - No separate handoff document, architecture document, roadmap document or per-feature document is required unless the user explicitly asks for one or the project becomes too large for the consolidated guide.
