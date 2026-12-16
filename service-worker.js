@@ -1,5 +1,5 @@
 /* Life PWA application-shell cache. Workspace data is never cached here. */
-const APP_VERSION = '1.9.1';
+const APP_VERSION = '1.10.0';
 
 // Derive every asset URL and cache namespace from this registration's scope.
 // This keeps the production root deployment and /life-preview/ isolated.
@@ -46,8 +46,34 @@ self.addEventListener('message', event => {
   if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
-// Notification delivery is deliberately separate from reminder scheduling.
-// A future Web Push backend can wake this worker without changing ReminderEngine.
+// Receive server-sent Web Push even when no Life page is open.
+self.addEventListener('push', event => {
+  let payload = {};
+  try {
+    if (event.data) payload = event.data.json();
+  } catch (_) {
+    try { payload = { body: event.data ? event.data.text() : '' }; } catch (_) {}
+  }
+  const title = String(payload.title || 'Life reminder');
+  const options = {
+    body: String(payload.body || 'A reminder is due.'),
+    icon: BASE_PATH + 'icons/icon-192.png',
+    badge: BASE_PATH + 'icons/icon-192.png',
+    tag: payload.key ? 'life-' + String(payload.key).slice(0, 240) : 'life-push-' + Date.now(),
+    renotify: false,
+    data: {
+      itemId: payload.itemId || null,
+      key: payload.key || null,
+      when: Number(payload.when) || Date.now(),
+      url: BASE_PATH
+    }
+  };
+  const when = Number(payload.when);
+  if (Number.isFinite(when) && when > 0) options.timestamp = when;
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+// Notification click routing is shared by existing browser notifications and Web Push.
 self.addEventListener('notificationclick', event => {
   const data = event.notification.data || {};
   event.notification.close();

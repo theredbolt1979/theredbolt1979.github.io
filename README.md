@@ -1,6 +1,6 @@
 # Life — Personal Workspace
 
-**Current application version: 1.9.1**  
+**Current application version: 1.10.0**  
 **Application type:** Single-file HTML/CSS/JavaScript Progressive Web App (PWA)  
 **Hosting:** The project's existing GitHub Pages repository  
 **Cloud backend:** Optional Arianet BaaS
@@ -20,6 +20,7 @@ Life is a local-first personal workspace for organizing life areas, goals, proje
 - Repeat-enabled Tasks, Projects, Goals and Info Vault references; recurrence advances the same record using its due or review date.
 - Rich documents and notes attached to records.
 - Reminders, alert history and notification settings inside Settings & backup.
+- Optional server-side Web Push reminders, including when the Life PWA is closed, with per-device registration in Settings & backup.
 - JSON workspace export and restore.
 - Optional Arianet account sign-in and cross-device workspace synchronization.
 - Device-local Light/Dark themes, accent colors, motion settings and interface-sound controls.
@@ -87,3 +88,11 @@ Keep the application version marker in `index.html` and `APP_VERSION` in `servic
 ## Security
 
 Never commit personal workspace exports, passwords, authentication tokens, Arianet Service Keys or Secret Keys. Browser code may use only the Arianet Publishable Key or Anon Key, with Row Level Security enabled. See the Project Guide for the exact integration contract and setup notes.
+
+
+## v1.10.0 capabilities
+
+- Added per-device Web Push registration in Settings & backup → Reminders & alerts. Each browser/PWA installation links its Push API subscription to the signed-in Arianet account using the existing authenticated client and Row Level Security.
+- Added service-worker `push` event handling so server-sent reminders display as system notifications while Life is closed; notification clicks continue to route back into Life and the related item.
+- Kept the existing in-app alarm, browser reminder tick, local-first workspace, cloud synchronization, and workspace schema unchanged. The VAPID public key is the only push key included in browser code; private keys and webhook secrets remain server-side.
+- Requires the Arianet Web Push backend migration, dispatcher Function, Database Webhook and five-minute Cron job to be configured, plus a separate registration on each device. Actual device delivery still requires user-side testing.
