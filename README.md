@@ -1,6 +1,6 @@
 # Life — Personal Workspace
 
-**Current application version: 1.10.1**  
+**Current application version: 1.10.2**  
 **Application type:** Single-file HTML/CSS/JavaScript Progressive Web App (PWA)  
 **Hosting:** The project's existing GitHub Pages repository  
 **Cloud backend:** Optional Arianet BaaS
@@ -103,3 +103,10 @@ Never commit personal workspace exports, passwords, authentication tokens, Arian
 - Fixed Live Clock cards for items with identical scheduled times: they now stack vertically instead of covering one another, while each card remains independently clickable. Stacks are kept within the visible timeline bounds.
 - Restored the Delete action in the mobile item editor footer. Archive remains hidden on narrow screens to keep the footer compact.
 - No workspace schema or data migration, Arianet change, Web Push change, reminder-engine change or new runtime dependency. Updated the app and service-worker versions together to refresh the application shell.
+
+## v1.10.2 capabilities
+
+- Added drag-and-drop life-area ordering in the sidebar, Manage Life Areas list and dashboard Life Overview. The order stays consistent across all three views.
+- Added drag-and-drop ordering for dashboard panels while retaining the existing show/hide controls. Hidden panels keep their relative positions when visible panels are rearranged. Dashboard resizing is not included.
+- Drag handles support mouse and touch input; keyboard users can focus a handle and use the arrow keys to move an area or panel.
+- Added backward-compatible `settings.areaOrder` and `settings.zoneOrder` preferences. Life-area ordering follows the existing workspace synchronization path; no workspace schema-version migration, Arianet backend change or runtime dependency is required. Updated the app and service-worker versions together.
