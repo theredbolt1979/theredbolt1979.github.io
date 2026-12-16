@@ -1,6 +1,6 @@
 # Life — Personal Workspace
 
-**Current application version: 1.10.0**  
+**Current application version: 1.10.1**  
 **Application type:** Single-file HTML/CSS/JavaScript Progressive Web App (PWA)  
 **Hosting:** The project's existing GitHub Pages repository  
 **Cloud backend:** Optional Arianet BaaS
@@ -96,3 +96,10 @@ Never commit personal workspace exports, passwords, authentication tokens, Arian
 - Added service-worker `push` event handling so server-sent reminders display as system notifications while Life is closed; notification clicks continue to route back into Life and the related item.
 - Kept the existing in-app alarm, browser reminder tick, local-first workspace, cloud synchronization, and workspace schema unchanged. The VAPID public key is the only push key included in browser code; private keys and webhook secrets remain server-side.
 - Requires the Arianet Web Push backend migration, dispatcher Function, Database Webhook and five-minute Cron job to be configured, plus a separate registration on each device. Actual device delivery still requires user-side testing.
+
+
+## v1.10.1 capabilities
+
+- Fixed Live Clock cards for items with identical scheduled times: they now stack vertically instead of covering one another, while each card remains independently clickable. Stacks are kept within the visible timeline bounds.
+- Restored the Delete action in the mobile item editor footer. Archive remains hidden on narrow screens to keep the footer compact.
+- No workspace schema or data migration, Arianet change, Web Push change, reminder-engine change or new runtime dependency. Updated the app and service-worker versions together to refresh the application shell.
