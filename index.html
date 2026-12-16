@@ -624,7 +624,7 @@ dialog:not(.alarm-dialog).motion-closing::backdrop{animation:life-backdrop-out v
 @media(prefers-reduced-motion:reduce){:root[data-motion="off"] dialog.alarm-dialog .alarm-dialog-bell{animation:none!important}}
 
 </style>
-<script>globalThis.LIFE_APP_VERSION='1.10.3';</script>
+<script>globalThis.LIFE_APP_VERSION='1.10.4';</script>
 </head>
 <body>
 <div id="app"></div>
@@ -1708,7 +1708,7 @@ function recordEditor(type,id=null,preset={},draft=null){
 }
 
 function formRecord(){
-  const f=new FormData(editor),r={...editorContext.draft};
+  const f=new FormData(editor);let r={...editorContext.draft};
   for(const k of ['title','type','status','notes','priority','outcome','mode','unit','checklist'])if(f.has(k))r[k]=String(f.get(k)).trim();
   const dateInfo=dateDraftInfo();r.dates=dateInfo.dates;
   if(M.repeatableTypes.includes(r.type)&&f.has('repeatFrequency')){const frequency=String(f.get('repeatFrequency')||'none');if(frequency==='none')delete r.repeat;else{const unitMap={daily:'day',weekly:'week',monthly:'month'},unit=frequency==='custom'?String(f.get('repeatUnit')||'week'):unitMap[frequency],interval=frequency==='custom'?Number(f.get('repeatInterval')||1):1,previous=editorContext?.draft||{},rawDateId=String(f.get('repeatDateId')||previous.repeat?.dateId||r.dates[0]?.id||''),dateId=dateInfo.idMap.get(rawDateId)||rawDateId,anchorDate=r.dates.find(x=>x.id===dateId),anchorDay=anchorDate?Number(anchorDate.date.slice(8,10)):previous.repeat?.anchorDay||null;r.repeat={frequency,interval,unit,anchor:'date',dateId,anchorDay}}}else if(!M.repeatableTypes.includes(r.type))delete r.repeat;
@@ -1725,7 +1725,7 @@ function reminderIssue(r,ctx=editorContext){for(const a of r.reminders||[]){cons
 function saveRecordDraft(force=false){
   if(editorContext?.kind!=='record')return true;
   if(!documentDirty&&!force)return true;
-  const ctx=editorContext,r=formRecord(),title=String(r.title||'').trim();
+  const ctx=editorContext;let r=formRecord();const title=String(r.title||'').trim();
   if(!title){setDocumentSaveState('Add a title to save','pending');return false;}
   const dateProblem=dateIssue(),repeatDate=r.dates?.find(d=>d.id===r.repeat?.dateId),repeatProblem=M.repeatableTypes.includes(r.type)&&r.repeat?(!repeatDate?`Choose a date entry before saving a repeating ${r.type}.`:!['day','week','month'].includes(r.repeat.unit)||!Number.isInteger(Number(r.repeat.interval))||Number(r.repeat.interval)<1||Number(r.repeat.interval)>365?'Choose a repeat interval between 1 and 365.':''):'';if(dateProblem||repeatProblem){const problem=dateProblem||repeatProblem;if(force)toast(problem);setDocumentSaveState(problem,'pending');return false;}const reminderProblem=reminderIssue(r,ctx),missingDateReminder=(r.reminders||[]).some(a=>['date','due','scheduled'].includes(a.anchor)&&a.dateId&&!r.dates?.some(d=>d.id===a.dateId));if(reminderProblem){if(force||missingDateReminder){if(force)toast(reminderProblem);setDocumentSaveState('Choose a valid date for the reminder','pending');return false;}r.reminders=(r.reminders||[]).filter(a=>!reminderIssueFor(a,r,ctx));}
   r.title=title;r.type=ctx.type||r.type;r=M.syncLegacyDateFields(r);

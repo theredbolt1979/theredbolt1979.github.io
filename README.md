@@ -1,6 +1,6 @@
 # Life — Personal Workspace
 
-**Current application version: 1.10.3**  
+**Current application version: 1.10.4**  
 **Application type:** Single-file HTML/CSS/JavaScript Progressive Web App (PWA)  
 **Hosting:** The project's existing GitHub Pages repository  
 **Cloud backend:** Optional Arianet BaaS
@@ -123,3 +123,11 @@ Never commit personal workspace exports, passwords, authentication tokens, Arian
 - Repeat rules now point to one selected date entry and advance that entry on completion; other dates remain attached to the same record. Reminder definitions keep their existing server-compatible `due` / `scheduled` anchors plus an additive `dateId`, while the browser ReminderEngine resolves the exact selected date.
 - **Web Push backend caveat:** the existing Arianet SQL dispatcher has not yet been updated to resolve reminder `dateId` values across multiple date entries. Its compatibility mirrors represent only the first deadline and first non-deadline date per record. In-page/browser reminders resolve every selected date correctly; closed-browser Web Push for additional dates of the same anchor category requires a follow-up update to `public.dispatch_due_life_reminders()`.
 - Updated `LIFE_APP_VERSION` and service-worker `APP_VERSION` together to 1.10.3. No new runtime dependency, workspace schema-version bump or database table migration.
+
+
+## v1.10.4 hotfix
+
+- Fixed record-editor JavaScript errors in both `formRecord()` and `saveRecordDraft()`: their record drafts are now declared with `let` because legacy date-field synchronization reassigns them.
+- This restores date-property chip refresh, automatic local saving, Save & close, the close button and Escape handling after date edits. Removing a Task's default scheduled date now persists as an empty `dates` array instead of leaving the old date visible.
+- Successful local saves again reach the existing cloud-sync queue; cloud synchronization remains deferred until the record editor closes.
+- No workspace schema, localStorage key, Arianet backend, merge behavior or runtime dependency changes. Updated the app and service-worker versions together to 1.10.4.
