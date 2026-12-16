@@ -1,6 +1,6 @@
 # Life — Personal Workspace
 
-**Current application version: 1.10.4**  
+**Current application version: 1.11.0**  
 **Application type:** Single-file HTML/CSS/JavaScript Progressive Web App (PWA)  
 **Hosting:** The project's existing GitHub Pages repository  
 **Cloud backend:** Optional Arianet BaaS
@@ -16,6 +16,7 @@ Life is a local-first personal workspace for organizing life areas, goals, proje
 
 - Dashboard, Inbox and Calendar.
 - Life areas with independently configurable visibility for Goals, Projects, Tasks and Info Vault.
+- Optional Goal → Project → Task hierarchy, with unlimited nested subtasks on Tasks.
 - Four main record sections: Tasks, Projects, Goals and Info Vault (references).
 - Repeat-enabled Tasks, Projects, Goals and Info Vault references; recurrence advances a selected date entry on the same record.
 - Unified multi-date scheduling for all item types, with one date/time editor and per-date deadline flags. Five-minute time choices are available without splitting an item into duplicate records.
@@ -131,3 +132,14 @@ Never commit personal workspace exports, passwords, authentication tokens, Arian
 - This restores date-property chip refresh, automatic local saving, Save & close, the close button and Escape handling after date edits. Removing a Task's default scheduled date now persists as an empty `dates` array instead of leaving the old date visible.
 - Successful local saves again reach the existing cloud-sync queue; cloud synchronization remains deferred until the record editor closes.
 - No workspace schema, localStorage key, Arianet backend, merge behavior or runtime dependency changes. Updated the app and service-worker versions together to 1.10.4.
+
+
+## v1.11.0 capabilities
+
+- Added optional Goal → Project → Task hierarchy using a backward-compatible `parentId` field. Goals can contain Projects, Projects can contain Tasks, and Tasks can contain unlimited nested subtasks; standalone records remain supported.
+- Goal and Project detail views now show their child records, while Task lists and Project views render nested subtasks with smaller indented rows. Every task and subtask has an independent completion checkbox and an inline **+ Add subtask** composer.
+- Contextual Add actions create the correct child type. Inline-created subtasks are normal Task records and start without a default date; ordinary new Tasks keep the existing today-date behavior.
+- Project progress is calculated automatically from completed descendant Tasks, including nested subtasks. Projects with no tasks show no percentage. Project desired-outcome/manual-progress editing is removed; legacy values are retained in stored records. Goal outcome/manual progress remains available.
+- The Model safely normalizes parent references, prevents invalid/self/cyclic hierarchy links, and promotes unambiguous legacy Task → Project links while preserving their original related-record links. Deleting a parent preserves its children and promotes them when the new parent type permits it.
+- Parent relationships follow the existing local-first persistence, JSON backup/restore and Arianet workspace synchronization. Workspace schema remains version 1; no Arianet backend/Web Push change, database migration or new runtime dependency is required.
+- Updated the app and service-worker versions together to 1.11.0.
