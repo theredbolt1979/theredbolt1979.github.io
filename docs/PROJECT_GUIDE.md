@@ -5,7 +5,7 @@
 | Field | Current verified position |
 |---|---|
 | Application | Life — Personal Workspace |
-| Application version | **1.9.1** |
+| Application version | **1.10.0** |
 | Documentation baseline | Initial consolidated guide for v1.6.0 |
 | App type | Static, vanilla HTML/CSS/JavaScript PWA |
 | Main entry/source | `index.html` |
@@ -21,7 +21,7 @@
 
 Life is an existing personal life-management application. Continue it incrementally; do not rebuild it, split it into a framework, or replace its storage model merely for stylistic reasons.
 
-**Source authority:** the newest complete repository ZIP and actual source files determine what is implemented. This guide records the product intent, architecture and verified v1.9.1 behavior. If a later source package differs, inspect the difference and update this guide rather than blindly trusting old notes.
+**Source authority:** the newest complete repository ZIP and actual source files determine what is implemented. This guide records the product intent, architecture and verified v1.10.0 behavior. If a later source package differs, inspect the difference and update this guide rather than blindly trusting old notes.
 
 The user wants:
 
@@ -400,7 +400,25 @@ Reminder definitions are attached to records. Supported anchors include:
 - If system-notification permission is granted and the page is hidden while still running, the app may also show a service-worker/browser system notification.
 - Clicking a service-worker notification can focus/open Life and route to the associated item.
 
-**Important limitation:** this is not reliable closed-browser delivery. Closing Life or the browser stops the page-based scheduler. Browser throttling, mobile power management, Focus/Do Not Disturb and permission settings can delay or suppress system notifications. Reliable notifications when Life is closed require a future server-side scheduler + Web Push (or a native background application). Do not describe the current PWA alarm as an always-on alarm clock.
+**Closed-browser delivery:** the page-based scheduler still stops when Life/browser is closed, but v1.10.0 adds an optional server-side Web Push path. When a device has been registered in Settings & backup → Reminders & alerts → Web Push, Arianet's five-minute SQL Cron calculates due reminders, queues one delivery per registered device, and inserts an outbox batch. A Database Webhook invokes the `life-push-dispatch` Function, which sends encrypted Web Push using the VAPID key pair. The service worker handles the `push` event and displays the system notification without an open Life page. The existing browser alarm remains unchanged and continues to work while Life is open.
+
+Web Push is best-effort, not an always-on alarm guarantee: the device must be online, the browser/OS must support push, site notifications must be allowed, the subscription must remain valid, and Focus / Do Not Disturb or power-management settings can suppress or delay alerts. The five-minute Cron interval also means server-side dispatch is not second-accurate. Register every PC/phone/browser installation separately. On iPhone/iPad, Web Push may require Life to be installed to the Home Screen and a compatible OS/browser version.
+
+### 7.1 Server-side Web Push integration — v1.10.0
+
+The Web Push path is additive and does not change `workspace_data`, its schema version, or the existing browser alarm:
+
+- `public.life_push_subscriptions` stores one Push API endpoint and its `p256dh` / `auth` encryption keys per browser/PWA installation. RLS allows an authenticated user to manage only their own subscription rows. The browser uses the existing Arianet Publishable/Anon key and signed-in session; it never receives a Service Key.
+- `public.life_push_deliveries` stores one queued reminder delivery per subscription. `public.life_push_outbox` batches delivery IDs so one webhook invocation can process a batch.
+- `public.dispatch_due_life_reminders()` is called by the existing five-minute Arianet SQL Cron job. It reads the signed-in user's existing `life_workspaces.workspace_data`, applies the device's IANA timezone, and queues due reminders without modifying workspace data.
+- The INSERT-only Database Webhook on `public.life_push_outbox` calls `life-push-dispatch`. The Function verifies Arianet's signed webhook request, reads the queued rows using the platform-provided server-side Arianet service-role environment, and sends Web Push with `npm:web-push`. `WEBHOOK_SECRET`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` remain Function Secrets. `VAPID_PUBLIC_KEY` is intentionally public and is embedded in the PWA so browsers can create subscriptions.
+- In Life, Settings & backup → Reminders & alerts → Web Push registers the current browser using `serviceWorker.ready` and `PushManager.subscribe()`, then upserts the subscription through the existing authenticated Arianet REST client. Each device/browser must be registered separately. The user must be signed in to Arianet Cloud synchronization and have a synchronized `life_workspaces` row before registration.
+- `service-worker.js` handles the `push` event and shows a notification while no page is open. The existing `notificationclick` handler routes clicks back to Life and the associated item. The subscription is device-local and is not copied through workspace synchronization.
+
+The VAPID public key is project-specific. If the VAPID key pair is rotated, update the public key in `index.html` to match the new server-side private key, then re-register devices. Never place the VAPID private key, webhook secret, or service-role key in the repository.
+
+Backend provisioning was completed manually in Arianet for this project: the notification tables/dispatcher SQL, Function, secrets, INSERT webhook and five-minute Cron job are present. A successful HTTP 200 from the Function confirms webhook processing, not necessarily a device push; a real delivery is verified only when a registered device receives a notification and its `life_push_deliveries` row becomes `sent`.
+
 
 The v1.9.0 live clock is display-only. It does not replace or gate the existing reminder scheduler: in browser/PWA mode, `browserReminderTick()` continues to check `ReminderEngine.jobs()` every second; the legacy desktop mode keeps its separate existing alarm path. The live timeline may show a bell on records with reminder definitions, but actual alarm delivery, acknowledgement, system notification behavior and reminder history remain owned by the existing reminder subsystem.
 
@@ -499,7 +517,7 @@ Separate:
 6. **Schema version 1:** keep existing workspace data compatible; optional fields should default safely.
 7. **Arianet for sync:** selected because it was accessible to the user when Firebase and Supabase were not; verify all new external providers from the user's network before adopting.
 8. **Database and files remain separate:** future attachments should use object storage and store file references in workspace records.
-9. **No closed-browser push yet:** current reminders are browser-page based; push requires a separate future design.
+9. **Optional server-side Web Push:** registered PWA installations receive server-dispatched reminders through Arianet; the existing page-based reminder engine remains intact.
 10. **Documentation stays lean:** this file remains the only living technical project guide and contains the release history. Update `README.md` alongside every release so its version and capability summary stay current. Do not create a new set of docs for every update.
 
 ## 12. Known limitations at v1.9.1
@@ -515,7 +533,7 @@ Separate:
 - General interface animations are subtle CSS/JavaScript effects; there is no animation authoring framework or timeline editor. Future components should use existing shared classes and `globalThis.LIFE_MOTION` primitives.
 - Interface sound effects are optional and default to off. Playback requires a user gesture to unlock; if audio is unavailable or an asset fails to load, the app continues silently. There is no custom sound upload or sound-pack selector in this release; volume is adjustable per device in Settings → Appearance.
 - The Persona 3 Reload archive was excluded from the deployable release because it contains game-derived audio without license metadata. The seven separately uploaded COMSE files are included at the user's request, but their independent license status was not established and should be checked before public redistribution.
-- Browser reminder scheduling is not reliable when Life/browser is closed.
+- The in-page reminder scheduler is not reliable when Life/browser is closed. Optional server-side Web Push now covers registered devices, but depends on the Arianet Cron/webhook/Function pipeline, a valid subscription, browser/OS permission, connectivity and the five-minute scheduling interval.
 - The current repository does not include the old Python desktop service or Windows background-agent package, despite retaining conditional legacy hooks.
 - The v1.8.0 creation interface no longer offers Calendar event, Recurring activity, Interest / possibility or Milestone as new item types. Existing records of these types remain in the workspace and backups; no automatic conversion or deletion is performed. Legacy records can still appear in search, calendar or existing relationship contexts.
 - The Info Vault's current completion model supports active/open and completed references; archived references continue to use the existing archive/restore flow.
@@ -528,7 +546,7 @@ These are candidates, not promises or approved work:
 1. Improve Arianet wake/retry behavior, including respectful handling of `Retry-After`, after verifying provider behavior.
 2. Add optional private file attachments using Arianet Storage (images/PDFs), with file metadata references in workspace records and upload/download progress.
 3. Consider Arianet Realtime or another lightweight sync improvement only if the current polling model proves inadequate and the service is accessible.
-4. Design server-side scheduling + Web Push for reminders that arrive when the PWA is closed. Keep the current reminder engine/data format compatible where possible.
+4. **Implemented in v1.10.0:** server-side scheduling + Web Push for registered devices, while retaining the current reminder engine/data format.
 5. Add stronger automated regression checks only where they materially reduce risk; avoid a large tooling migration for its own sake.
 
 **Sound effects phase completed:** v1.7.2 established the centralized interface-sound controller; v1.7.2.1 fixed exact asset paths; v1.7.3 maps navigation/transitions to the default click asset and adds a device-local master volume slider. Custom uploads and sound-pack selection remain out of scope. Keep the existing reminder alarm tone and scheduling untouched.
@@ -537,7 +555,7 @@ Do not implement other roadmap items until the user requests them. For large cha
 
 ## 14. Release history
 
-This history is reconstructed from the available source archives, release notes and project conversation. Where a feature detail is not preserved, do not invent it. The current source version is v1.9.1.
+This history is reconstructed from the available source archives, release notes and project conversation. Where a feature detail is not preserved, do not invent it. The current source version is v1.10.0.
 
 | Version | Recorded changes |
 |---|---|
@@ -572,6 +590,8 @@ This history is reconstructed from the available source archives, release notes 
 | **v1.8.4** | Corrected the record-editor property strip after feedback that the v1.8.2 controls were too small: replaced seven equal-width columns with content-sized controls, restored selected-value typography to 13px and muted descriptors to 10px, and set a compact 34px minimum control height. Desktop retains one horizontal row; narrow screens use a readable two-column layout instead of shrinking text. Fixed sidebar scroll loss caused by `render()` replacing the complete `#app` shell: the last manually selected `.sidebar.scrollTop` is tracked and restored on the replacement sidebar, including navigation, settings changes and collapse/expand. The saved value is not overwritten when a collapsed or temporarily shorter sidebar clamps its actual scroll position. No workspace schema, localStorage key, Arianet merge behavior, reminder scheduling, record relationships or runtime dependencies changed. Updated `AGENTS.md` to make the agreed README-and-Project-Guide update cadence explicit. Bumped `LIFE_APP_VERSION` and service-worker `APP_VERSION` together to 1.8.4 for the application-shell update. 
 | **v1.9.0** | Added a shared live twelve-hour timeline to the right sidebar and Calendar's Today view, with a stationary NOW marker and smoothly advancing time/event positions. The window spans six hours before and after local system time; timed entries across date boundaries are supported, while date-only entries are not assigned invented times. Moved Today beside Month/Week/Agenda and made it open the live view. Added independent previous/next month navigation to the right-sidebar mini calendar; selecting a date continues to open it in main Calendar Agenda. Kept the existing ReminderEngine/browserReminderTick path unchanged, so reminders remain independent of timeline visibility. No workspace schema, local-storage key, Arianet data format, merge behavior or runtime dependency changes. Bumped `LIFE_APP_VERSION` and service-worker `APP_VERSION` together to 1.9.0. Development checks: inline JavaScript syntax, service-worker syntax, manifest/CSS validation, synthetic timeline range/date-boundary tests, mini-calendar state/action checks and ZIP integrity. Real browser and device verification remain user-side checks. |
 | **v1.9.1** | Fixed the mobile right-sidebar live clock being hidden by the main navigation's mobile `.sidebar { display: none; }` rule. The sidebar clock section and timeline track now use a dedicated `live-clock-sidebar` class, while the existing `data-live-kind="sidebar"` refresh identifier is preserved. Updated the app and service-worker versions together to 1.9.1 to refresh the application shell. No workspace schema, data, calendar logic, reminder delivery, or Arianet behavior changed. Development checks covered JavaScript syntax, CSS parsing, class separation, version alignment and ZIP integrity; actual phone/desktop visual verification remains a user-side check. |
+
+| **v1.10.0** | Added per-device Web Push registration in Settings & backup → Reminders & alerts, using the existing Arianet authenticated REST client and subscription-table RLS. Added service-worker `push` handling to display server-sent notifications while Life is closed; existing notification-click routing opens Life and the associated item. Embedded only the VAPID public key in the PWA; private VAPID/webhook/service-role credentials remain server-side. Preserved local-first workspace storage, workspace schema version 1, cloud merge behavior and the existing in-page alarm. Development checks covered inline JavaScript syntax, service-worker syntax, manifest JSON, version alignment, push payload handling and ZIP integrity. Actual subscription creation, Arianet push delivery and PC/phone closed-browser behavior require live user-side verification. |
 
 ## 15. How a new AI agent should resume work
 
