@@ -5,7 +5,7 @@
 | Field | Current verified position |
 |---|---|
 | Application | Life — Personal Workspace |
-| Application version | **1.10.2** |
+| Application version | **1.10.3** |
 | Documentation baseline | Initial consolidated guide for v1.6.0 |
 | App type | Static, vanilla HTML/CSS/JavaScript PWA |
 | Main entry/source | `index.html` |
@@ -21,7 +21,7 @@
 
 Life is an existing personal life-management application. Continue it incrementally; do not rebuild it, split it into a framework, or replace its storage model merely for stylistic reasons.
 
-**Source authority:** the newest complete repository ZIP and actual source files determine what is implemented. This guide records the product intent, architecture and verified v1.10.2 behavior. If a later source package differs, inspect the difference and update this guide rather than blindly trusting old notes.
+**Source authority:** the newest complete repository ZIP and actual source files determine what is implemented. This guide records the product intent, architecture and verified v1.10.3 behavior. If a later source package differs, inspect the difference and update this guide rather than blindly trusting old notes.
 
 The user wants:
 
@@ -55,7 +55,7 @@ Core product principle: comprehensive coverage, simple operation. Records should
 
 ## 3. Repository layout and actual source architecture
 
-The current v1.10.2 repository retains this structure:
+The current v1.10.3 repository retains this structure:
 
 ```text
 repository-root/
@@ -79,12 +79,12 @@ The source ZIP has no separate `app.js`, `model.js`, `style.css`, `reminders.js`
 
 ### 3.1 Main code regions in `index.html`
 
-Approximate source organization in the v1.10.2 file (line numbers can change):
+Approximate source organization in the v1.10.3 file (line numbers can change):
 
 | Region | Responsibility |
 |---|---|
 | Document head and CSS | Global design tokens, panels, forms, layout and responsive styles |
-| `LIFE_APP_VERSION` marker | Current app version (`1.10.2`) |
+| `LIFE_APP_VERSION` marker | Current app version (`1.10.3`) |
 | `Model` IIFE | Workspace defaults, validation, local/desktop persistence, record relationships, dates, recurrence and derived views |
 | `ReminderEngine` | Converts reminder definitions into scheduled jobs |
 | `NotificationDelivery` | Browser Notification API and service-worker notifications |
@@ -203,19 +203,26 @@ Common item fields include `id`, `type`, `title`, `areaIds`, `relatedIds`, `stat
 - `relatedIds` links records to other records.
 - Views derive context from these relationships; they should not create duplicate copies of records.
 
-### 4.4 Record dates and recurrence
+### 4.4 Record dates and recurrence — v1.10.3
 
-New tasks created without either a due date or scheduled date receive today's local date as **Scheduled work**. This is not a deadline. An explicitly supplied due/scheduled date is preserved. Existing tasks are not retroactively changed.
+The canonical scheduling field is the optional `dates` array on an item. Each entry has this shape:
 
-Repeat-enabled Tasks, Projects, Goals and Info Vault References keep one canonical record each. The optional `repeat` object supports:
+```js
+{ id: 'date-entry-id', date: 'YYYY-MM-DD', time: 'HH:mm' | '', deadline: boolean }
+```
 
-- Frequencies: `daily`, `weekly`, `monthly`, `custom`.
-- Units: `day`, `week`, `month`.
-- Interval: integer from 1 to 365.
-- Anchor: `due` or `scheduled` for Tasks; `due` for Projects, Goals and References.
-- Optional `anchorDay` for monthly date handling.
+- `date` is a local calendar date. `time` is a local wall-clock time; an empty string means no specific time/all-day. No timezone is embedded in the record because the existing app treats user-entered date/time values as local device time.
+- `deadline` flags that particular date entry for deadline attention. A target date, review date or ordinary scheduled date is not automatically a deadline. A timed deadline becomes overdue after its selected local time; a date-only deadline is treated as end-of-day for overdue/attention calculations.
+- One record may have any number of date entries. Date entries are not separate records and never receive independent status, title, description or relationships.
+- Exact duplicate `(date, time)` pairs on the same item are merged. If any duplicate was marked `deadline: true`, the merged entry remains a deadline. A different time on the same day is a distinct occurrence.
+- The item editor exposes all date entries from one Dates property popover. Date and time are selected together in this interface. Desktop uses a five-minute dropdown with a no-specific-time option; narrow/mobile layouts retain the native time input with a five-minute step. Existing non-five-minute times are preserved as a legacy choice rather than silently rounded.
+- Calendar, Agenda, Upcoming, Today projections and Live Clock use the date-entry list. A record appears once for each distinct date/time entry. Completing/closing the one record removes all its date projections from active views; no record copies are created.
+- Legacy `due`, `dueTime`, `scheduled`, `nextDate` and `time` fields are read by `Model.normalizeItemDates()` and migrated in memory to `dates` when an older workspace is validated. The first deadline and first ordinary date are mirrored back to the legacy fields by `Model.syncLegacyDateFields()` for older consumers. These mirrors are compatibility fields only; new UI and calendar logic must use `dates`.
+- Legacy due dates on Tasks, Projects and Milestones migrate as deadlines. Goal target dates, Reference review dates, event dates and recurring next occurrences migrate as non-deadline dates. Existing date/time values are not rounded or discarded. The migration is lazy/additive and keeps workspace schema version 1; there is no SQL/table migration.
 
-Tasks retain their existing behavior: a repeating task advances from its due or scheduled date. Projects and Goals advance from their due/target date; References advance from their review date. Completing a repeating occurrence appends the completed date to `history`, advances the same record to its next date, and does not create a duplicate. Repeating Tasks return to `not_started`; repeating Projects and Goals return to their previous non-completed status (or `active` as a safe fallback); repeating References return to `open`. The configured anchor date is required before a repeat rule can be saved. Workspace schema remains version 1. The separate Recurring activities type is no longer offered for new records; legacy `recurring` records are preserved unchanged and remain accessible through search and their existing calendar entries.
+Repeat-enabled Tasks, Projects, Goals and Info Vault References still keep one canonical record each. The optional `repeat` object supports frequencies `daily`, `weekly`, `monthly`, `custom`, units `day`, `week`, `month`, and an interval from 1 to 365. It now stores `anchor: 'date'` plus `dateId`, identifying the one date entry that advances on completion, and optional `anchorDay` for monthly date handling. Other date entries remain attached to the same record. Completing a repeating occurrence appends the completed date to `history`, advances only the selected entry, and preserves the existing status restoration behavior. A date entry must exist before a repeat rule can be saved. Legacy `repeat.anchor` values (`due` / `scheduled`) are mapped to a date entry during validation.
+
+The separate Recurring activities type is no longer offered for new records; legacy `recurring` records are preserved and normalized from `nextDate` / `time` into date entries when they use calendar recurrence.
 
 ### 4.5 Rich documents
 
@@ -384,14 +391,13 @@ The user-provided free-plan figures at the time of setup included 30 MB database
 
 ## 7. Reminders, alarms and notifications
 
-Reminder definitions are attached to records. Supported anchors include:
+Reminder definitions are attached to records and remain separate from scheduling dates. Supported reminder targets include:
 
 - A specific custom date/time.
-- Before a task deadline.
-- Before scheduled work.
+- Before a selected date entry. The reminder keeps a server-compatible `anchor` of `due` (deadline) or `scheduled` (ordinary date) and an additive `dateId` that identifies the exact date entry for the browser scheduler.
 - Before the next occurrence of a calendar-based recurring activity.
 
-`ReminderEngine.jobs()` turns these definitions into timestamped jobs. In browser/PWA mode:
+`ReminderEngine.jobs()` resolves `dateId` to the exact date/time entry. A date-only entry uses 09:00 local time for offset-based reminder delivery. The reminder's offset, history, browser alarm, notification settings and Web Push registration remain independent of the item's date list. In browser/PWA mode:
 
 - `browserReminderTick()` checks approximately once per second while the page is running.
 - Due reminders are recorded in `reminderHistory` with a pending alarm state.
@@ -410,7 +416,7 @@ The Web Push path is additive and does not change `workspace_data`, its schema v
 
 - `public.life_push_subscriptions` stores one Push API endpoint and its `p256dh` / `auth` encryption keys per browser/PWA installation. RLS allows an authenticated user to manage only their own subscription rows. The browser uses the existing Arianet Publishable/Anon key and signed-in session; it never receives a Service Key.
 - `public.life_push_deliveries` stores one queued reminder delivery per subscription. `public.life_push_outbox` batches delivery IDs so one webhook invocation can process a batch.
-- `public.dispatch_due_life_reminders()` is called by the existing five-minute Arianet SQL Cron job. It reads the signed-in user's existing `life_workspaces.workspace_data`, applies the device's IANA timezone, and queues due reminders without modifying workspace data.
+- `public.dispatch_due_life_reminders()` is called by the existing five-minute Arianet SQL Cron job. It reads the signed-in user's existing `life_workspaces.workspace_data`, applies the device's IANA timezone, and queues due reminders without modifying workspace data. As of v1.10.3, the deployed SQL function has not yet been updated to resolve `reminders[].dateId` against `items[].dates[]`. The app retains the old `due` / `scheduled` reminder anchor values and mirrors the first deadline and first ordinary date to legacy fields, so the existing dispatcher remains compatible for those first entries. Additional date-linked reminders are correctly handled by the browser ReminderEngine while Life is running, but closed-browser Web Push for multiple dates of the same anchor category requires a follow-up `CREATE OR REPLACE FUNCTION public.dispatch_due_life_reminders()` update. Do not claim multi-date closed-browser delivery until that SQL update has been applied and tested in Arianet.
 - The INSERT-only Database Webhook on `public.life_push_outbox` calls `life-push-dispatch`. The Function verifies Arianet's signed webhook request, reads the queued rows using the platform-provided server-side Arianet service-role environment, and sends Web Push with `npm:web-push`. `WEBHOOK_SECRET`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` remain Function Secrets. `VAPID_PUBLIC_KEY` is intentionally public and is embedded in the PWA so browsers can create subscriptions.
 - In Life, Settings & backup → Reminders & alerts → Web Push registers the current browser using `serviceWorker.ready` and `PushManager.subscribe()`, then upserts the subscription through the existing authenticated Arianet REST client. Each device/browser must be registered separately. The user must be signed in to Arianet Cloud synchronization and have a synchronized `life_workspaces` row before registration.
 - `service-worker.js` handles the `push` event and shows a notification while no page is open. The existing `notificationclick` handler routes clicks back to Life and the associated item. The subscription is device-local and is not copied through workspace synchronization.
@@ -522,8 +528,9 @@ Separate:
 9. **Optional server-side Web Push:** registered PWA installations receive server-dispatched reminders through Arianet; the existing page-based reminder engine remains intact.
 10. **Documentation stays lean:** this file remains the only living technical project guide and contains the release history. Update `README.md` alongside every release so its version and capability summary stay current. Do not create a new set of docs for every update.
 
-## 12. Known limitations at v1.10.2
+## 12. Known limitations at v1.10.3
 
+- The current Arianet `dispatch_due_life_reminders()` SQL function still reads the compatibility `due` / `scheduled` mirrors and is not yet `dates[]` / `dateId` aware. It supports the first deadline and first ordinary date per item for closed-browser Web Push; update and test the SQL function before relying on Web Push for additional date entries.
 - One large `index.html` contains the app; no modular build system.
 - Dashboard panels can be reordered but not resized; ordering is a single linear sequence that flows through the existing responsive two-column/one-column grid.
 - No automated test suite or CI pipeline in the supplied repository.
@@ -558,7 +565,7 @@ Do not implement other roadmap items until the user requests them. For large cha
 
 ## 14. Release history
 
-This history is reconstructed from the available source archives, release notes and project conversation. Where a feature detail is not preserved, do not invent it. The current source version is v1.10.2.
+This history is reconstructed from the available source archives, release notes and project conversation. Where a feature detail is not preserved, do not invent it. The current source version is v1.10.3.
 
 | Version | Recorded changes |
 |---|---|
@@ -597,6 +604,7 @@ This history is reconstructed from the available source archives, release notes 
 | **v1.10.0** | Added per-device Web Push registration in Settings & backup → Reminders & alerts, using the existing Arianet authenticated REST client and subscription-table RLS. Added service-worker `push` handling to display server-sent notifications while Life is closed; existing notification-click routing opens Life and the associated item. Embedded only the VAPID public key in the PWA; private VAPID/webhook/service-role credentials remain server-side. Preserved local-first workspace storage, workspace schema version 1, cloud merge behavior and the existing in-page alarm. Development checks covered inline JavaScript syntax, service-worker syntax, manifest JSON, version alignment, push payload handling and ZIP integrity. Actual subscription creation, Arianet push delivery and PC/phone closed-browser behavior require live user-side verification. |
 | **v1.10.1** | Fixed Live Clock overlap for entries with identical timestamps by vertically stacking individual cards around their shared time position; each card remains independently clickable and stacks are clamped within the timeline track. Restored the Delete action in the mobile item-editor footer while keeping Archive hidden on narrow screens. Updated `LIFE_APP_VERSION` and service-worker `APP_VERSION` together to 1.10.1. No workspace schema/data migration, localStorage key, Arianet synchronization, Web Push pipeline, reminder engine or runtime dependency changes. Development checks covered JavaScript syntax, version alignment, synthetic same-time layout and edge-clamping cases, mobile delete-action markup/CSS, manifest parsing and ZIP integrity; actual phone/desktop visual verification remains a user-side check. |
 | **v1.10.2** | Added one shared pointer-based drag-and-drop controller for manual life-area ordering in the sidebar, Manage Life Areas list and dashboard Life Overview, plus dashboard-panel ordering. Mouse and touch dragging are supported; keyboard arrow keys move the focused item. The canonical life-area array is kept in sync with optional `settings.areaOrder`, while dashboard panel order uses optional `settings.zoneOrder`; older v1 workspaces safely derive defaults without a migration. The existing cloud settings timestamp merge synchronizes these preferences, with the most recently updated settings order winning during concurrent changes. Existing dashboard visibility controls remain unchanged; resizing is not included. Bumped `LIFE_APP_VERSION` and service-worker `APP_VERSION` together to 1.10.2. No workspace schema-version change, Arianet backend change or new runtime dependency. Development checks covered all inline JavaScript syntax, service-worker syntax, manifest/CSS parsing, synthetic legacy/default ordering normalization, area-order cloud merge selection, dashboard visible-slot order preservation and ZIP integrity; actual touch/mouse visual behavior and cross-device live sync remain user-side checks. |
+| **v1.10.3** | Replaced separate due/deadline/scheduled date controls with a unified Dates property editor and canonical per-record `dates[]` entries (`id`, local `date`, optional local `time`, `deadline`). Records remain single canonical items; distinct date/time entries project to Calendar, Agenda, Today/Upcoming and Live Clock, while exact duplicates merge and a completed item removes all its active projections. Added five-minute time choices plus a no-specific-time option, preserving existing non-five-minute values. The validator lazily normalizes legacy `due`, `dueTime`, `scheduled`, `nextDate` and `time` fields, and compatibility mirrors keep the existing workspace schema at version 1. Deadline attention now uses explicitly flagged date entries. Repeat rules point to one selected `dateId` and advance only that date on completion. The client-side ReminderEngine (browser/PWA and desktop alarm integration) resolves `dateId` while retaining `due`/`scheduled` anchor values for existing server compatibility. The existing Arianet SQL dispatcher is not yet multi-date aware: closed-browser Web Push remains compatible with the first mirrored deadline and first ordinary date per record until the dispatcher SQL is updated and tested. No database table migration, workspace schema-version bump or new runtime dependency. Development checks covered inline JavaScript syntax, model migration/deduplication/calendar/repeat tests, reminder date resolution, service-worker syntax, CSS/manifest parsing and ZIP integrity; actual visual/mobile and multi-device/Web Push verification remain user-side checks. |
 
 ## 15. How a new AI agent should resume work
 
