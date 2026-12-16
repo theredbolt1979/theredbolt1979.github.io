@@ -1,6 +1,6 @@
 # Life — Personal Workspace
 
-**Current application version: 1.10.2**  
+**Current application version: 1.10.3**  
 **Application type:** Single-file HTML/CSS/JavaScript Progressive Web App (PWA)  
 **Hosting:** The project's existing GitHub Pages repository  
 **Cloud backend:** Optional Arianet BaaS
@@ -17,7 +17,8 @@ Life is a local-first personal workspace for organizing life areas, goals, proje
 - Dashboard, Inbox and Calendar.
 - Life areas with independently configurable visibility for Goals, Projects, Tasks and Info Vault.
 - Four main record sections: Tasks, Projects, Goals and Info Vault (references).
-- Repeat-enabled Tasks, Projects, Goals and Info Vault references; recurrence advances the same record using its due or review date.
+- Repeat-enabled Tasks, Projects, Goals and Info Vault references; recurrence advances a selected date entry on the same record.
+- Unified multi-date scheduling for all item types, with one date/time editor and per-date deadline flags. Five-minute time choices are available without splitting an item into duplicate records.
 - Rich documents and notes attached to records.
 - Reminders, alert history and notification settings inside Settings & backup.
 - Optional server-side Web Push reminders, including when the Life PWA is closed, with per-device registration in Settings & backup.
@@ -110,3 +111,15 @@ Never commit personal workspace exports, passwords, authentication tokens, Arian
 - Added drag-and-drop ordering for dashboard panels while retaining the existing show/hide controls. Hidden panels keep their relative positions when visible panels are rearranged. Dashboard resizing is not included.
 - Drag handles support mouse and touch input; keyboard users can focus a handle and use the arrow keys to move an area or panel.
 - Added backward-compatible `settings.areaOrder` and `settings.zoneOrder` preferences. Life-area ordering follows the existing workspace synchronization path; no workspace schema-version migration, Arianet backend change or runtime dependency is required. Updated the app and service-worker versions together.
+
+
+## v1.10.3 capabilities
+
+- Replaced separate deadline date, deadline time and scheduled date controls with one Dates property popover. Each record can carry multiple date entries, each with a date, optional time and an independent deadline flag.
+- Date entries are scheduling tags on one canonical item, not duplicated items. Calendar, Agenda, Upcoming and Live Clock views project each distinct date/time entry; completing or closing the item removes all its appearances from active scheduling views.
+- Exact duplicate date/time entries on the same item are merged. If either duplicate is marked as a deadline, the merged entry remains a deadline.
+- Time choices use five-minute increments, with a no-specific-time option. Existing times that do not fall on a five-minute boundary are preserved as legacy choices rather than silently rounded.
+- Legacy `due`, `dueTime`, `scheduled`, `nextDate` and `time` values are normalized into the optional `dates` array by the workspace validator. Compatibility mirrors are retained for older consumers; workspace schema version remains 1 and no Arianet table migration is required for the app data model.
+- Repeat rules now point to one selected date entry and advance that entry on completion; other dates remain attached to the same record. Reminder definitions keep their existing server-compatible `due` / `scheduled` anchors plus an additive `dateId`, while the browser ReminderEngine resolves the exact selected date.
+- **Web Push backend caveat:** the existing Arianet SQL dispatcher has not yet been updated to resolve reminder `dateId` values across multiple date entries. Its compatibility mirrors represent only the first deadline and first non-deadline date per record. In-page/browser reminders resolve every selected date correctly; closed-browser Web Push for additional dates of the same anchor category requires a follow-up update to `public.dispatch_due_life_reminders()`.
+- Updated `LIFE_APP_VERSION` and service-worker `APP_VERSION` together to 1.10.3. No new runtime dependency, workspace schema-version bump or database table migration.
