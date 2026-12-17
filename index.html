@@ -765,13 +765,21 @@ dialog.document-modal.document-fullscreen{position:fixed;inset:0;margin:0;width:
 .rich-toolbar .doc-tool:hover,.rich-toolbar .doc-tool.active{background:var(--soft);border-color:var(--line);color:var(--ink)}
 .rich-editor code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--soft);padding:1px 4px;border-radius:4px;font-size:.92em}
 .rich-editor mark{background:#ffed9a;color:inherit;padding:0 2px;border-radius:2px}
+:is(.rich-editor,.document-preview) li>p{margin:0}
+:is(.rich-editor,.document-preview) li>:is(ul,ol){margin:.15em 0}
+:is(.rich-editor,.document-preview) ul[data-checklist]{list-style:none;padding-inline-start:1.6em}
+ul[data-checklist]>li{position:relative}
+ul[data-checklist]>li>input.doc-check{position:absolute;inset-inline-start:-1.45em;top:.28em;width:1.1em;height:1.1em;min-height:0;margin:0;padding:0;cursor:pointer;accent-color:var(--accent)}
+ul[data-checklist]>li>input:checked+p{text-decoration:line-through;color:var(--muted)}
+:is(.rich-editor,.document-preview) hr{border:0;border-top:1px solid var(--line);margin:1.2em 0}
+.document-preview blockquote{margin:1em 0;padding-inline-start:1em;border-inline-start:3px solid var(--accent)}
 .rich-editor a{cursor:pointer;color:var(--accent);text-decoration:underline;text-underline-offset:2px}
 .rich-editor [dir=rtl]{text-align:right;direction:rtl}
 .rich-editor [dir=ltr]{text-align:left;direction:ltr}
 .rich-editor blockquote{border-inline-start:3px solid var(--line);padding-inline-start:12px;color:var(--muted)}
 @media(max-width:720px){.rich-toolbar{gap:2px}.rich-toolbar .doc-tool{padding:5px 6px;min-width:29px}}
 </style>
-<script>globalThis.LIFE_APP_VERSION='1.15.1';</script>
+<script>globalThis.LIFE_APP_VERSION='1.16.0';</script>
 </head>
 <body>
 <div id="app"></div>
@@ -1032,7 +1040,8 @@ function initReminders(){
 const RichDocument = (() => {
   const marks = new Set(['bold', 'italic', 'underline', 'strike', 'code', 'highlight', 'link']);
   const inlineTypes = new Set(['text', 'hardBreak']);
-  const blockTypes = new Set(['paragraph', 'heading', 'bulletList', 'orderedList', 'blockquote']);
+  const lists = {bulletList:'ul',orderedList:'ol',checkList:'ul'};
+  const checkbox = checked => '<input type="checkbox" class="doc-check" contenteditable="false" aria-label="Checklist item"'+(checked?' checked':'')+'>';
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const empty = () => ({type:'doc', content:[{type:'paragraph'}]});
   const markKey = list => JSON.stringify(list || []);
@@ -1063,17 +1072,18 @@ const RichDocument = (() => {
       else if (raw.type === 'heading') {
         const level = Math.max(1, Math.min(3, Number(raw.attrs?.level) || 1));
         out.push({type:'heading', attrs:{level,...(raw.attrs?.dir==='rtl'||raw.attrs?.dir==='ltr'?{dir:raw.attrs.dir}:{})}, content:normalizeInline(raw.content, budget)});
-      } else if (raw.type === 'bulletList' || raw.type === 'orderedList') {
+      } else if (Object.hasOwn(lists,raw.type)) {
         const items = [];
         for (const li of Array.isArray(raw.content) ? raw.content : []) {
           if (--budget.count < 0) break;
           if (li?.type !== 'listItem') continue;
           let children = normalizeBlocks(li.content, budget, depth + 1);
           if (!children.length) children = [{type:'paragraph'}];
-          items.push({type:'listItem', content:children});
+          items.push({type:'listItem', ...(raw.type==='checkList'?{checked:li.checked===true}:{}), content:children});
         }
         out.push({type:raw.type, content:items});
-      } else if (raw.type === 'blockquote') {
+      } else if(raw.type==='horizontalRule')out.push({type:'horizontalRule'});
+      else if (raw.type === 'blockquote') {
         out.push({type:'blockquote', content:normalizeBlocks(raw.content, budget, depth + 1)});
       }
     }
@@ -1121,27 +1131,40 @@ const RichDocument = (() => {
 
   function parseBlocks(parent) {
     const out = [];
+    // Editors can put inline text and nested lists side by side in an li.
+    let inline=[];
+    function flush(){
+      if(inline.some(n=>n.type==='hardBreak'||n.text.trim()))out.push({type:'paragraph',content:inline});
+      inline=[];
+    }
     for (const el of parent.childNodes) {
-      if (el.nodeType === 3) {
-        const value = el.nodeValue || '';
-        if (value.trim()) out.push({type:'paragraph', content:[{type:'text', text:value}]});
+      const tag=el.tagName;
+      if(!['P','H1','H2','H3','UL','OL','BLOCKQUOTE','HR','DIV','SECTION','ARTICLE'].includes(tag)){
+        parseInline(el,[],inline);
         continue;
       }
-      if (el.nodeType !== 1) continue;
-      const tag = el.tagName;
+      flush();
+      if(tag==='HR'){out.push({type:'horizontalRule'});continue}
       if (tag === 'P') out.push({type:'paragraph', ...(el.getAttribute('dir')==='rtl'||el.getAttribute('dir')==='ltr'?{attrs:{dir:el.getAttribute('dir')}}:{}), content:parseInline(el)});
       else if (/^H[1-3]$/.test(tag)) out.push({type:'heading', attrs:{level:Number(tag.slice(1)),...(el.getAttribute('dir')==='rtl'||el.getAttribute('dir')==='ltr'?{dir:el.getAttribute('dir')}:{})}, content:parseInline(el)});
       else if (tag === 'UL' || tag === 'OL') {
-        const items = [...el.children].filter(x=>x.tagName==='LI').map(li=>{const children=parseBlocks(li);return {type:'listItem',content:children.length?children:[{type:'paragraph',content:parseInline(li)}]}});
-        out.push({type:tag==='UL'?'bulletList':'orderedList', content:items});
+        const type=tag==='OL'?'orderedList':el.hasAttribute('data-checklist')?'checkList':'bulletList';
+        const items=[];
+        for(const child of el.children){
+          if(child.tagName==='LI'){
+            const checked=child.querySelector(':scope > input.doc-check')?.checked===true;
+            items.push({type:'listItem',checked,content:parseBlocks(child)});
+          }else if(items.length&&child.matches('ol,ul'))items.at(-1).content.push(...parseBlocks({childNodes:[child]}));
+        }
+        out.push({type,content:items});
       } else if (tag === 'BLOCKQUOTE') out.push({type:'blockquote', content:parseBlocks(el)});
       else if (tag === 'DIV' || tag === 'SECTION' || tag === 'ARTICLE') {
-        const hasBlocks = [...el.children].some(x=>['P','DIV','H1','H2','H3','UL','OL','BLOCKQUOTE'].includes(x.tagName));
+        const hasBlocks = [...el.children].some(x=>['P','DIV','H1','H2','H3','UL','OL','HR','BLOCKQUOTE'].includes(x.tagName));
         if (hasBlocks) out.push(...parseBlocks(el));
         else out.push({type:'paragraph', content:parseInline(el)});
-      } else if (tag === 'BR') out.push({type:'paragraph', content:[{type:'hardBreak'}]});
-      else out.push({type:'paragraph', content:parseInline(el)});
+      }
     }
+    flush();
     return out;
   }
 
@@ -1168,9 +1191,11 @@ const RichDocument = (() => {
     return (content || []).map(node => {
       if (node.type === 'paragraph') return `<p${node.attrs?.dir?` dir=\"${node.attrs.dir}\"`:''}>${inlineHtml(node.content)}</p>`;
       if (node.type === 'heading') return `<h${node.attrs?.level || 1}${node.attrs?.dir?` dir=\"${node.attrs.dir}\"`:''}>${inlineHtml(node.content)}</h${node.attrs?.level || 1}>`;
-      if (node.type === 'bulletList' || node.type === 'orderedList') {
-        const tag = node.type === 'bulletList' ? 'ul' : 'ol';
-        return `<${tag}>${(node.content || []).map(li=>`<li>${blocksHtml(li.content)}</li>`).join('')}</${tag}>`;
+      if(node.type==='horizontalRule')return '<hr>';
+      if(Object.hasOwn(lists,node.type)){
+        const tag=lists[node.type],checks=node.type==='checkList';
+        return '<'+tag+(checks?' data-checklist':'')+'>'+node.content.map(li=>
+          '<li>'+(checks?checkbox(li.checked):'')+blocksHtml(li.content)+'</li>').join('')+'</'+tag+'>';
       }
       if (node.type === 'blockquote') return `<blockquote>${blocksHtml(node.content)}</blockquote>`;
       return '';
@@ -1193,10 +1218,11 @@ const RichDocument = (() => {
   }
 
   function isEmpty(value) {
-    return !plainText(value).trim();
+    const visible=n=>n.type==='horizontalRule'||n.type==='checkList'||n.text?.trim()||n.content?.some(visible);
+    return !normalizeDocument(value).content.some(visible);
   }
 
-  return {safeUrl, empty, fromText, fromHtml, normalizeDocument, toHtml, plainText, isEmpty};
+  return {checkbox, safeUrl, empty, fromText, fromHtml, normalizeDocument, toHtml, plainText, isEmpty};
 })();
 </script>
 <script>'use strict';
@@ -1690,7 +1716,8 @@ async function cloudSync(reason='manual'){
  if(!cloudConfig.key||!cloudReadJson(CLOUD_SESSION_KEY,null)?.access_token)return;
  if(!navigator.onLine){cloudSetStatus('Offline · saved locally','Cloud synchronization will resume when this device reconnects.');return}
  if(cloudBusy){cloudSyncPending=true;return}
- if(modal.open){cloudSyncPending=true;return}
+ const blocked=()=>modal.open&&!(editorContext?.mode==='view'&&editorContext.checkSync);
+ if(blocked()){cloudSyncPending=true;return}
  cloudBusy=true;cloudLastError='';cloudSetStatus('Synchronizing…','Checking the latest workspace on Arianet.');
  try{
   await cloudEnsureSession();const user=await cloudRequest('/auth/v1/user');if(!user?.id)throw cloudError('Arianet did not return the signed-in user.');
@@ -1698,7 +1725,10 @@ async function cloudSync(reason='manual'){
   state.userId=user.id;let completed=false;
   for(let attempt=0;attempt<4&&!completed;attempt++){
    const rows=await cloudReadRow(user.id);let row=Array.isArray(rows)?rows[0]:null;
-   if(!row){const inserted=await cloudInsertWorkspace(user.id,db);if(!inserted)continue;row=inserted;state.lastRemoteUpdatedAt=row.updated_at;state.lastSyncAt=Date.now();state.userId=user.id;cloudStoreSyncState(state);completed=true;break}
+   if(blocked()){cloudSyncPending=true;return}
+   state=cloudReadJson(CLOUD_SYNC_KEY,state);
+   const beforeInsert=db;
+   if(!row){const inserted=await cloudInsertWorkspace(user.id,db);if(!inserted)continue;if(beforeInsert!==db){cloudSyncPending=true;return}row=inserted;if(editorContext?.mode==='view')editorContext.checkSync=false;state.lastRemoteUpdatedAt=row.updated_at;state.lastSyncAt=Date.now();state.userId=user.id;cloudStoreSyncState(state);completed=true;break}
    let remote;try{remote=M.validate(row.workspace_data)}catch(e){if(row.workspace_data&&Object.keys(row.workspace_data).length)throw cloudError('The cloud row exists but its workspace_data is not a valid Life backup: '+e.message);remote=M.fresh()}
    const local=M.validate(db),hasBaseline=!!state.lastSyncAt,localChanged=hasBaseline&&Number(state.lastLocalChangeAt||0)>Number(state.lastSyncAt||0),remoteChanged=hasBaseline&&row.updated_at!==state.lastRemoteUpdatedAt;
    let target;
@@ -1707,8 +1737,18 @@ async function cloudSync(reason='manual'){
    else if(remoteChanged)target=remote;
    else if(localChanged)target=local;
    else target=local;
-   if(!cloudEqual(target,local))cloudApplyLocal(target);
+   if(!cloudEqual(target,local)){
+    cloudApplyLocal(target);
+    if(modal.open&&editorContext?.mode==='view'){
+     const ctx=editorContext,current=byId(ctx.id);
+     if(!current)Motion.closeDialog(modal);
+     else if(!cloudEqual(ctx.draft,current))recordEditor(current.type,current.id,ctx.preset,current,'view',ctx.fullscreen);
+    }
+   }
+   const sent=db;
    if(!cloudEqual(target,remote)){const written=await cloudPatchWorkspace(user.id,row,target);if(!written)continue;row=written}
+   if(db!==sent){cloudSyncPending=true;return}
+   if(modal.open&&editorContext?.mode==='view')editorContext.checkSync=false;
    state={...state,userId:user.id,lastRemoteUpdatedAt:row.updated_at,lastSyncAt:Date.now()};cloudStoreSyncState(state);completed=true;
   }
   if(!completed)throw cloudError('The cloud workspace changed repeatedly while syncing. Please try Sync now again.');
@@ -1729,7 +1769,7 @@ function cloudPanel(){
  const account=session?`<div class="cloud-account-row"><span class="status">Signed in · ${esc(session.user?.email||'Arianet user')}</span>${syncState.lastSyncAt?`<small>Last successful sync ${esc(new Date(syncState.lastSyncAt).toLocaleString())}</small>`:''}</div><div class="toolbar">${btn(cloudBusy?'Syncing…':'Sync now','cloud-sync','primary',cloudBusy?'disabled':'')}${btn('Sign out','cloud-logout','outline')}</div>`:keySaved?`<form id="cloudLoginForm"><div class="cloud-login-grid"><label>Email<input name="email" type="email" autocomplete="username" required placeholder="Your Arianet user email"></label><label>Password<input name="password" type="password" autocomplete="current-password" required placeholder="Your Arianet password"></label></div><div class="toolbar"><button class="primary" type="submit">Sign in & synchronize</button></div></form>`:`<p class="note">Save the Publishable Key or Anon Key first. Then sign in using the Auth user you already created in Arianet.</p>`;
  return panel('Cloud synchronization',`<p class="description">Optional cloud sync keeps this workspace consistent across your PC and phone. Life saves locally first, then synchronizes to your private Arianet row when the connection is available. The same account must be used on each device.</p>${status}${keyForm}${account}<p class="note">Endpoint: <code>${CLOUD_ENDPOINT}</code><br>Table: <code>public.life_workspaces</code> · Row access is restricted by your existing RLS policy. Use only a Publishable Key or Anon Key here. Never use a Service Key or Secret Key.</p>`);
 }
-function persist(next){if(loadError){toast(loadError);return false}try{next.items=M.normalizeItemHierarchy(next.items);if(!cloudApplying)cloudTrackLocalChange(db,next);M.save(next);db=next;if(!cloudApplying){const state=cloudReadJson(CLOUD_SYNC_KEY,{});state.lastLocalChangeAt=Date.now();cloudStoreSyncState(state);cloudQueueSync('push')}return true}catch(e){console.error('Life save failed:',e);const detail=String(e?.message||e||'Unknown error');toast('Save failed: '+detail.slice(0,220));return false}}
+function persist(next){if(loadError){toast(loadError);return false}try{next.items=M.normalizeItemHierarchy(next.items);if(!cloudApplying)cloudTrackLocalChange(db,next);M.save(next);db=next;if(!cloudApplying){const state=cloudReadJson(CLOUD_SYNC_KEY,{});state.lastLocalChangeAt=Math.max(Date.now(),Number(state.lastSyncAt||0)+1);cloudStoreSyncState(state);cloudQueueSync('push')}return true}catch(e){console.error('Life save failed:',e);const detail=String(e?.message||e||'Unknown error');toast('Save failed: '+detail.slice(0,220));return false}}
 function change(mut,msg='Saved'){let d=JSON.parse(JSON.stringify(db));mut(d);if(persist(d)){render();refreshEditorHierarchyProgress();if(msg)toast(msg);return true}return false}
 function update(id,patch){return change(d=>{const r=d.items.find(x=>x.id===id);Object.assign(r,patch,{updatedAt:M.now()})})}
 function navigate(v){if(v!==view)Sound.play('ui.navigation');const finish=()=>{view=v;mobileNav=false;render();Motion.page();window.scrollTo(0,0);if(v==='settings')refreshWebPushStatus()};if(mobileNav&&innerWidth<=720){const drawer=document.querySelector('.shell.mobile-nav .sidebar');if(drawer){Motion.leave(drawer,finish,'motion-drawer-out');return}}finish()}
@@ -1807,7 +1847,7 @@ function itemPage(r){
  const directChildren=M.children(db,r.id),childIds=new Set(directChildren.map(x=>x.id)),related=M.linked(db,r.id).filter(x=>!M.retiredTypes.includes(x.type)&&!childIds.has(x.id)),parent=byId(r.parentId);
  let html=heading(r.title,'',btn('Edit '+M.types[r.type].toLowerCase(),'edit-record','outline',`data-id="${attr(r.id)}"`),M.types[r.type])+`<div class="detail-top"><span class="status">${cap(r.status)}</span>${r.dates?.length?`<span class="status">${r.dates.length} date${r.dates.length===1?'':'s'}${r.dates.some(d=>d.deadline)?' · '+r.dates.filter(d=>d.deadline).length+' deadline':''}</span>`:''}${M.repeatableTypes.includes(r.type)&&r.repeat?`<span class="status">Repeats ${esc(r.repeat.frequency==='custom'?`every ${r.repeat.interval} ${r.repeat.unit}${Number(r.repeat.interval)===1?'':'s'}`:r.repeat.frequency)}</span>`:''}${r.areaIds.map(id=>go('area:'+id,esc(area(id)?.name||''),'outline')).join('')}${parent?go('item:'+parent.id,'Part of '+parent.title,'outline'):''}</div>`;
  if(M.hierarchyTypes.includes(r.type))html+=quickAddBar(inheritedAreaIds(r),r.id);
- html+=`${r.document?`<div class="document-preview">${RichDocument.toHtml(r.document.content)}</div>`:r.notes?`<p class="description">${esc(r.notes)}</p>`:''}`;
+ html+=`${r.document?`<div class="document-preview" data-record-id="${attr(r.id)}" data-version="${attr(r.updatedAt||'')}">${RichDocument.toHtml(r.document.content)}</div>`:r.notes?`<p class="description">${esc(r.notes)}</p>`:''}`;
  if(['goal','project'].includes(r.type))html+=`<div class="section">${automaticProgressMarkup(r,`${cap(r.type)} progress`,true)}<p class="note">Progress updates automatically as descendant tasks and subtasks are added or completed.</p></div>`;
  if(r.type==='task'&&taskProgressInfo(r).total)html+=`<div class="section">${automaticProgressMarkup(r,'Task progress',false)}</div>`;
  if(M.hierarchyTypes.includes(r.type)){
@@ -2007,7 +2047,7 @@ function documentPropertyChips(r,t,status,typeOptions,statuses){
   chips+=documentPropertyChip('links','Links',documentLinksSummary(r),linksContent,true);
   return `<div class="document-property-bar" aria-label="Item properties">${chips}</div>`;
 }
-function documentToolbar(){const tool=(label,command,title,value='')=>btn(label,'doc-command','doc-tool',`data-command="${command}" ${value?`data-value="${value}"`:''} title="${title}" aria-label="${title}"`);return `<div class="rich-toolbar" role="toolbar" aria-label="Document formatting">${tool('<strong>B</strong>','bold','Bold')}${tool('<em>I</em>','italic','Italic')}${tool('<u>U</u>','underline','Underline')}${tool('<s>S</s>','strikeThrough','Strikethrough')}${tool('<code>&lt;/&gt;</code>','inlineCode','Inline code')}${tool('Highlight','highlight','Highlight')}<span class="tool-divider"></span>${tool('Link','createLink','Insert or edit link')}<span class="tool-divider"></span>${tool('H1','formatBlock','Heading 1','h1')}${tool('H2','formatBlock','Heading 2','h2')}${tool('H3','formatBlock','Heading 3','h3')}<span class="tool-divider"></span>${tool('• List','insertUnorderedList','Bullet list')}${tool('1. List','insertOrderedList','Numbered list')}<span class="tool-divider"></span>${tool('RTL','paragraphRTL','Right to left')}${tool('LTR','paragraphLTR','Left to right')}<span class="tool-divider"></span>${tool('↶','undo','Undo')}${tool('↷','redo','Redo')}</div>`;}
+function documentToolbar(){const tool=(label,command,title,value='')=>btn(label,'doc-command','doc-tool',`data-command="${command}" ${value?`data-value="${value}"`:''} title="${title}" aria-label="${title}"`);return `<div class="rich-toolbar" role="toolbar" aria-label="Document formatting">${tool('<strong>B</strong>','bold','Bold')}${tool('<em>I</em>','italic','Italic')}${tool('<u>U</u>','underline','Underline')}${tool('<s>S</s>','strikeThrough','Strikethrough')}${tool('<code>&lt;/&gt;</code>','inlineCode','Inline code')}${tool('Highlight','highlight','Highlight')}<span class="tool-divider"></span>${tool('Link','createLink','Insert or edit link')}<span class="tool-divider"></span>${tool('H1','formatBlock','Heading 1','h1')}${tool('H2','formatBlock','Heading 2','h2')}${tool('H3','formatBlock','Heading 3','h3')}<span class="tool-divider"></span>${tool('• List','insertUnorderedList','Bullet list')}${tool('1. List','insertOrderedList','Numbered list')}${tool('☑ List','checkList','Checklist')}${tool('→','listIndent','Indent list item (Tab)')}${tool('←','listOutdent','Outdent list item (Shift+Tab)')}<span class="tool-divider"></span>${tool('❝ Quote','quote','Blockquote')}${tool('―','divider','Horizontal divider')}<span class="tool-divider"></span>${tool('RTL','paragraphRTL','Right to left')}${tool('LTR','paragraphLTR','Left to right')}<span class="tool-divider"></span>${tool('↶','undo','Undo')}${tool('↷','redo','Redo')}</div>`;}
 function documentPropertySummary(r,t,status){const values=[['Item type',M.types[t]||cap(t)],['Status',cap(status)+(r.flag?' · Attention':'')],['Dates',documentDateValue(r,t)==='Add date'?'No date':documentDateValue(r,t)]];if(M.repeatableTypes.includes(t)){values.push(['Priority',r.priority&&r.priority!=='none'?cap(r.priority):'None'],['Repeat',repeatSummary(r)])}else if(t==='recurring')values.push(['Repeat',legacyRecurringSummary(r)]);values.push(['Reminder',(r.reminders||[]).length?`${r.reminders.length} set`:'None'],['Links',documentLinksSummary(r)==='Add links'?'None':documentLinksSummary(r)]);return `<div class="document-property-summary" aria-label="Item properties">${values.map(([label,value])=>`<div class="document-property-summary-chip"><small>${esc(label)}</small><strong>${esc(value)}</strong></div>`).join('')}</div>`}
 
 function recordEditor(type,id=null,preset={},draft=null,mode=null,fullscreen=null,focusTarget='title'){
@@ -2028,7 +2068,7 @@ function recordEditor(type,id=null,preset={},draft=null,mode=null,fullscreen=nul
   const titleIconControl=recordIcon?iconControl:'';
   const addIconControl=recordIcon?'':iconControl;
   const titleRow=`<div class="document-title-row">${titleIconControl}${titleContent}</div>`;
-  const descriptionContent=isView?`<div id="documentViewContent" class="rich-editor document-view-content" data-act="enter-record-edit" data-focus-target="content" tabindex="0" role="button" aria-label="Edit item description">${hasDescription?initialHtml:'<p class="document-view-empty">No description yet. Select Edit or click here to start writing.</p>'}</div>`:`<div class="document-editor-label">Description</div>${documentToolbar()}<div id="richEditor" class="rich-editor" contenteditable="true" role="textbox" aria-label="Document content" aria-multiline="true" spellcheck="true">${initialHtml}</div>`;
+  const descriptionContent=isView?`<div id="documentViewContent" class="rich-editor document-view-content" data-act="enter-record-edit" data-focus-target="content" tabindex="0" role="group" aria-label="Edit item description">${hasDescription?initialHtml:'<p class="document-view-empty">No description yet. Select Edit or click here to start writing.</p>'}</div>`:`<div class="document-editor-label">Description</div>${documentToolbar()}<div id="richEditor" class="rich-editor" contenteditable="true" role="textbox" aria-label="Document content" aria-multiline="true" spellcheck="true">${initialHtml}</div>`;
   const body=`<div class="document-workspace"><div class="document-scroll"><div class="document-canvas"><div class="document-kicker"><span>${esc(crumb)}</span>${addIconControl}</div>${titleRow}${propertyContent}${editorQuickAdd}${progressBlock}${hierarchyAction}${descriptionContent}</div></div></div>`;
   const canComplete=M.completableTypes.includes(t),done=['done','completed'].includes(r.status);
   const completionAction=isView&&canComplete?btn(done?'Reopen':'Mark complete','complete','outline document-complete-action',`data-id="${attr(r.id)}" aria-label="${done?'Reopen':'Mark complete'} ${attr(r.title)}"`):'';
@@ -2051,6 +2091,41 @@ function setDocumentSaveState(message,state=''){const el=$('#docSaveStatus');if(
 function refreshDocumentPropertyChips(){if(editorContext?.kind!=='record')return;try{const r=formRecord(),t=editorContext.type;const set=(key,value)=>{const el=$(`[data-property=\"${key}\"] .property-chip-value`);if(el)el.textContent=value};set('type',M.types[r.type]||cap(r.type));set('status',cap(r.status)+(r.flag?' · Attention':''));if($('[data-property=\"date\"]'))set('date',documentDateValue(r,t));if(M.repeatableTypes.includes(t)){set('priority',r.priority&&r.priority!=='none'?cap(r.priority):'None');set('repeat',repeatSummary(r))}else if(t==='recurring')set('repeat',legacyRecurringSummary(r));const n=(r.reminders||[]).length;set('reminder',n?`${n} set`:'Add');set('links',documentLinksSummary(r))}catch(e){console.warn('Could not refresh item properties:',e)}}
 function reminderIssueFor(a,r,ctx){if(a.anchor==='custom'&&!Number.isFinite(new Date(a.at).getTime()))return 'Complete the specific date & time or remove the unfinished reminder.';if(['date','due','scheduled'].includes(a.anchor)&&a.dateId&&!r.dates?.some(d=>d.id===a.dateId))return 'Choose an existing date for each date-based reminder, or remove the reminder.';if(a.anchor==='due'&&!a.dateId&&!r.due)return 'A deadline-based reminder needs a deadline date.';if(a.anchor==='scheduled'&&!a.dateId&&!r.scheduled)return 'A scheduled-time reminder needs a scheduled date and time.';if(a.anchor==='occurrence'&&(ctx.type!=='recurring'||r.mode==='frequency_target'||!r.nextDate))return 'A recurring-occurrence reminder needs a calendar-based next occurrence.';return ''}
 function reminderIssue(r,ctx=editorContext){for(const a of r.reminders||[]){const issue=reminderIssueFor(a,r,ctx);if(issue)return issue}return '';}
+// View mode has no editable form. Patch only the matching checklist entry in a copy.
+function saveViewedCheck(root,box){
+ const ctx=root.id==='documentViewContent'?editorContext:null;
+ if(root.id==='documentViewContent'&&(ctx?.kind!=='record'||ctx.mode!=='view'))return false;
+ const record=byId(ctx?ctx.id:root.dataset.recordId);
+ if(!record?.document||(ctx?!cloudEqual(record.document,ctx.draft?.document):root.dataset.version!==(record.updatedAt||''))){
+  toast('This document changed. Reopen it before updating the checklist.');return false;
+ }
+ const next=structuredClone(db),item=next.items.find(r=>r.id===record.id);
+ const checks=[];
+ function collect(node){
+  if(node.type==='checkList'){
+   for(const li of node.content){checks.push(li);collect(li)}
+  }else if(Array.isArray(node.content))node.content.forEach(collect);
+ }
+ collect(item.document.content);
+ const boxes=[...root.querySelectorAll('input.doc-check')],entry=checks[boxes.indexOf(box)];
+ if(!entry||checks.length!==boxes.length||entry.checked===box.checked)return false;
+ entry.checked=box.checked;
+ item.updatedAt=M.now();
+ if(!persist(next))return false;
+ if(ctx){ctx.draft=byId(item.id);ctx.checkSync=true}
+ else root.dataset.version=item.updatedAt;
+ return true;
+}
+document.addEventListener('change',e=>{
+ const box=e.target;
+ if(!box.matches?.('input.doc-check'))return;
+ const root=box.closest('#richEditor,#documentViewContent,.document-preview');
+ if(!root)return;
+ if(root.id!=='richEditor'&&!saveViewedCheck(root,box))box.checked=!box.checked;
+ // Autosave reads innerHTML, so mirror the live property into the attribute.
+ box.toggleAttribute('checked',box.checked);
+ if(root.id==='richEditor')scheduleDocumentSave();
+},true);
 function saveRecordDraft(force=false){
   if(editorContext?.kind!=='record'||editorContext.mode==='view')return true;
   if(!documentDirty&&!force)return true;
@@ -2082,7 +2157,7 @@ function saveRecordDraft(force=false){
   setDocumentSaveState('Save failed · retrying','error');return false;
 }
 function scheduleDocumentSave(){
-  if(editorContext?.kind!=='record')return;
+  if(editorContext?.kind!=='record'||editorContext.mode==='view')return;
   documentDirty=true;refreshDocumentPropertyChips();setDocumentSaveState('Unsaved changes…','pending');clearTimeout(documentSaveTimer);
   documentSaveTimer=setTimeout(()=>{if(!saveRecordDraft())documentSaveTimer=setTimeout(()=>saveRecordDraft(),1800);},850);
 }
@@ -2100,7 +2175,7 @@ function flushDocumentSave({allowQuickAddDraft=false}={}){
 globalThis.LIFE_PREPARE_FOR_UPDATE = () => flushDocumentSave();
 let savedDocumentRange=null;
 function rememberDocumentSelection(){const sel=getSelection();if(sel?.rangeCount&&$('#richEditor')?.contains(sel.anchorNode))savedDocumentRange=sel.getRangeAt(0).cloneRange()}
-function restoreDocumentSelection(){const surface=$('#richEditor');if(!surface)return;surface.focus();if(savedDocumentRange){const sel=getSelection();sel.removeAllRanges();sel.addRange(savedDocumentRange)}}
+function restoreDocumentSelection(){const surface=$('#richEditor');if(!surface)return;surface.focus();if(savedDocumentRange&&surface.contains(savedDocumentRange.commonAncestorContainer)){const sel=getSelection();sel.removeAllRanges();sel.addRange(savedDocumentRange)}}
 function toggleDocumentMark(tag,attrs=null){
  const surface=$('#richEditor'),sel=getSelection();
  if(!sel?.rangeCount||sel.isCollapsed){toast('Select some text first.');return}
@@ -2148,10 +2223,166 @@ document.addEventListener('click',e=>{
  const href=RichDocument.safeUrl(link.getAttribute('href'));
  if(href)window.open(href,'_blank','noopener,noreferrer');
 });
+const listTags={checkList:'ul',insertOrderedList:'ol',insertUnorderedList:'ul'};
+const blockCommands=[...Object.keys(listTags),'listIndent','listOutdent','quote','divider'];
+function makeList(command){
+ const list=document.createElement(listTags[command]);
+ if(command==='checkList')list.setAttribute('data-checklist','');
+ return list;
+}
+function listKind(list){
+ return list.hasAttribute('data-checklist')?'checkList':list.tagName==='OL'?'insertOrderedList':'insertUnorderedList';
+}
+function setListMarker(li,list){
+ const box=li.querySelector(':scope > input.doc-check');
+ if(!list.hasAttribute('data-checklist'))box?.remove();
+ else if(!box)li.insertAdjacentHTML('afterbegin',RichDocument.checkbox(false));
+}
+function placeCaret(block){
+ const range=document.createRange();
+ range.selectNodeContents(block);range.collapse(true);
+ const sel=getSelection();sel.removeAllRanges();sel.addRange(range);
+ rememberDocumentSelection();updateDocumentToolbar();
+}
+function emptyParagraph(){
+ const p=document.createElement('p');p.append(document.createElement('br'));return p;
+}
+// Keep siblings following an outdented row in their original reading order.
+function splitList(list,last){
+ const tail=list.cloneNode(false);
+ while(last.nextElementSibling)tail.append(last.nextElementSibling);
+ if(tail.children.length)list.after(tail);
+ return tail;
+}
+function moveRows(rows,command){
+ const first=rows[0],last=rows.at(-1),list=first.parentElement;
+ const focus=first.querySelector('p,h1,h2,h3')||first;
+ const sel=getSelection(),anchor=sel.anchorNode,offset=sel.anchorOffset;
+ const keepPosition=sel.isCollapsed&&first.contains(anchor)&&anchor.nodeType===3;
+ if(command==='listIndent'){
+  const prev=first.previousElementSibling;
+  if(!prev)return;
+  let sub=prev.lastElementChild;
+  if(!sub?.matches('ul,ol')||listKind(sub)!==listKind(list)){
+   sub=list.cloneNode(false);prev.append(sub);
+  }
+  sub.append(...rows);
+ }else if(command==='listOutdent'&&list.parentElement.matches('li')){
+  const parent=list.parentElement,tail=splitList(list,last);
+  if(tail.children.length)last.append(tail);
+  parent.after(...rows);
+  rows.forEach(li=>setListMarker(li,parent.parentElement));
+ }else{
+  splitList(list,last);
+  if(command==='listOutdent'||command===listKind(list)){
+   const content=document.createDocumentFragment();
+   for(const li of rows){
+    li.querySelector(':scope > input.doc-check')?.remove();
+    content.append(...li.childNodes);li.remove();
+   }
+   list.after(content);
+  }else{
+   const next=makeList(command);list.after(next);
+   for(const li of rows){setListMarker(li,next);next.append(li)}
+  }
+ }
+ if(!list.children.length)list.remove();
+ if(keepPosition&&anchor.isConnected){
+  sel.collapse(anchor,offset);rememberDocumentSelection();
+ }else if(focus.isConnected)placeCaret(focus);
+}
+function editBlock(command){
+ const root=$('#richEditor'),sel=getSelection();
+ if(!sel.rangeCount||!root.contains(sel.getRangeAt(0).commonAncestorContainer))placeCaret(root);
+ const range=sel.getRangeAt(0),start=range.startContainer;
+ const node=start.nodeType===1?start:start.parentElement;
+ const li=node.closest('li');
+ if(command==='divider'){
+  const block=node.closest('p,h1,h2,h3'),rule=document.createElement('hr');
+  const after=emptyParagraph();
+  if(block&&!li){
+   const tail=range.cloneRange();tail.setEnd(block,block.childNodes.length);
+   if(tail.toString())after.replaceChildren(tail.extractContents());
+   block.after(rule,after);
+   if(!block.textContent)block.remove();
+  }else if(li)li.closest('ol,ul').after(rule,after);
+  else{range.collapse(true);range.insertNode(rule);rule.after(after)}
+  placeCaret(after);
+  return;
+ }
+ if(li&&command!=='quote'){
+  const rows=[...li.parentElement.children].filter(row=>row===li||range.intersectsNode(row));
+  moveRows(rows,command);return;
+ }
+ if(command==='listIndent'||command==='listOutdent')return;
+ const quote=node.closest('blockquote');
+ if(command==='quote'&&quote){
+  const first=quote.firstElementChild;quote.replaceWith(...quote.childNodes);
+  if(first)placeCaret(first);return;
+ }
+ const parent=li||quote||root;
+ let blocks=[...parent.children].filter(el=>!el.matches('input')&&range.intersectsNode(el));
+ if(!blocks.length){
+  // A freshly cleared contenteditable can contain bare text or just a br.
+  document.execCommand('formatBlock',false,'p');
+  blocks=[...parent.children].filter(el=>el.matches('p')&&sel.getRangeAt(0).intersectsNode(el));
+  if(!blocks.length){const p=emptyParagraph();parent.append(p);blocks=[p]}
+ }
+ const wrapper=command==='quote'?document.createElement('blockquote'):makeList(command);
+ blocks[0].before(wrapper);
+ for(const block of blocks){
+  if(command==='quote'){wrapper.append(block);continue}
+  const row=document.createElement('li');wrapper.append(row);setListMarker(row,wrapper);
+  if(!block.hasChildNodes())block.append(document.createElement('br'));
+  row.append(block);
+ }
+ placeCaret(blocks[0]);
+}
+document.addEventListener('keydown',e=>{
+ if(e.target.matches?.('input.doc-check')&&e.key==='Enter'){
+  e.preventDefault();e.target.click();return;
+ }
+ if(e.isComposing||e.target.id!=='richEditor'||e.altKey||e.ctrlKey||e.metaKey)return;
+ const sel=getSelection();if(!sel.rangeCount)return;
+ const range=sel.getRangeAt(0),start=range.startContainer;
+ const node=start.nodeType===1?start:start.parentElement,li=node.closest('li');
+ if(!li){
+  const quote=node.closest('blockquote');
+  if(quote&&e.key==='Enter'&&!e.shiftKey&&sel.isCollapsed&&node.matches('p')&&!node.textContent.trim()){
+   e.preventDefault();quote.after(node);if(!quote.children.length)quote.remove();
+   placeCaret(node);scheduleDocumentSave();
+  }
+  return;
+ }
+ if(e.key==='Tab'){
+  e.preventDefault();rememberDocumentSelection();runDocumentCommand(e.shiftKey?'listOutdent':'listIndent');return;
+ }
+ const p=node.closest('p,h1,h2,h3');
+ if(!p||!sel.isCollapsed||e.shiftKey)return;
+ const before=range.cloneRange();before.setStart(p,0);
+ const atStart=!before.toString();
+ if(e.key==='Backspace'&&atStart&&p===li.querySelector('p,h1,h2,h3')){
+  e.preventDefault();moveRows([li],'listOutdent');scheduleDocumentSave();return;
+ }
+ if(e.key!=='Enter')return;
+ e.preventDefault();
+ if(!li.textContent.trim()){moveRows([li],'listOutdent')}
+ else{
+  const next=document.createElement('li'),line=document.createElement('p');
+  if(p.dir)line.dir=p.dir;
+  range.setEnd(p,p.childNodes.length);line.append(range.extractContents());
+  if(!line.hasChildNodes())line.append(document.createElement('br'));
+  if(!p.hasChildNodes())p.append(document.createElement('br'));
+  next.append(line);setListMarker(next,li.parentElement);li.after(next);placeCaret(line);
+ }
+ scheduleDocumentSave();
+});
+
 function runDocumentCommand(command,value=''){
  const surface=$('#richEditor');if(!surface)return;restoreDocumentSelection();
  try{
-  if(command==='inlineCode')toggleDocumentMark('code');
+  if(blockCommands.includes(command))editBlock(command);
+  else if(command==='inlineCode')toggleDocumentMark('code');
   else if(command==='highlight')toggleDocumentMark('mark');
   else if(command==='createLink'){
    const sel=getSelection();
@@ -2173,8 +2404,12 @@ function runDocumentCommand(command,value=''){
   updateDocumentToolbar();scheduleDocumentSave();
  }catch(e){console.warn('Document command unavailable:',command,e);toast('This formatting command is not available here.')}
 }
-function updateDocumentToolbar(){const surface=$('#richEditor');if(!surface)return;const sel=getSelection(),node=sel?.anchorNode?.nodeType===1?sel.anchorNode:sel?.anchorNode?.parentElement;const states={bold:document.queryCommandState('bold'),italic:document.queryCommandState('italic'),underline:document.queryCommandState('underline'),strikeThrough:document.queryCommandState('strikeThrough')};surface.closest('#editor')?.querySelectorAll('[data-act="doc-command"]').forEach(b=>{const c=b.dataset.command,active=!!(states[c]||(c==='inlineCode'&&node?.closest('code'))||(c==='highlight'&&node?.closest('mark'))||(c==='createLink'&&node?.closest('a')));b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))})}
-function sanitizePastedHtml(html){const doc=new DOMParser().parseFromString(String(html||''),'text/html'),allowed=new Set(['P','BR','STRONG','B','EM','I','U','S','STRIKE','DEL','CODE','MARK','A','UL','OL','LI','BLOCKQUOTE','H1','H2','H3','DIV']);const clean=node=>{for(const child of [...node.childNodes]){if(child.nodeType===1){if(!allowed.has(child.tagName)){clean(child);child.replaceWith(...child.childNodes);continue}const tag=child.tagName;if(tag==='A'){const href=RichDocument.safeUrl(child.getAttribute('href'));[...child.attributes].forEach(a=>child.removeAttribute(a.name));if(href){child.setAttribute('href',href);child.setAttribute('target','_blank');child.setAttribute('rel','noopener noreferrer')}}else [...child.attributes].forEach(a=>child.removeAttribute(a.name));clean(child)}}};clean(doc.body);return doc.body.innerHTML}
+function updateDocumentToolbar(){const surface=$('#richEditor');if(!surface)return;const sel=getSelection(),node=sel?.anchorNode?.nodeType===1?sel.anchorNode:sel?.anchorNode?.parentElement;const list=node?.closest('ol,ul');const states={checkList:list?.hasAttribute('data-checklist'),insertOrderedList:list?.tagName==='OL',insertUnorderedList:list?.matches('ul:not([data-checklist])'),quote:node?.closest('blockquote'),bold:document.queryCommandState('bold'),italic:document.queryCommandState('italic'),underline:document.queryCommandState('underline'),strikeThrough:document.queryCommandState('strikeThrough')};surface.closest('#editor')?.querySelectorAll('[data-act="doc-command"]').forEach(b=>{const c=b.dataset.command,active=!!(states[c]||(c==='inlineCode'&&node?.closest('code'))||(c==='highlight'&&node?.closest('mark'))||(c==='createLink'&&node?.closest('a')));b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))})}
+function sanitizePastedHtml(html){const doc=new DOMParser().parseFromString(String(html||''),'text/html'),allowed=new Set(['P','BR','STRONG','B','EM','I','U','S','STRIKE','DEL','CODE','MARK','A','UL','OL','LI','HR','BLOCKQUOTE','H1','H2','H3','DIV']);const clean=node=>{for(const child of [...node.childNodes]){if(child.nodeType===1){if(child.matches('ul[data-checklist]>li>input.doc-check[type=checkbox]')){
+ child.outerHTML=RichDocument.checkbox(child.checked);continue
+}if(!allowed.has(child.tagName)){clean(child);child.replaceWith(...child.childNodes);continue}const tag=child.tagName;if(tag==='UL'&&child.hasAttribute('data-checklist')){
+ [...child.attributes].forEach(a=>child.removeAttribute(a.name));child.setAttribute('data-checklist','')
+}else if(tag==='A'){const href=RichDocument.safeUrl(child.getAttribute('href'));[...child.attributes].forEach(a=>child.removeAttribute(a.name));if(href){child.setAttribute('href',href);child.setAttribute('target','_blank');child.setAttribute('rel','noopener noreferrer')}}else [...child.attributes].forEach(a=>child.removeAttribute(a.name));clean(child)}}};clean(doc.body);return doc.body.innerHTML}
 
 function areaEditor(id){let a=area(id)||{name:'',emoji:'🌱',description:'',status:'unknown',sections:{...M.areaSectionDefaults},reviewDays:0};const sections={...M.areaSectionDefaults,...(a.sections||{})};const emojiGroups=[['Suggested',['💪','🧠','💼','📚','🌱','✨','💰','❤️','🫶','🏠','🎨','🧘','✈️','💻','📦','🚀']],['Health & wellbeing',['🏃','🚴','🧘','🥗','🩺','🌿','😴']],['Work & learning',['💼','📈','🧑‍💻','📖','🎓','🧪','🛠️']],['People & home',['❤️','👨‍👩‍👧‍👦','🫶','🏡','🐾','🤝']],['Creativity & experiences',['🎨','🎵','📷','🎮','✈️','🌍','🏕️']],['Money & technology',['💰','💳','🏦','💻','📱','🔐','⚙️']]];const picker=emojiGroups.map(([group,emojis])=>`<div class="emoji-group"><small>${group}</small><div class="emoji-grid">${emojis.map(e=>btn(e,'choose-area-emoji','emoji-choice'+(e===(a.emoji||'🌱')?' selected':''),`data-val="${attr(e)}" aria-label="Choose ${e}"`)).join('')}</div></div>`).join('');const sectionOptions=[['goal','Goals','Long-term outcomes and things you want to achieve.'],['project','Projects','Multi-step efforts and active initiatives.'],['task','Tasks','Individual actions and next steps.'],['reference','Info Vault','References, resources and notes.']].map(([key,label,description])=>`<label class="area-section-option"><input type="checkbox" name="section_${key}" ${sections[key]?'checked':''}><span><strong>${label}</strong><small>${description}</small></span></label>`).join('');openModal(id?'Edit life area':'New life area',`<div class="modal-fields">${field('Name',inp('name',a.name,'text','required autofocus'),true)}${field('Emoji icon',inp('emoji',a.emoji||M.defaultEmoji(a.name),'text','maxlength="8" placeholder="Choose or paste an emoji"'),true)}<div class="emoji-picker full">${picker}<p class="note">Uses standard Unicode emoji supported by your device. You can also paste any emoji into the field above.</p></div><div class="area-section-settings"><div class="area-section-settings-head"><strong>Visible sections</strong><small>Choose which sections appear in this life area. Turning a section off only hides it here; its records remain saved and available in global views and search.</small></div><div class="area-section-options">${sectionOptions}</div></div>${field('Status',sel('status',Object.entries(M.states),a.status))}${field('Review every N days (0 = none)',inp('reviewDays',a.reviewDays||0,'number','min="0" max="3650"'))}${field('Description / notes',ta('description',a.description),true)}</div>`,`${id?btn('Delete area','delete-area','danger',`data-id="${attr(id)}"`):''}${cancelBtn}${saveBtn}`,{kind:'area',id})}
 function deleteAreaPrompt(id){const a=area(id);if(!a)return;Sound.play('item.delete.warning','destructive');const direct=db.items.filter(r=>r.areaIds.includes(id)),linked=M.contextual(db,id);openModal('Delete life area',`<p class="description">Delete <strong>${esc(a.emoji||'📦')} ${esc(a.name)}</strong>? This area has ${direct.length} directly assigned records and ${linked.length} records visible through its relationships. Records will not be deleted; only this area association will be removed.</p><div class="modal-fields">${field('Move directly assigned records to',sel('destinationArea',[['','Leave records unassigned'],...db.areas.filter(x=>x.id!==id).map(x=>[x.id,`${x.emoji||''} ${x.name}`])],''),true)}</div><p class="note">Other life-area associations and links between records will be preserved.</p>`,btn('Cancel','close-modal','outline')+btn('Delete area','confirm-delete-area','danger',`data-id="${attr(id)}"`),{kind:'delete-area',id})}
@@ -2225,7 +2460,7 @@ function searchModal(){openModal('Search workspace','<input class="search-input"
 function searchResults(q){q=q.trim().toLowerCase();const as=db.areas.filter(a=>(a.name+' '+a.description).toLowerCase().includes(q)),rs=getItems().filter(r=>[r.title,r.notes,r.outcome,M.types[r.type]].join(' ').toLowerCase().includes(q));$('#searchResults').innerHTML=as.slice(0,20).map(a=>go('area:'+a.id,`${dot(a.status)} ${esc(a.name)}`)).join('')+rs.slice(0,100).map(r=>row(r,{context:true})).join('')||empty('No matches.')}
 function exportFile(name,data,type){let url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function exportCalendar(){let clean=s=>String(s).replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/[,;]/g,'\\$&');let out=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Life Workspace//EN'];for(const e of M.calendar(db)){let dt=e.date.replaceAll('-',''),time=e.time.replace(':','');out.push('BEGIN:VEVENT','UID:'+e.id+'-'+(e.dateId||e.kind)+'@life.local','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d{3}/g,''),time?'DTSTART:'+dt+'T'+time+'00':'DTSTART;VALUE=DATE:'+dt,'SUMMARY:'+clean(cap(e.kind)+': '+e.title),'END:VEVENT')}out.push('END:VCALENDAR');exportFile('life-calendar.ics',out.join('\r\n')+'\r\n','text/calendar')}
-function action(e){const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='enter-record-edit'&&e.target.closest('a'))return;const {act,id,v,type,val,date,key,dir,token,status:areaStatus}=b.dataset;
+function action(e){const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='enter-record-edit'&&e.target.closest('a,.doc-check'))return;const {act,id,v,type,val,date,key,dir,token,status:areaStatus}=b.dataset;
  const soundManaged=new Set(['nav','area-open','cal-day','reminder-settings','new','edit','quick-capture','search','new-area','edit-area','reschedule','close-modal','complete','delete','confirm-delete-record','delete-area','confirm-delete-area','reset','confirm-reset','undo-delete','section-filter','cal-mode']);
  if(!soundManaged.has(act))Sound.play('ui.click');
  if(['section-filter','cal-mode'].includes(act))Sound.play('ui.tab');
@@ -2281,7 +2516,7 @@ document.addEventListener('mousedown',e=>{if(e.target.closest?.('[data-act="doc-
 document.addEventListener('selectionchange',()=>{if($('#richEditor')?.contains(getSelection()?.anchorNode)) {rememberDocumentSelection();updateDocumentToolbar()}});
 document.addEventListener('copy',e=>{if(!e.target.closest?.('#richEditor'))return;const sel=getSelection();if(!sel||sel.isCollapsed)return;const box=document.createElement('div');box.append(sel.getRangeAt(0).cloneContents());const html=sanitizePastedHtml(box.innerHTML);e.clipboardData?.setData('text/html',html);e.clipboardData?.setData('text/plain',sel.toString());e.preventDefault()});
 document.addEventListener('paste',e=>{if(!e.target.closest?.('#richEditor'))return;e.preventDefault();const html=e.clipboardData?.getData('text/html'),text=e.clipboardData?.getData('text/plain')||'';const safe=html?sanitizePastedHtml(html):esc(text).replace(/\n/g,'<br>');restoreDocumentSelection();document.execCommand('insertHTML',false,safe);rememberDocumentSelection();scheduleDocumentSave()});
-document.addEventListener('click',action);document.addEventListener('click',e=>{document.querySelectorAll('.item-icon-picker:not([hidden])').forEach(picker=>{const wrap=picker.closest('.document-item-icon-wrap');if(wrap&&!wrap.contains(e.target)){picker.hidden=true;wrap.querySelector('[data-act="toggle-item-icon-picker"]')?.setAttribute('aria-expanded','false')}});document.querySelectorAll('.quick-add-type-menu:not([hidden])').forEach(menu=>{const form=menu.closest('.quick-add-form');if(form&&!form.contains(e.target)){menu.hidden=true;form.querySelector('[data-act="quick-add-open"]')?.setAttribute('aria-expanded','false')}});const current=e.target.closest?.('.document-property-chip');if(current){if(e.target.closest('summary'))editor.querySelectorAll('.document-property-chip[open]').forEach(x=>{if(x!==current)x.open=false});return}editor.querySelectorAll('.document-property-chip[open]').forEach(x=>x.open=false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'){const picker=editor.querySelector('.item-icon-picker:not([hidden])');if(picker){e.preventDefault();e.stopPropagation();picker.hidden=true;picker.closest('.document-item-icon-wrap')?.querySelector('[data-act="toggle-item-icon-picker"]')?.focus();return}}if(e.key==='Escape'&&modal.open&&modal.classList.contains('document-fullscreen')){e.preventDefault();e.stopPropagation();modal.classList.remove('document-fullscreen');if(editorContext?.kind==='record')editorContext.fullscreen=false;const toggle=editor.querySelector('[data-act="toggle-document-fullscreen"]');if(toggle){toggle.innerHTML=`${icon('maximize')}<span>Full screen</span>`;toggle.setAttribute('aria-pressed','false')}return}const viewTrigger=e.target.closest?.('[data-act="enter-record-edit"]');if(viewTrigger&&(e.key==='Enter'||e.key===' ')){if(e.target.closest('a'))return;e.preventDefault();viewTrigger.click();return}if(e.key==='Enter'&&e.target.matches?.('.quick-add-input')){e.preventDefault();const form=e.target.closest('.quick-add-form'),button=form?.querySelector('[data-act="quick-add-open"]');button?.click();return}if(e.key==='Escape'){const quickForm=e.target.closest?.('.quick-add-form'),quickMenu=quickForm?.querySelector('.quick-add-type-menu:not([hidden])');if(quickMenu){e.preventDefault();quickMenu.hidden=true;quickForm.querySelector('[data-act="quick-add-open"]')?.setAttribute('aria-expanded','false');quickForm.querySelector('.quick-add-input')?.focus();return}const opened=editor.querySelector('.document-property-chip[open]');if(opened){e.preventDefault();e.stopPropagation();opened.open=false;opened.querySelector('summary')?.focus()}}});document.addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);if(e.target.id==='cloudLoginForm'){const email=String(f.get('email')||'').trim(),password=String(f.get('password')||'');cloudSignIn(email,password).then(()=>{if(view==='settings')render()}).catch(err=>{cloudSetStatus('Sign-in failed',err?.message||String(err));toast('Arianet sign-in failed: '+(err?.message||String(err)))});return}if(e.target.id==='captureForm'){let title=String(f.get('title')||'').trim();if(!title)return;const created=M.make('inbox',title);Motion.queueRecord('enter',created.id);if(change(d=>d.items.push(created),'Captured to inbox')){Sound.play('item.create','creation');$('#captureForm input')?.focus()}return}if(e.target!==editor)return;if(!flushDocumentSave())return;let ctx=editorContext;if(!ctx)return;let ok=false;if(ctx.kind==='record'){let r=formRecord();if(!String(r.title||'').trim()){toast('Please add a title before saving.');editor.elements.title?.focus();return}const reminderProblem=reminderIssue(r,ctx);if(reminderProblem){toast(reminderProblem);return}ok=saveRecordDraft(true)}else if(ctx.kind==='area'){let name=String(f.get('name')||'').trim();if(!name)return;ok=change(d=>{let a=ctx.id?d.areas.find(x=>x.id===ctx.id):{id:M.uid(),createdAt:M.now(),reviewedAt:null};Object.assign(a,{name,emoji:String(f.get('emoji')||'').trim()||M.defaultEmoji(name),description:String(f.get('description')||''),status:f.get('status'),sections:{goal:f.has('section_goal'),project:f.has('section_project'),task:f.has('section_task'),reference:f.has('section_reference'),events:a.sections?.events??true},reviewDays:Number(f.get('reviewDays')||0),updatedAt:M.now()});if(!ctx.id){d.areas.push(a);d.settings.areaOrder=[...(d.settings.areaOrder||d.areas.slice(0,-1).map(x=>x.id)),a.id]}},'Area saved');if(ok)Sound.play(ctx.id?'item.save':'item.create')}else if(ctx.kind==='delete-area'){const destination=String(f.get('destinationArea')||'');ok=change(d=>{for(const r of d.items){if(r.areaIds.includes(ctx.id)){r.areaIds=r.areaIds.filter(x=>x!==ctx.id);if(destination&&!r.areaIds.includes(destination))r.areaIds.push(destination);r.updatedAt=M.now()}}d.areas=d.areas.filter(x=>x.id!==ctx.id);d.settings.areaOrder=(d.settings.areaOrder||[]).filter(x=>x!==ctx.id);if(filterArea===ctx.id)filterArea='';if(d.settings.expandedAreas)delete d.settings.expandedAreas[ctx.id];if(d.settings.areaSectionExpanded)delete d.settings.areaSectionExpanded[ctx.id]},'Life area deleted; records preserved');if(ok){Sound.play('item.save','confirmation');Motion.closeDialog(modal);if(view===`area:${ctx.id}`||view.startsWith(`area-items:${ctx.id}:`)){view='areas';render()}}}else if(ctx.kind==='capture'){let t=String(f.get('title')||'').trim();if(t)ok=change(d=>d.items.push(M.make('inbox',t)),'Captured to inbox');if(ok)Sound.play('item.create','creation')}else if(ctx.kind==='customize'){let zones=f.getAll('zone');ok=change(d=>{for(let k of Object.keys(d.settings.zones))d.settings.zones[k]=zones.includes(k)},'Dashboard updated');if(ok)Sound.play('item.save','confirmation')}else if(ctx.kind==='reschedule'){let r=byId(ctx.id);ok=update(ctx.id,M.recurrenceAction(r,'reschedule',String(f.get('date'))));if(ok)Sound.play('item.save','confirmation')}if(ok)Motion.closeDialog(modal)});
+document.addEventListener('click',action);document.addEventListener('click',e=>{document.querySelectorAll('.item-icon-picker:not([hidden])').forEach(picker=>{const wrap=picker.closest('.document-item-icon-wrap');if(wrap&&!wrap.contains(e.target)){picker.hidden=true;wrap.querySelector('[data-act="toggle-item-icon-picker"]')?.setAttribute('aria-expanded','false')}});document.querySelectorAll('.quick-add-type-menu:not([hidden])').forEach(menu=>{const form=menu.closest('.quick-add-form');if(form&&!form.contains(e.target)){menu.hidden=true;form.querySelector('[data-act="quick-add-open"]')?.setAttribute('aria-expanded','false')}});const current=e.target.closest?.('.document-property-chip');if(current){if(e.target.closest('summary'))editor.querySelectorAll('.document-property-chip[open]').forEach(x=>{if(x!==current)x.open=false});return}editor.querySelectorAll('.document-property-chip[open]').forEach(x=>x.open=false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'){const picker=editor.querySelector('.item-icon-picker:not([hidden])');if(picker){e.preventDefault();e.stopPropagation();picker.hidden=true;picker.closest('.document-item-icon-wrap')?.querySelector('[data-act="toggle-item-icon-picker"]')?.focus();return}}if(e.key==='Escape'&&modal.open&&modal.classList.contains('document-fullscreen')){e.preventDefault();e.stopPropagation();modal.classList.remove('document-fullscreen');if(editorContext?.kind==='record')editorContext.fullscreen=false;const toggle=editor.querySelector('[data-act="toggle-document-fullscreen"]');if(toggle){toggle.innerHTML=`${icon('maximize')}<span>Full screen</span>`;toggle.setAttribute('aria-pressed','false')}return}const viewTrigger=e.target.closest?.('[data-act="enter-record-edit"]');if(viewTrigger&&(e.key==='Enter'||e.key===' ')){if(e.target.closest('a,.doc-check'))return;e.preventDefault();viewTrigger.click();return}if(e.key==='Enter'&&e.target.matches?.('.quick-add-input')){e.preventDefault();const form=e.target.closest('.quick-add-form'),button=form?.querySelector('[data-act="quick-add-open"]');button?.click();return}if(e.key==='Escape'){const quickForm=e.target.closest?.('.quick-add-form'),quickMenu=quickForm?.querySelector('.quick-add-type-menu:not([hidden])');if(quickMenu){e.preventDefault();quickMenu.hidden=true;quickForm.querySelector('[data-act="quick-add-open"]')?.setAttribute('aria-expanded','false');quickForm.querySelector('.quick-add-input')?.focus();return}const opened=editor.querySelector('.document-property-chip[open]');if(opened){e.preventDefault();e.stopPropagation();opened.open=false;opened.querySelector('summary')?.focus()}}});document.addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);if(e.target.id==='cloudLoginForm'){const email=String(f.get('email')||'').trim(),password=String(f.get('password')||'');cloudSignIn(email,password).then(()=>{if(view==='settings')render()}).catch(err=>{cloudSetStatus('Sign-in failed',err?.message||String(err));toast('Arianet sign-in failed: '+(err?.message||String(err)))});return}if(e.target.id==='captureForm'){let title=String(f.get('title')||'').trim();if(!title)return;const created=M.make('inbox',title);Motion.queueRecord('enter',created.id);if(change(d=>d.items.push(created),'Captured to inbox')){Sound.play('item.create','creation');$('#captureForm input')?.focus()}return}if(e.target!==editor)return;if(!flushDocumentSave())return;let ctx=editorContext;if(!ctx)return;let ok=false;if(ctx.kind==='record'){let r=formRecord();if(!String(r.title||'').trim()){toast('Please add a title before saving.');editor.elements.title?.focus();return}const reminderProblem=reminderIssue(r,ctx);if(reminderProblem){toast(reminderProblem);return}ok=saveRecordDraft(true)}else if(ctx.kind==='area'){let name=String(f.get('name')||'').trim();if(!name)return;ok=change(d=>{let a=ctx.id?d.areas.find(x=>x.id===ctx.id):{id:M.uid(),createdAt:M.now(),reviewedAt:null};Object.assign(a,{name,emoji:String(f.get('emoji')||'').trim()||M.defaultEmoji(name),description:String(f.get('description')||''),status:f.get('status'),sections:{goal:f.has('section_goal'),project:f.has('section_project'),task:f.has('section_task'),reference:f.has('section_reference'),events:a.sections?.events??true},reviewDays:Number(f.get('reviewDays')||0),updatedAt:M.now()});if(!ctx.id){d.areas.push(a);d.settings.areaOrder=[...(d.settings.areaOrder||d.areas.slice(0,-1).map(x=>x.id)),a.id]}},'Area saved');if(ok)Sound.play(ctx.id?'item.save':'item.create')}else if(ctx.kind==='delete-area'){const destination=String(f.get('destinationArea')||'');ok=change(d=>{for(const r of d.items){if(r.areaIds.includes(ctx.id)){r.areaIds=r.areaIds.filter(x=>x!==ctx.id);if(destination&&!r.areaIds.includes(destination))r.areaIds.push(destination);r.updatedAt=M.now()}}d.areas=d.areas.filter(x=>x.id!==ctx.id);d.settings.areaOrder=(d.settings.areaOrder||[]).filter(x=>x!==ctx.id);if(filterArea===ctx.id)filterArea='';if(d.settings.expandedAreas)delete d.settings.expandedAreas[ctx.id];if(d.settings.areaSectionExpanded)delete d.settings.areaSectionExpanded[ctx.id]},'Life area deleted; records preserved');if(ok){Sound.play('item.save','confirmation');Motion.closeDialog(modal);if(view===`area:${ctx.id}`||view.startsWith(`area-items:${ctx.id}:`)){view='areas';render()}}}else if(ctx.kind==='capture'){let t=String(f.get('title')||'').trim();if(t)ok=change(d=>d.items.push(M.make('inbox',t)),'Captured to inbox');if(ok)Sound.play('item.create','creation')}else if(ctx.kind==='customize'){let zones=f.getAll('zone');ok=change(d=>{for(let k of Object.keys(d.settings.zones))d.settings.zones[k]=zones.includes(k)},'Dashboard updated');if(ok)Sound.play('item.save','confirmation')}else if(ctx.kind==='reschedule'){let r=byId(ctx.id);ok=update(ctx.id,M.recurrenceAction(r,'reschedule',String(f.get('date'))));if(ok)Sound.play('item.save','confirmation')}if(ok)Motion.closeDialog(modal)});
 document.addEventListener('input',e=>{if(e.target.matches?.('[data-item-icon-search]')){const q=String(e.target.value||'').trim().toLowerCase();e.target.closest('.item-icon-picker')?.querySelectorAll('[data-icon-name]').forEach(el=>{el.hidden=!el.dataset.iconName.toLowerCase().includes(q)});return}syncDateTimeControls(e.target);if(e.target.name==='reminderAt'&&e.target.value){const minute=Number(e.target.value.slice(14,16));e.target.step=minute%5===0?'300':'60'}if(e.target.id==='soundVolume'){const result=Sound.setVolume(e.target.value,false),output=$('#soundVolumeValue');if(output)output.textContent=result.volume+'%';return}if(e.target.id==='searchInput')searchResults(e.target.value);if(editorContext?.kind==='record'&&editor.contains(e.target)&&!e.target.classList.contains('doc-save-status')&&!e.target.closest('.quick-add-form')&&!e.target.closest('.item-icon-picker'))scheduleDocumentSave()});document.addEventListener('change',e=>{let el=e.target;if(el.matches?.('[data-item-icon-custom-color]')){const color=String(el.value||'').toLowerCase();if(/^#[0-9a-f]{6}$/.test(color))applyRecordIconAppearance({color});return}syncDateTimeControls(el);if(el.id==='soundVolume'){const result=Sound.setVolume(el.value,true);if(!result.saved)toast('Volume changed, but this browser could not save the preference.');return}if(el.id==='soundEnabled'){const saved=Sound.setEnabled(el.checked);if(el.checked)Sound.play('ui.toggle.on');render();if(!saved)toast('Sound preference changed, but this browser could not save it.');return}if(el.type==='checkbox')Sound.play(el.checked?'ui.toggle.on':'ui.toggle.off');if(el.id==='motionEnabled'){const saved=Motion.setEnabled(el.checked);render();if(!saved)toast('Animation preference changed, but this browser could not save it.');return}if(el.id==='customAccentColor'){const color=String(el.value||'').toLowerCase();if(/^#[0-9a-f]{6}$/.test(color))saveAppearancePreferences({accent:'custom',customAccent:color});return}if(el.dataset.itemAppearanceType&&el.dataset.itemAppearanceField){const type=el.dataset.itemAppearanceType,field=el.dataset.itemAppearanceField;if(!M.itemAppearanceDefaults[type])return;change(d=>{d.settings.itemAppearance=d.settings.itemAppearance||{};const current={...M.itemAppearanceDefaults[type],...(d.settings.itemAppearance[type]||{})};if(field==='useThemeColor')current.color=el.checked?'':(current.color||'#6b756d');else if(field==='color'&&/^#[0-9a-f]{6}$/i.test(el.value))current.color=el.value.toLowerCase();else if(field==='icon'&&(el.value==='none'||M.itemIconNames.includes(el.value)))current.icon=el.value;else if(field==='showCheckbox'&&M.completableTypes.includes(type))current.showCheckbox=el.checked;d.settings.itemAppearance[type]=current},`${M.types[type]} appearance saved`);return}if(el.name==='reminderAnchor'){const row=el.closest('.reminder-edit'),custom=el.value==='custom',dateAnchor=el.value==='date';row.querySelector('.reminder-at').hidden=!custom;row.querySelector('.reminder-date').hidden=!dateAnchor;row.querySelector('.reminder-offset').hidden=custom;row.querySelector('[name=reminderAt]').required=custom;scheduleDocumentSave();return}if(el.id==='privateTitles'){change(d=>d.settings.privateTitles=el.checked,'');return}if(el.id==='alarmSound'){change(d=>d.settings.alarmSound=el.checked,'');if(!el.checked)stopAlarmSound();else if(activeAlarmEntries.length)startAlarmSound();return}if(el===editor.elements.mode&&editorContext?.kind==='record'){let r=formRecord();if(r.mode==='frequency_target'&&!['week','month','year'].includes(r.unit))r.unit='week';recordEditor('recurring',editorContext.id,editorContext.preset,r);scheduleDocumentSave();return}if(el.id==='filterArea'){filterArea=el.value;render()}else if(el.id==='filterProject'){filterProject=el.value;render()}else if(el.dataset.sortType&&M.hierarchyTypes.includes(el.dataset.sortType)&&M.sortModes?.includes(el.value)){const sortType=el.dataset.sortType;change(d=>{d.settings.sortOrders={...(d.settings.sortOrders||{}),[sortType]:el.value}},'Sorting preference saved')}else if(el.id==='staleDays'||el.id==='deadlineDays'){const n=Number(el.value);if(el.checkValidity())change(d=>d.settings[el.id]=n,'')}else if(el.dataset.zone)change(d=>d.settings.zones[el.dataset.zone]=el.checked,'');else if(el.dataset.checklist!==undefined){let r=byId(el.dataset.id),s=new Set(r.checkDone||[]),i=Number(el.dataset.checklist);el.checked?s.add(i):s.delete(i);update(r.id,{checkDone:[...s]})}if(editorContext?.kind==='record'&&editor.contains(el)&&!el.closest('.quick-add-form')){if(el.closest('#dateRows'))refreshDateDependentSelects();scheduleDocumentSave()}});
 $('#importFile').addEventListener('change',async e=>{let file=e.target.files[0];if(!file)return;try{let data=M.validate(JSON.parse(await file.text()));if(confirm('Replace the current workspace with this backup? Export your current data first if needed.')){discardPendingUndoDeletes();if(loadError){M.save(data);db=data;loadError='';const state=cloudReadJson(CLOUD_SYNC_KEY,{});state.lastLocalChangeAt=Date.now();cloudStoreSyncState(state);cloudQueueSync('restore');navigate('dashboard');Sound.play('item.save','confirmation');toast('Backup restored')}else if(persist(data)){navigate('dashboard');Sound.play('item.save','confirmation');toast('Backup restored')}}}catch(err){toast('Restore failed: '+err.message)}finally{e.target.value=''}});document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&$('#richEditor')?.contains(e.target)){const k=e.key.toLowerCase();if(k==='k'){e.preventDefault();runDocumentCommand('createLink');return}if(e.shiftKey&&k==='x'){e.preventDefault();runDocumentCommand('strikeThrough');return}if(!e.shiftKey&&['b','i','u'].includes(k)){e.preventDefault();runDocumentCommand(({b:'bold',i:'italic',u:'underline'})[k]);return}}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();searchModal()}if((e.ctrlKey||e.metaKey)&&e.shiftKey&&e.key.toLowerCase()==='n'){e.preventDefault();document.querySelector('[data-act=quick-capture]').click()}});render();
 initReminders();
