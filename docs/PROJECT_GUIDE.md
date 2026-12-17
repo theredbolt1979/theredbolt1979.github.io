@@ -5,7 +5,7 @@
 | Field | Current verified position |
 |---|---|
 | Application | Life — Personal Workspace |
-| Application version | **1.15.0** |
+| Application version | **1.15.1** |
 | Documentation baseline | Initial consolidated guide for v1.6.0 |
 | App type | Static, vanilla HTML/CSS/JavaScript PWA |
 | Main entry/source | `index.html` |
@@ -824,3 +824,9 @@ Tests: all eight inline JS blocks pass Node syntax checks; service-worker syntax
 
 
 | **v1.15.0** | Batch 8 Stage 1. Extended RichDocument inline marks for strikethrough, inline code, highlight and safe hyperlinks; added hyperlink insert/edit/remove, toolbar active states, selection preservation, keyboard shortcuts, sanitized copy/paste and paragraph-level RTL/LTR. Kept native contenteditable and existing structured JSON adapter; no new dependencies or schema-version bump. Eight inline scripts and service worker pass Node syntax checks. Browser interaction, physical device, deployed PWA and live Arianet verification remain outstanding. |
+
+## v1.15.1 — Editor hotfix
+
+Inline code and highlight toggle on selected text. Mixed selections gain the format once. Selecting part of a formatted passage leaves the surrounding text formatted. Click a link to open it in edit or view mode. Drag to select its text for editing. Links now retain separate destinations through document conversion. Check any links that were already saved with incorrect addresses in v1.15.0.
+
+Node syntax checks passed for the inline scripts and service worker. Synthetic DOM tests covered 20 toggles per format, nested partial removal, adjacent URLs, and simulated link opening. Live browser navigation, mobile and cloud sync remain unverified. Next planned work remains Batch 8 Stage 2.
