@@ -5,7 +5,7 @@
 | Field | Current verified position |
 |---|---|
 | Application | Life — Personal Workspace |
-| Application version | **1.11.0** |
+| Application version | **1.11.1** |
 | Documentation baseline | Initial consolidated guide for v1.6.0 |
 | App type | Static, vanilla HTML/CSS/JavaScript PWA |
 | Main entry/source | `index.html` |
@@ -21,7 +21,7 @@
 
 Life is an existing personal life-management application. Continue it incrementally; do not rebuild it, split it into a framework, or replace its storage model merely for stylistic reasons.
 
-**Source authority:** the newest complete repository ZIP and actual source files determine what is implemented. This guide records the product intent, architecture and verified v1.11.0 behavior. If a later source package differs, inspect the difference and update this guide rather than blindly trusting old notes.
+**Source authority:** the newest complete repository ZIP and actual source files determine what is implemented. This guide records the product intent, architecture and verified v1.11.1 behavior. If a later source package differs, inspect the difference and update this guide rather than blindly trusting old notes.
 
 The user wants:
 
@@ -55,7 +55,7 @@ Core product principle: comprehensive coverage, simple operation. Records should
 
 ## 3. Repository layout and actual source architecture
 
-The current v1.10.3 repository retains this structure:
+The current v1.11.1 repository retains this structure:
 
 ```text
 repository-root/
@@ -79,12 +79,12 @@ The source ZIP has no separate `app.js`, `model.js`, `style.css`, `reminders.js`
 
 ### 3.1 Main code regions in `index.html`
 
-Approximate source organization in the v1.10.3 file (line numbers can change):
+Approximate source organization in the v1.11.1 file (line numbers can change):
 
 | Region | Responsibility |
 |---|---|
 | Document head and CSS | Global design tokens, panels, forms, layout and responsive styles |
-| `LIFE_APP_VERSION` marker | Current app version (`1.10.3`) |
+| `LIFE_APP_VERSION` marker | Current app version (`1.11.1`) |
 | `Model` IIFE | Workspace defaults, validation, local/desktop persistence, record relationships, dates, recurrence and derived views |
 | `ReminderEngine` | Converts reminder definitions into scheduled jobs |
 | `NotificationDelivery` | Browser Notification API and service-worker notifications |
@@ -290,17 +290,31 @@ Supported parent-child combinations are deliberately constrained:
 
 `parentId` is the structural hierarchy relationship. It is not a replacement for `relatedIds`, which continues to represent general record links. Every child remains one canonical record in `db.items`; views render the same record in its hierarchy and in relevant global/life-area contexts.
 
-The record detail experience exposes the next hierarchy level: Goal details list Projects, Project details list Tasks, and Task details list Subtasks. Contextual Add actions create the correct child type and set `parentId`. The global Tasks page and life-area task sections render nested task trees. Each task row includes an inline `+ Add subtask` action; its compact composer can create another task directly beneath that task. Subtasks use the normal Task record model, have independent completion checkboxes, and can themselves contain more subtasks. There is no application-defined sibling-count or nesting-depth cap; normal browser memory and rendering limits still apply. Inline-created subtasks start with `dates: []` so they do not inherit the normal new-Task default date; ordinary newly created Tasks retain the existing today-date default.
+The record detail experience exposes the next hierarchy level: Goal details list Projects, Project details list Tasks, and Task details list Subtasks. Contextual Add actions create the correct child type and set `parentId`. The global Tasks page and life-area task sections render nested task trees. In v1.11.0, task rows initially included inline subtask creation; v1.11.1 moves that action into the Task editor and adds collapsible task trees. Subtasks use the normal Task record model, have independent completion checkboxes, and can themselves contain more subtasks. There is no application-defined sibling-count or nesting-depth cap; normal browser memory and rendering limits still apply. Inline-created subtasks start with `dates: []` so they do not inherit the normal new-Task default date; ordinary newly created Tasks retain the existing today-date default.
 
 The Model exposes indexed `children()` and breadth-first `descendants()` traversal. The child index is cached per workspace object so rendering and progress calculations do not repeatedly scan the entire workspace for each nested row. `Model.contextual()` also follows parent-child links, allowing descendants to appear in the parent item's life-area context without copying life-area IDs onto every child.
 
-Project progress is now automatic. It is the completed non-archived descendant Tasks divided by all non-archived descendant Tasks, including nested subtasks, rounded to the nearest whole percent. A Project with no descendant Tasks has no percentage rather than displaying 0%. Project desired-outcome and manual-progress inputs are removed from the editor and no longer drive Project progress; any legacy `outcome` or `progress` values already stored on Project records are retained in the data but are not used by the new Project progress calculation. Goal desired-outcome and manual-progress fields remain unchanged.
+Project progress was introduced in v1.11.0. In v1.11.1, the same task-based calculation is also used for Goals and Tasks with subtasks. The percentage is completed non-archived descendant Tasks divided by all non-archived descendant Tasks, including nested subtasks, rounded to the nearest whole percent. A Goal, Project or Task with no descendant Tasks has no percentage rather than displaying 0%. Goal desired-outcome and manual-progress inputs are removed from the editor and no longer drive progress; any legacy `outcome` or `progress` values already stored on Goal records are retained in the data but are not displayed or used by the automatic calculation.
 
 `Model.normalizeItemHierarchy()` validates parent types and references, removes invalid/self/cyclic parent links without discarding records, and recognizes an unambiguous legacy Task → Project relationship when an older Task's `relatedIds` points to exactly one Project. That relationship is promoted to `parentId` while the original `relatedIds` value is retained for compatibility. Ambiguous links to multiple Projects remain ordinary related-record links rather than being guessed into a parent.
 
 Deleting a parent record does not cascade-delete its children. Direct children are promoted to the grandparent when that relationship is valid; otherwise they become standalone records. Deeper descendants remain attached to their immediate parent. This preserves existing work until the planned Undo deletion batch introduces recoverable deletion. Completing a parent Task does not automatically complete or reopen its subtasks; every task's completion state is independent.
 
 The new field is part of the existing workspace JSON and therefore travels through the existing local-first save, export/restore and Arianet record merge. No Arianet table, RLS policy, SQL function, Web Push dispatcher, workspace schema-version migration or new runtime dependency is required.
+
+
+### 4.11 Collapsible subtasks and unified automatic progress — v1.11.1
+
+Task-tree presentation and progress were refined without changing the `parentId` hierarchy or workspace schema:
+
+- A Task row displays a small disclosure control only when it has visible Task children. The control is also rendered on nested subtasks that themselves have children. Collapsing a node hides its entire descendant subtree; expanding it restores the subtree while retaining any nested nodes' own collapsed state during the current page session. Tasks without children have no disclosure control.
+- The disclosure state is held in an in-memory UI `Set`; it is not workspace data, does not synchronize between devices and resets to expanded after a full page reload.
+- The always-visible `+ Add subtask` action has been removed from task-list rows and hierarchy detail lists. The Task editor now contains a Subtasks section and an Add subtask action. The composer is hidden until requested, then accepts a title and creates a normal child Task. It remains open and clears after a successful addition for repeated entry; Enter submits, while Escape and Cancel hide it and clear an unfinished title. Save & close and other flush-based close/navigation paths refuse to discard a non-empty unfinished subtask draft and focus the composer instead. The composer is a non-nested control group inside the existing record-editor form, so it does not create an invalid nested HTML form or interfere with Save & close.
+- Goal editor and Goal detail views no longer display the legacy Desired outcome or Manual progress fields. The values are not deleted from existing records: `outcome` and `progress` remain in stored workspace data and JSON backups for compatibility, but are ignored by the current Goal UI and progress calculation.
+- Automatic progress is shared by Goals, Projects and Tasks with subtasks. It counts every active, non-archived descendant Task (including nested subtasks), and calculates `completed / total × 100`. Progress is shown in applicable list rows, record detail views and the editor. Goal and Project editors/details show “No tasks yet” when no descendant Tasks exist; a Task shows no progress block until it has descendants.
+- Adding a subtask updates the open editor's direct-subtask count and automatic progress immediately. The normal local-first persistence path stores the new child record; its `dates` array is empty so a subtask does not receive the default date assigned to a newly created standalone Task. The UI computes a bottom-up descendant-task progress index once per workspace snapshot and caches it by the current workspace object, avoiding repeated full descendant scans for each rendered Task/Project/Goal row.
+
+No new workspace fields, local-storage keys, schema migration, Arianet backend change, Web Push change or runtime dependency is introduced.
 
 ## 5. Local persistence, backups and offline operation
 
@@ -570,13 +584,13 @@ Separate:
 10. **Documentation stays lean:** this file remains the only living technical project guide and contains the release history. Update `README.md` alongside every release so its version and capability summary stay current. Do not create a new set of docs for every update.
 11. **Optional item hierarchy:** use `parentId` for Goal → Project → Task → nested Task relationships, keep `relatedIds` for general links, and preserve one canonical record per item.
 
-## 12. Known limitations at v1.11.0
+## 12. Known limitations at v1.11.1
 
 - The current Arianet `dispatch_due_life_reminders()` SQL function still reads the compatibility `due` / `scheduled` mirrors and is not yet `dates[]` / `dateId` aware. It supports the first deadline and first ordinary date per item for closed-browser Web Push; update and test the SQL function before relying on Web Push for additional date entries.
 - One large `index.html` contains the app; no modular build system.
 - Dashboard panels can be reordered but not resized; ordering is a single linear sequence that flows through the existing responsive two-column/one-column grid.
 - Hierarchy creation is context-driven; there is not yet a general-purpose drag-and-drop or parent-selector UI for reparenting existing records. Existing unambiguous Project → Task links are normalized automatically.
-- Project progress counts all non-archived descendant Tasks, including nested subtasks. Completing a parent does not cascade completion to its children; progress is informational and does not automatically complete the Project.
+- Goal, Project and Task progress counts all non-archived descendant Tasks, including nested subtasks. Completing a parent does not cascade completion to its children; progress is informational and does not automatically complete the parent record. Collapse/expand state is temporary and resets to expanded after a full reload.
 - Deleting a parent preserves/promotes direct children, but there is not yet an Undo deletion workflow; that remains the next planned batch.
 - No automated test suite or CI pipeline in the supplied repository.
 - Browser workspace data is local to each browser/device unless cloud sync is configured.
@@ -602,7 +616,7 @@ These are candidates, not promises or approved work:
 2. Add optional private file attachments using Arianet Storage (images/PDFs), with file metadata references in workspace records and upload/download progress.
 3. Consider Arianet Realtime or another lightweight sync improvement only if the current polling model proves inadequate and the service is accessible.
 4. **Implemented in v1.10.0:** server-side scheduling + Web Push for registered devices, while retaining the current reminder engine/data format.
-5. **Implemented in v1.11.0:** optional Goal → Project → Task hierarchy, unlimited nested subtasks, contextual child creation and automatic Project progress.
+5. **Implemented in v1.11.0–v1.11.1:** optional Goal → Project → Task hierarchy, unlimited nested subtasks, contextual child creation, collapsible task trees, editor-only subtask creation and automatic Goal/Project/Task progress.
 6. Add stronger automated regression checks only where they materially reduce risk; avoid a large tooling migration for its own sake.
 
 **Sound effects phase completed:** v1.7.2 established the centralized interface-sound controller; v1.7.2.1 fixed exact asset paths; v1.7.3 maps navigation/transitions to the default click asset and adds a device-local master volume slider. Custom uploads and sound-pack selection remain out of scope. Keep the existing reminder alarm tone and scheduling untouched.
@@ -611,7 +625,7 @@ Do not implement other roadmap items until the user requests them. For large cha
 
 ## 14. Release history
 
-This history is reconstructed from the available source archives, release notes and project conversation. Where a feature detail is not preserved, do not invent it. The current source version is v1.11.0.
+This history is reconstructed from the available source archives, release notes and project conversation. Where a feature detail is not preserved, do not invent it. The current source version is v1.11.1.
 
 | Version | Recorded changes |
 |---|---|
@@ -667,3 +681,4 @@ Then use this handoff prompt:
 
 The agent should not request the entire old chat export unless a historical detail is genuinely missing. The chat export is supplementary evidence; this guide plus the latest source should be sufficient for normal continuation.
 | **v1.11.0** | Added optional `parentId` hierarchy links for Goal → Project → Task → nested Task subtasks while retaining schema version 1 and the existing canonical `db.items` records. Goal details list Projects; Project details list Tasks and calculate automatic progress from all non-archived descendant Tasks, including nested subtasks; Task rows show an inline `+ Add subtask` composer that supports further nesting and independent completion. Contextual Add actions create the appropriate child type, life-area context follows parent relationships, and legacy Task → single-Project `relatedIds` links are promoted to `parentId` without deleting the original link. Invalid/self/cyclic parent links are safely detached; deleting a parent preserves and promotes direct children when valid rather than cascading deletion. Project desired-outcome/manual-progress editing is removed while legacy stored values are retained; Goal fields remain unchanged. Inline-created subtasks start without an automatic date; normal Tasks retain their today-date default. No Arianet schema/backend/Web Push change, workspace schema-version migration or new runtime dependency. Development checks covered all eight inline JavaScript syntax blocks, service-worker syntax, manifest JSON, CSS parsing, synthetic Model hierarchy/migration/cycle/context/progress tests, and a 5,000-task hierarchy traversal test. Headless Chromium DOM interaction tests used a test-only base-URL and local-storage shim to verify nested subtask creation, third-level nesting, independent completion, legacy project-task migration, automatic Project progress, contextual Add actions and no horizontal overflow at a mobile viewport. The service worker was not registered in that test; deployed browser, physical PC/phone, live Arianet sync and real-device visual verification remain outstanding. |
+| **v1.11.1** | Refined the v1.11.0 hierarchy UI: task rows now show a compact collapse/expand control only when they have visible Task children, including nested subtasks; collapsing a node hides its entire descendant subtree. Removed always-visible `+ Add subtask` controls from task lists and moved child creation into the Task editor, where the composer is shown on demand, remains open and clears after successful additions, and supports Enter/Escape without nesting another HTML form inside the editor form. Removed Goal Desired outcome and Manual progress fields from the editor and detail view. Goal, Project and Task-with-subtasks progress now shares one automatic calculation based on active non-archived descendant Tasks, including nested subtasks; progress is displayed in applicable rows, details and editors. Legacy Goal `outcome` and `progress` values are retained in stored data and backups but are no longer displayed or used. The collapse state is temporary in-memory UI state and resets after reload. Workspace schema remains version 1; no new parent fields, storage keys, Arianet/Web Push changes, database migration or runtime dependency. Development checks covered all eight inline JavaScript syntax blocks, service-worker syntax, synthetic Chromium UI interactions for collapsible parent/nested task trees, hidden list-level Add actions, editor-only child creation, rapid multiple entry, Enter/Escape, protection against discarding an unfinished subtask draft, Save & close, Goal/Project/Task progress recalculation, preservation of legacy Goal fields, and a synthetic 5,000-additional-descendant progress-index test. No page runtime errors occurred in the test fixture; the 390px mobile viewport also showed no horizontal overflow in the Task or Goal editor. Live Arianet synchronization, deployed service-worker behavior and physical PC/phone verification remain outstanding. |
