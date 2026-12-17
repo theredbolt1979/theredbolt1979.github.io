@@ -1,6 +1,6 @@
 # Life — Personal Workspace
 
-**Current application version: 1.11.0**  
+**Current application version: 1.11.1**  
 **Application type:** Single-file HTML/CSS/JavaScript Progressive Web App (PWA)  
 **Hosting:** The project's existing GitHub Pages repository  
 **Cloud backend:** Optional Arianet BaaS
@@ -17,6 +17,7 @@ Life is a local-first personal workspace for organizing life areas, goals, proje
 - Dashboard, Inbox and Calendar.
 - Life areas with independently configurable visibility for Goals, Projects, Tasks and Info Vault.
 - Optional Goal → Project → Task hierarchy, with unlimited nested subtasks on Tasks.
+- Collapsible nested task trees, editor-only subtask creation, and automatic task-based progress for Goals, Projects and Tasks with subtasks.
 - Four main record sections: Tasks, Projects, Goals and Info Vault (references).
 - Repeat-enabled Tasks, Projects, Goals and Info Vault references; recurrence advances a selected date entry on the same record.
 - Unified multi-date scheduling for all item types, with one date/time editor and per-date deadline flags. Five-minute time choices are available without splitting an item into duplicate records.
@@ -143,3 +144,12 @@ Never commit personal workspace exports, passwords, authentication tokens, Arian
 - The Model safely normalizes parent references, prevents invalid/self/cyclic hierarchy links, and promotes unambiguous legacy Task → Project links while preserving their original related-record links. Deleting a parent preserves its children and promotes them when the new parent type permits it.
 - Parent relationships follow the existing local-first persistence, JSON backup/restore and Arianet workspace synchronization. Workspace schema remains version 1; no Arianet backend/Web Push change, database migration or new runtime dependency is required.
 - Updated the app and service-worker versions together to 1.11.0.
+
+
+## v1.11.1 capabilities
+
+- Added compact expand/collapse controls beside Tasks and nested subtasks that have children. Collapsing a task hides its entire descendant subtree; each nested Task with children has its own independent control. Tasks without subtasks do not display a control.
+- Removed the always-visible `+ Add subtask` action from task lists. Subtask creation is now available from the Task editor, where the composer appears only when requested and stays open/clears after each addition for quick entry. Enter submits; Escape or Cancel dismisses and clears the composer. Save & close prevents accidentally discarding a typed but unadded subtask.
+- Replaced Goal desired-outcome and manual-progress editing with automatic progress based on completed descendant Tasks. The same calculation now applies to Projects and to Tasks that contain subtasks, counting nested Tasks recursively. Progress appears in list rows, record details and the editor where applicable.
+- Existing Goal `outcome` and `progress` values are preserved in stored records and backups for compatibility, but are no longer displayed or used in progress calculations.
+- Collapse state is temporary UI state and resets to expanded after a full reload. No workspace schema-version change, local-storage key change, Arianet backend/Web Push change, database migration or new runtime dependency. Updated `LIFE_APP_VERSION` and service-worker `APP_VERSION` together to 1.11.1.
