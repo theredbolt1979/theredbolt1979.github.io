@@ -1,6 +1,6 @@
 # Life — Permanent AI Development Rules
 
-**Current baseline: Life v1.14.1.** The Project Guide and README contain the full release history and 12-batch roadmap.
+**Current baseline: Life v1.15.0.** The Project Guide and README contain the full release history and 12-batch roadmap.
 
 Read `README.md` and `docs/PROJECT_GUIDE.md` before planning or changing the application. Then inspect the newest complete repository ZIP and actual source files. The source is authoritative for implementation; the Project Guide is the durable record of product intent, architecture, constraints, roadmap and release history.
 
@@ -67,3 +67,11 @@ Read `README.md` and `docs/PROJECT_GUIDE.md` before planning or changing the app
 - For a sound-related release, verify the exact case-sensitive asset path and file bytes, confirm the central `LIFE_SOUND` event maps to that asset, and test that the user's device-local sound preference and volume still apply. If the file is replaced under the same filename, bump both the asset URL version and `SOUND_CACHE_NAME`.
 - For deletion-warning changes, verify permanent record deletion, Life Area deletion and workspace reset each play the warning when their non-blocking confirmation opens. Archive and backup restore must remain excluded. Do not claim audible browser/device playback unless it was actually tested; distinguish a controller/URL logic test from an interactive playback test.
 - All interface sounds should share the same Web Audio path whenever available. Test actual `AudioContext.resume()`, `decodeAudioData()` and `AudioBufferSourceNode.start()` in a real browser; mocked `HTMLAudio.play()` calls alone are insufficient evidence of audible playback.
+
+
+## Rich text editor implementation rules (v1.15.0 onward)
+- Extend the existing `RichDocument` adapter and native `contenteditable`; do not add a framework without explicit approval.
+- Preserve old structured documents and keep optional new marks/attrs backward-compatible.
+- Sanitize pasted/copied HTML; allow only supported formatting tags and safe http/https/mailto links. Never preserve scripts, arbitrary styles or embedded media.
+- Keep editor toolbar selection restoration and autosave behavior intact. Test formatting round-trips through `RichDocument.fromHtml()` and `toHtml()`.
+- Batch 8 Stage 1 is v1.15.0. Next is Stage 2 interactive blocks; do not jump ahead to tables/toggles/media.

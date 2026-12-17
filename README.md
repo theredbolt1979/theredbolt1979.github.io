@@ -1,6 +1,6 @@
 # Life — Personal Workspace
 
-**Current application version: 1.14.1**  
+**Current application version: 1.15.0**  
 **Application type:** Single-file HTML/CSS/JavaScript Progressive Web App (PWA)  
 **Hosting:** The project's existing GitHub Pages repository  
 **Cloud backend:** Optional Arianet BaaS
@@ -255,3 +255,12 @@ Never commit personal workspace exports, passwords, authentication tokens, Arian
 - `Model.validate()` sanitizes per-record icon overrides against the bundled icon allowlist and six-digit hex colors. The optional record field is part of the existing canonical item object, JSON backup and normal Arianet record synchronization. Workspace schema remains version 1; old schema-v1 backups receive the five requested system defaults, and legacy records remain intact.
 - Updated `LIFE_APP_VERSION` and service-worker `APP_VERSION` together to 1.14.1. No sound asset/cache, reminder, Web Push, Arianet backend, local-storage key or runtime dependency changed.
 - Targeted checks: all eight inline JavaScript blocks passed Node syntax checks; service-worker syntax, CSS parsing, manifest validation and ZIP integrity passed. Browser tests cover picker open/close, search filtering, all icon choices, preset/custom/type-default color selection, remove/reset behavior, persistence/reopen, system default precedence, per-record override precedence, hidden-row gap removal, nested-subtask icon visibility, edit-mode Save & close, record timestamp updates for sync conflict ordering, full-screen Escape priority, and mobile layout. Live Arianet synchronization and physical-device verification remain outstanding.
+
+
+## v1.15.0 — Rich text editor foundations
+
+Stage 1 of Batch 8 adds simple inline strikethrough, inline code, text highlighting, hyperlink insertion/editing/removal, active toolbar states, keyboard shortcuts, selection preservation, sanitized copy/paste and paragraph-level RTL/LTR direction. It extends the existing `RichDocument` structured JSON adapter and keeps the native `contenteditable` editor; no third-party editor framework or runtime dependency was added. Existing document schema version remains compatible; new inline marks and paragraph direction are optional and old documents normalize unchanged.
+
+The toolbar now includes Bold, Italic, Underline, Strikethrough, Inline code, Highlight, Link, Unlink, H1-H3, bullet/numbered lists, RTL/LTR and Undo/Redo. Shortcuts include Ctrl/Cmd+B/I/U, Ctrl/Cmd+K and Ctrl/Cmd+Shift+X. Paste and copy retain a small safe formatting allowlist; unsupported pasted markup and unsafe URL schemes are removed.
+
+Tests performed: all eight inline JavaScript blocks pass Node syntax checks; service-worker syntax passes; source version and service-worker version both report 1.15.0. Browser/device interaction, live Arianet synchronization and PWA deployment verification remain outstanding.
