@@ -1,6 +1,6 @@
 # Life — Personal Workspace
 
-**Current application version: 1.13.1**  
+**Current application version: 1.13.2**  
 **Application type:** Single-file HTML/CSS/JavaScript Progressive Web App (PWA)  
 **Hosting:** The project's existing GitHub Pages repository  
 **Cloud backend:** Optional Arianet BaaS
@@ -33,7 +33,7 @@ Life is a local-first personal workspace for organizing life areas, goals, proje
 
 ## Development roadmap
 
-This is the agreed product backlog. Completed batches remain documented so a new development chat can recover the decisions without relying on earlier conversations. v1.13.0 completes Batch 5 (Safe deletion) and Batch 6 (Unified sorting) together. v1.13.1 hotfixes deletion-warning audio delivery by versioning the warning asset URL, rotating the service-worker sound cache, and using non-blocking confirmation dialogs. The v1.12.0 universal item-creation extension and v1.12.1 CSS stacking hotfix remain part of Batch 4. Batch 7 is next; do not start it until commissioned.
+This is the agreed product backlog. Completed batches remain documented so a new development chat can recover the decisions without relying on earlier conversations. v1.13.0 completes Batch 5 (Safe deletion) and Batch 6 (Unified sorting) together. v1.13.1 introduced the bundled deletion-warning WAV and non-blocking confirmations; v1.13.2 fixes its playback path by routing it through the same unlocked Web Audio pipeline as the other interface sounds and rotating the sound cache again. The v1.12.0 universal item-creation extension and v1.12.1 CSS stacking hotfix remain part of Batch 4. Batch 7 is next; do not start it until commissioned.
 
 | Batch | Scope | Status |
 |---|---|---|
@@ -137,6 +137,15 @@ This is the agreed product backlog. Completed batches remain documented so a new
 - Improved audio error reporting and avoided resetting `currentTime` before the media element has metadata. The warning no longer silently falls back to the generic click sound if its own asset fails.
 - No workspace schema, storage key, Arianet backend, Web Push, reminder logic or external runtime dependency changed. Updated `LIFE_APP_VERSION` and service-worker `APP_VERSION` together to 1.13.1.
 - Validation: all eight inline JavaScript blocks and service-worker syntax checked with Node; CSS and manifest parsing checked; the supplied WAV was validated as mono 44.1 kHz PCM16 audio (0.424 seconds) and its SHA-256 matched the packaged asset; a Node VM test verified the centralized event-to-asset mapping and versioned URL; static checks verified all three destructive confirmation flows use the warning before confirmation. Interactive browser audio and live deployed PWA behavior could not be verified because the execution environment blocked local browser navigation; verify the sound on the deployed site with Interface sounds enabled.
+
+## v1.13.2 hotfix — Deletion warning playback
+
+- Fixed the underlying playback-path inconsistency left by v1.13.1: the deletion warning was explicitly routed through a standalone `HTMLAudio` element while every other sound used the centralized Web Audio buffer pipeline. The application's pointer/keyboard sound-unlock handler resumes `AudioContext`, but did not explicitly unlock that separate media element.
+- Removed the deletion-warning special case. When Web Audio is available, the warning now uses the same `fetch` → `decodeAudioData` → `AudioBufferSourceNode` → gain pipeline as click, creation, confirmation and completion sounds. The warning is included in `prepare()` preloading instead of being excluded.
+- Preserved the device-local sound enable switch, volume setting, per-sound gain, short duplicate-play cooldown and warning-before-confirmation timing. If Web Audio is unavailable or cannot load/decode/start the sound, the controller falls back to HTMLAudio for the same warning asset; it no longer substitutes a generic click for a failed deletion warning.
+- Bumped the warning asset URL version to `?v=1.13.2` and rotated the service-worker sound cache from `sounds-v2` to `sounds-v3`, ensuring previously cached responses are not reused. The exact user-supplied WAV remains at `sounds/COMSE_02.before_deletion_negative_warning_popup.wav`.
+- Permanent record deletion, Life Area deletion and workspace-reset confirmation continue to trigger the warning when their non-blocking in-app confirmation opens. Archive and backup restore remain excluded. No workspace data, schema, localStorage key, Arianet backend, Web Push, reminder logic or runtime dependency changed.
+- Validation: all eight inline JavaScript blocks and service-worker syntax checked; CSS and manifest parsed; exact bundled WAV SHA-256 verified; sound registry/event mapping, URL/cache versions and all three destructive-flow call sites checked. A real Chromium run using the actual supplied WAV bytes verified browser `AudioContext` resume, WAV decode (44.1 kHz, 0.424 seconds) and buffer-source start from a user click. The execution environment blocks local HTTP/file navigation, so full deployed-PWA service-worker and live audible-device verification remain user-side checks.
 
 ## Design and deployment principles
 

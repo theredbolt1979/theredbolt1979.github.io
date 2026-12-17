@@ -655,7 +655,7 @@ dialog:not(.alarm-dialog).motion-closing::backdrop{animation:life-backdrop-out v
 @media(max-width:720px){.sort-control{min-width:0}.sort-control select{min-width:0;max-width:min(62vw,220px);font-size:12px}.area-pillar-tools{justify-content:flex-start}.toast.toast-undo{gap:8px;padding:8px 9px}.toast-undo-message{font-size:12px}}
 
 </style>
-<script>globalThis.LIFE_APP_VERSION='1.13.1';</script>
+<script>globalThis.LIFE_APP_VERSION='1.13.2';</script>
 </head>
 <body>
 <div id="app"></div>
@@ -1189,7 +1189,7 @@ const Sound=(()=>{
   catch(_){storageAvailable=false;return false}
  }
 
- const SOUND_ASSET_VERSION='1.13.1';
+ const SOUND_ASSET_VERSION='1.13.2';
  const urlFor=name=>{
   const url=new URL('./sounds/'+encodeURIComponent(assets[name]),new URL('./',location.href));
   if(name==='deleteWarning')url.searchParams.set('v',SOUND_ASSET_VERSION);
@@ -1241,20 +1241,17 @@ const Sound=(()=>{
  }
  function prepare(){
   if(!enabled||volume<=0)return Promise.resolve([]);
-  // Preload the destructive warning through HTMLAudio. Deletion confirmations
-  // use the app's non-blocking modal so media can finish loading/playing before
-  // the user confirms; a native window.confirm() would block that playback.
-  if(!fallbackPools.deleteWarning){
-   const warning=new Audio(urlFor('deleteWarning'));
-   warning.preload='auto';
-   warning.addEventListener('error',()=>console.warn('Life deletion warning asset could not be loaded:',urlFor('deleteWarning')),{once:true});
-   warning.load();
-   fallbackPools.deleteWarning=[warning];
-  }
   if(preparePromise)return preparePromise;
   const ctx=getContext();
-  if(ctx){preparePromise=Promise.all(Object.keys(assets).filter(name=>name!=='deleteWarning').map(loadBuffer));return preparePromise;}
-  Object.keys(assets).forEach(name=>{if(name!=='deleteWarning')fallbackPlayer(name).load()});
+  // Every interface sound, including the destructive warning, is decoded by
+  // the same Web Audio pipeline. This ensures the pointer/keyboard unlock
+  // performed by Sound.unlock() applies to the warning as well. HTMLAudio is
+  // retained only as a fallback for browsers without a usable AudioContext.
+  if(ctx){
+   preparePromise=Promise.all(Object.keys(assets).map(loadBuffer));
+   return preparePromise;
+  }
+  Object.keys(assets).forEach(name=>fallbackPlayer(name).load());
   return Promise.resolve([]);
  }
  function unlock(){
@@ -1289,17 +1286,24 @@ const Sound=(()=>{
   const now=Date.now(),cooldown=name==='click'?48:24;
   if(now-(lastPlayed.get(name)||0)<cooldown)return false;
   lastPlayed.set(name,now);
-  if(name==='deleteWarning'){fallbackPlay(name);return true;}
   const ctx=getContext();
-  if(!ctx){fallbackPlay(name);return true;}
-  if(buffers[name]&&ctx.state==='running')return startBuffer(ctx,name,buffers[name]);
-  const resume=ctx.state!=='running'?ctx.resume().catch(()=>{}):Promise.resolve();
+  if(!ctx)return fallbackPlay(name);
+  if(buffers[name]&&ctx.state==='running'){
+   if(startBuffer(ctx,name,buffers[name]))return true;
+  }
+  // Resume from the current user gesture and load on demand if the initial
+  // preload has not completed yet. If Web Audio cannot decode/start this
+  // asset, try the HTMLAudio fallback for this same sound (never substitute a
+  // generic click for a failed destructive warning).
+  const resume=ctx.state!=='running'?ctx.resume().catch(error=>{console.warn('Life audio context could not resume:',error)}):Promise.resolve();
   Promise.all([resume,loadBuffer(name)]).then(([,buffer])=>{
-   if(!enabled)return;
-   if(buffer&&ctx.state==='running')startBuffer(ctx,name,buffer);
-   else if(name!=='click')play('ui.click');
-   else fallbackPlay('click');
-  }).catch(error=>console.warn('Life sound playback failed:',error));
+   if(!enabled||volume<=0)return;
+   if(buffer&&ctx.state==='running'&&startBuffer(ctx,name,buffer))return;
+   fallbackPlay(name);
+  }).catch(error=>{
+   console.warn('Life sound playback failed:',assets[name],error);
+   fallbackPlay(name);
+  });
   return true;
  }
  function stop(){
