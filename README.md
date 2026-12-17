@@ -1,6 +1,6 @@
 # Life — Personal Workspace
 
-**Current application version: 1.13.0**  
+**Current application version: 1.13.1**  
 **Application type:** Single-file HTML/CSS/JavaScript Progressive Web App (PWA)  
 **Hosting:** The project's existing GitHub Pages repository  
 **Cloud backend:** Optional Arianet BaaS
@@ -33,7 +33,7 @@ Life is a local-first personal workspace for organizing life areas, goals, proje
 
 ## Development roadmap
 
-This is the agreed product backlog. Completed batches remain documented so a new development chat can recover the decisions without relying on earlier conversations. v1.13.0 completes Batch 5 (Safe deletion) and Batch 6 (Unified sorting) together. The v1.12.0 universal item-creation extension and v1.12.1 CSS stacking hotfix remain part of Batch 4. Batch 7 is next; do not start it until commissioned.
+This is the agreed product backlog. Completed batches remain documented so a new development chat can recover the decisions without relying on earlier conversations. v1.13.0 completes Batch 5 (Safe deletion) and Batch 6 (Unified sorting) together. v1.13.1 hotfixes deletion-warning audio delivery by versioning the warning asset URL, rotating the service-worker sound cache, and using non-blocking confirmation dialogs. The v1.12.0 universal item-creation extension and v1.12.1 CSS stacking hotfix remain part of Batch 4. Batch 7 is next; do not start it until commissioned.
 
 | Batch | Scope | Status |
 |---|---|---|
@@ -127,6 +127,16 @@ This is the agreed product backlog. Completed batches remain documented so a new
 - The negative deletion-warning sound now plays before record-delete, life-area-delete and workspace-reset confirmations. Restoring a backup is not a deletion and does not play the warning.
 - No Arianet schema, SQL, Cron, webhook, Edge Function, Web Push or reminder-delivery changes; no local-storage key change, workspace schema-version bump or new runtime dependency.
 - Validation: all eight inline JavaScript blocks and the service worker passed Node syntax checks; CSS parsing passed; Model validation/defaulting and sorting comparators passed Node VM tests; deletion snapshot/undo tests verified nested parent restoration, related links, original IDs, cloud tombstone removal and the five-second expiry value; destructive-action sound wiring was checked. Headless Chromium interaction tests could not run because browser navigation to local/file test pages was blocked by the execution environment. Live Arianet sync and physical-device testing remain outstanding.
+
+## v1.13.1 hotfix — Deletion warning audio
+
+- Integrated the user-supplied `COMSE_02.before_deletion_negative_warning_popup.wav` asset at `sounds/COMSE_02.before_deletion_negative_warning_popup.wav` and retained it in the deployment package.
+- Versioned the warning audio URL (`?v=1.13.1`) and rotated the service-worker's independent sound cache from `sounds-v1` to `sounds-v2`. This prevents a previously cached response under the same filename from masking the current bundled audio.
+- Kept deletion audio inside the centralized `LIFE_SOUND` controller, respecting the device-local interface-sound enable switch and master volume. The warning's internal mix level was raised modestly so the short 0.424-second effect is easier to hear.
+- Replaced blocking native confirmations for permanent record deletion and workspace reset with the app's non-blocking confirmation dialog. Life Area deletion already used this dialog. The warning is triggered as the prompt opens, giving the browser time to load and play the audio before the user confirms. Backup restore and Archive remain excluded.
+- Improved audio error reporting and avoided resetting `currentTime` before the media element has metadata. The warning no longer silently falls back to the generic click sound if its own asset fails.
+- No workspace schema, storage key, Arianet backend, Web Push, reminder logic or external runtime dependency changed. Updated `LIFE_APP_VERSION` and service-worker `APP_VERSION` together to 1.13.1.
+- Validation: all eight inline JavaScript blocks and service-worker syntax checked with Node; CSS and manifest parsing checked; the supplied WAV was validated as mono 44.1 kHz PCM16 audio (0.424 seconds) and its SHA-256 matched the packaged asset; a Node VM test verified the centralized event-to-asset mapping and versioned URL; static checks verified all three destructive confirmation flows use the warning before confirmation. Interactive browser audio and live deployed PWA behavior could not be verified because the execution environment blocked local browser navigation; verify the sound on the deployed site with Interface sounds enabled.
 
 ## Design and deployment principles
 

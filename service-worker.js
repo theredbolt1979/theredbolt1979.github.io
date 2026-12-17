@@ -1,5 +1,5 @@
 /* Life PWA application-shell cache. Workspace data is never cached here. */
-const APP_VERSION = '1.13.0';
+const APP_VERSION = '1.13.1';
 
 // Derive every asset URL and cache namespace from this registration's scope.
 // This keeps the production root deployment and /life-preview/ isolated.
@@ -8,7 +8,7 @@ const BASE_PATH = SCOPE_URL.pathname.endsWith('/') ? SCOPE_URL.pathname : SCOPE_
 const BASE_ID = BASE_PATH.replace(/^\/+|\/+$/g, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase() || 'root';
 const CACHE_PREFIX = 'life-pwa-shell-' + BASE_ID + '-';
 const CACHE_NAME = CACHE_PREFIX + APP_VERSION;
-const SOUND_CACHE_NAME = CACHE_PREFIX + 'sounds-v1';
+const SOUND_CACHE_NAME = CACHE_PREFIX + 'sounds-v2';
 const APP_SHELL = [
   BASE_PATH,
   BASE_PATH + 'index.html',
