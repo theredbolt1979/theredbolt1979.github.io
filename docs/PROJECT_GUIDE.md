@@ -5,7 +5,7 @@
 | Field | Current verified position |
 |---|---|
 | Application | Life — Personal Workspace |
-| Application version | **1.15.1** |
+| Application version | **1.16.0** |
 | Documentation baseline | Initial consolidated guide for v1.6.0 |
 | App type | Static, vanilla HTML/CSS/JavaScript PWA |
 | Main entry/source | `index.html` |
@@ -718,7 +718,7 @@ This is the agreed 12-batch product roadmap, including completed work and the re
 | **5 — Safe deletion** | Five-second Undo after permanent record deletion; restore the deleted record, full nested hierarchy, affected relationships and original position. Warning sound before permanent record, Life Area and workspace deletion confirmations. | **Completed — v1.13.0** |
 | **6 — Unified sorting** | Shared sorting for Tasks, Projects, Goals and Info Vault: original order, updated/created date, title, deadline, scheduled date, priority and completion status. Preferences persist per type. | **Completed — v1.13.0** |
 | **7 — Item viewing experience** | Open existing items in a default viewing mode; enter editing from the title/content area or explicit Edit control; provide full-screen viewing/writing. New items start in edit mode. | **Completed — v1.14.0** |
-| **8 — Rich text editor** | Staged expansion of the structured document editor: links and formatting; checklists, quotes, highlights and dividers; tables, code blocks and toggle lists; then image/embedded-media support with a safe storage design. | Planned |
+| **8 — Rich text editor** | Stages 1 and 2 implemented in v1.15.0 and v1.16.0. Staged expansion of the structured document editor: links and formatting; checklists, quotes, highlights and dividers; tables, code blocks and toggle lists; then image/embedded-media support with a safe storage design. | Planned |
 | **9 — Item appearance** | System-wide defaults for Task, Project, Goal, Reference and Item box; per-record icon/color overrides, searchable picker, preset/custom colors, remove/reset, optional checkbox visibility. | **Completed — v1.14.0; UX redesign v1.14.1** |
 | **10 — Welcome experience** | Custom/time-aware greeting, optional typing animation and opening jingle designed around browser autoplay restrictions and existing device-local sound preferences. | Planned |
 | **11 — Animated visual elements** | Subtle completion and deadline animations. Prefer CSS/SVG over GIF files and respect the shared Motion/reduced-motion systems. | Planned |
@@ -830,3 +830,14 @@ Tests: all eight inline JS blocks pass Node syntax checks; service-worker syntax
 Inline code and highlight toggle on selected text. Mixed selections gain the format once. Selecting part of a formatted passage leaves the surrounding text formatted. Click a link to open it in edit or view mode. Drag to select its text for editing. Links now retain separate destinations through document conversion. Check any links that were already saved with incorrect addresses in v1.15.0.
 
 Node syntax checks passed for the inline scripts and service worker. Synthetic DOM tests covered 20 toggles per format, nested partial removal, adjacent URLs, and simulated link opening. Live browser navigation, mobile and cloud sync remain unverified. Next planned work remains Batch 8 Stage 2.
+
+
+## v1.16.0 — Interactive document blocks
+
+Select paragraphs or place the cursor on a line and choose a checklist, bullet list, numbered list or quote. Enter continues a list. Enter on an empty row moves out one level. Tab and Shift+Tab or the two toolbar arrows indent and outdent rows. Indenting needs a previous sibling. The divider inserts a horizontal rule.
+
+Checkboxes work in view and edit modes and on the item detail page. Parent and child checks are independent. Checking a row does not complete the record. Editing uses existing autosave. Viewing uses a separate document update that checks for stale content, updates the record timestamp and persists locally without reading form controls. A pending view-mode checkbox save can sync to Arianet with the dialog still open. Offline changes use the existing retry flow. Concurrent changes follow the existing record-level timestamp merge.
+
+The document adapter supports checkList with checked listItem entries and horizontalRule alongside existing blockquote and list nodes. No database migration or new dependencies. Update every client before editing these blocks because older editors may discard them. Back up the workspace first. Overlay the release files on the existing deployment and retain the other PWA assets.
+
+Synthetic tests passed for nested row movement, mixed lists, quote and divider conversion, nested view-mode check and uncheck, local saves, stale document rejection, failed save handling and mocked Arianet pushes. JavaScript syntax checks passed. Browser interaction, physical devices and live Arianet remain unverified. Next planned work is Batch 8 Stage 3, pending approval.
