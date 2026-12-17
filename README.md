@@ -1,6 +1,6 @@
 # Life — Personal Workspace
 
-**Current application version: 1.15.0**  
+**Current application version: 1.15.1**  
 **Application type:** Single-file HTML/CSS/JavaScript Progressive Web App (PWA)  
 **Hosting:** The project's existing GitHub Pages repository  
 **Cloud backend:** Optional Arianet BaaS
@@ -264,3 +264,9 @@ Stage 1 of Batch 8 adds simple inline strikethrough, inline code, text highlight
 The toolbar now includes Bold, Italic, Underline, Strikethrough, Inline code, Highlight, Link, Unlink, H1-H3, bullet/numbered lists, RTL/LTR and Undo/Redo. Shortcuts include Ctrl/Cmd+B/I/U, Ctrl/Cmd+K and Ctrl/Cmd+Shift+X. Paste and copy retain a small safe formatting allowlist; unsupported pasted markup and unsafe URL schemes are removed.
 
 Tests performed: all eight inline JavaScript blocks pass Node syntax checks; service-worker syntax passes; source version and service-worker version both report 1.15.0. Browser/device interaction, live Arianet synchronization and PWA deployment verification remain outstanding.
+
+## v1.15.1 — Editor hotfix
+
+Inline code and highlight toggle on selected text. Mixed selections gain the format once. Selecting part of a formatted passage leaves the surrounding text formatted. Click a link to open it in edit or view mode. Drag to select its text for editing. Links now retain separate destinations through document conversion. Check any links that were already saved with incorrect addresses in v1.15.0.
+
+Node syntax checks passed for the inline scripts and service worker. Synthetic DOM tests covered 20 toggles per format, nested partial removal, adjacent URLs, and simulated link opening. Live browser navigation, mobile and cloud sync remain unverified. Next planned work remains Batch 8 Stage 2.

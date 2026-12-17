@@ -1,6 +1,6 @@
 # Life — Permanent AI Development Rules
 
-**Current baseline: Life v1.15.0.** The Project Guide and README contain the full release history and 12-batch roadmap.
+**Current baseline: Life v1.15.1.** The Project Guide and README contain the full release history and 12-batch roadmap.
 
 Read `README.md` and `docs/PROJECT_GUIDE.md` before planning or changing the application. Then inspect the newest complete repository ZIP and actual source files. The source is authoritative for implementation; the Project Guide is the durable record of product intent, architecture, constraints, roadmap and release history.
 

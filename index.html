@@ -765,13 +765,13 @@ dialog.document-modal.document-fullscreen{position:fixed;inset:0;margin:0;width:
 .rich-toolbar .doc-tool:hover,.rich-toolbar .doc-tool.active{background:var(--soft);border-color:var(--line);color:var(--ink)}
 .rich-editor code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--soft);padding:1px 4px;border-radius:4px;font-size:.92em}
 .rich-editor mark{background:#ffed9a;color:inherit;padding:0 2px;border-radius:2px}
-.rich-editor a{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
+.rich-editor a{cursor:pointer;color:var(--accent);text-decoration:underline;text-underline-offset:2px}
 .rich-editor [dir=rtl]{text-align:right;direction:rtl}
 .rich-editor [dir=ltr]{text-align:left;direction:ltr}
 .rich-editor blockquote{border-inline-start:3px solid var(--line);padding-inline-start:12px;color:var(--muted)}
 @media(max-width:720px){.rich-toolbar{gap:2px}.rich-toolbar .doc-tool{padding:5px 6px;min-width:29px}}
 </style>
-<script>globalThis.LIFE_APP_VERSION='1.15.0';</script>
+<script>globalThis.LIFE_APP_VERSION='1.15.1';</script>
 </head>
 <body>
 <div id="app"></div>
@@ -1035,7 +1035,7 @@ const RichDocument = (() => {
   const blockTypes = new Set(['paragraph', 'heading', 'bulletList', 'orderedList', 'blockquote']);
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const empty = () => ({type:'doc', content:[{type:'paragraph'}]});
-  const markKey = list => (list || []).map(x => x.type).sort().join('|');
+  const markKey = list => JSON.stringify(list || []);
 
   function normalizeInline(list, budget) {
     const out = [];
@@ -1094,7 +1094,7 @@ const RichDocument = (() => {
     return {type:'doc', content:(lines.length ? lines : ['']).map(line => ({type:'paragraph', content:line ? [{type:'text', text:line}] : []}))};
   }
 
-  function safeUrl(value){try{const u=new URL(String(value||''),location.href);return ['http:','https:','mailto:'].includes(u.protocol)?u.href:''}catch(_){return ''}}
+  function safeUrl(value){try{const u=new URL(String(value||'').trim());return ['http:','https:','mailto:'].includes(u.protocol)?u.href:''}catch(_){return ''}}
   function tagMarks(tag, node) {
     if(tag==='CODE')return ['code'];
     if(tag==='MARK')return ['highlight'];
@@ -1108,14 +1108,13 @@ const RichDocument = (() => {
 
   function parseInline(node, activeMarks=[], out=[]) {
     if (node.nodeType === 3) {
-      if (node.nodeValue) out.push({type:'text', text:node.nodeValue, ...(activeMarks.length ? {marks:activeMarks.map(type=>({type}))} : {})});
+      if (node.nodeValue) out.push({type:'text', text:node.nodeValue, ...(activeMarks.length ? {marks:activeMarks} : {})});
       return out;
     }
     if (node.nodeType !== 1) return out;
     const tag = node.tagName;
     if (tag === 'BR') { out.push({type:'hardBreak'}); return out; }
-    const tagMark=tagMarks(tag,node), next = [...activeMarks, ...tagMark.map(x=>typeof x==='string'?x:x.type)];
-    const linkMark=tagMark.find(x=>typeof x==='object'); if(linkMark) { for(const child of node.childNodes) parseInline(child,[...new Set([...activeMarks,'link'])],out); for(let i=out.length-1;i>=0&&out[i].type==='text';i--)out[i].marks=[...(out[i].marks||[]).filter(m=>m.type!=='link'),linkMark]; return out; }
+    const next = activeMarks.concat(tagMarks(tag,node).map(mark=>typeof mark==='string'?{type:mark}:mark));
     for (const child of node.childNodes) parseInline(child, next, out);
     return out;
   }
@@ -1197,7 +1196,7 @@ const RichDocument = (() => {
     return !plainText(value).trim();
   }
 
-  return {empty, fromText, fromHtml, normalizeDocument, toHtml, plainText, isEmpty};
+  return {safeUrl, empty, fromText, fromHtml, normalizeDocument, toHtml, plainText, isEmpty};
 })();
 </script>
 <script>'use strict';
@@ -2102,20 +2101,80 @@ globalThis.LIFE_PREPARE_FOR_UPDATE = () => flushDocumentSave();
 let savedDocumentRange=null;
 function rememberDocumentSelection(){const sel=getSelection();if(sel?.rangeCount&&$('#richEditor')?.contains(sel.anchorNode))savedDocumentRange=sel.getRangeAt(0).cloneRange()}
 function restoreDocumentSelection(){const surface=$('#richEditor');if(!surface)return;surface.focus();if(savedDocumentRange){const sel=getSelection();sel.removeAllRanges();sel.addRange(savedDocumentRange)}}
-function wrapDocumentSelection(tag,attrs={}){restoreDocumentSelection();const sel=getSelection();if(!sel?.rangeCount||sel.isCollapsed){toast('Select some text first.');return}const range=sel.getRangeAt(0),el=document.createElement(tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);try{el.append(range.extractContents());range.insertNode(el);sel.removeAllRanges();const next=document.createRange();next.selectNodeContents(el);sel.addRange(next);savedDocumentRange=next.cloneRange()}catch(_){toast('Select text within one paragraph.')}}
+function toggleDocumentMark(tag,attrs=null){
+ const surface=$('#richEditor'),sel=getSelection();
+ if(!sel?.rangeCount||sel.isCollapsed){toast('Select some text first.');return}
+ const range=sel.getRangeAt(0);
+ if(!surface.contains(range.commonAncestorContainer))return;
+ const walker=document.createTreeWalker(surface,NodeFilter.SHOW_TEXT),selected=[];
+ for(let node;node=walker.nextNode();){
+  if(!range.intersectsNode(node))continue;
+  const start=node===range.startContainer?range.startOffset:0;
+  const end=node===range.endContainer?range.endOffset:node.length;
+  if(end>start)selected.push({node,start,end});
+ }
+ if(!selected.length)return;
+ const remove=!attrs&&selected.every(({node})=>node.parentElement.closest(tag));
+ const nodes=selected.map(({node,start,end})=>{
+  if(end<node.length)node.splitText(end);
+  return start?node.splitText(start):node;
+ });
+ const wrap=(node,attributes)=>{
+  const el=document.createElement(tag);
+  Object.assign(el,attributes||{});
+  node.replaceWith(el);
+  el.append(node);
+ };
+ // Flatten affected wrappers, keeping the original formatting outside the selection.
+ const chosen=new Set(nodes);
+ const affected=[...surface.querySelectorAll(tag)].filter(el=>range.intersectsNode(el));
+ for(const el of affected.reverse()){
+  const children=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),keep=[];
+  for(let n;n=children.nextNode();)if(!chosen.has(n)&&n.length)keep.push(n);
+  const outer=el.parentElement.closest(tag);
+  el.replaceWith(...el.childNodes);
+  if(!outer)for(const n of keep)wrap(n,tag==='a'?{href:el.href,target:'_blank',rel:'noopener noreferrer'}:null);
+ }
+ if(!remove)for(const node of nodes)wrap(node,attrs);
+ sel.setBaseAndExtent(nodes[0],0,nodes.at(-1),nodes.at(-1).length);
+ surface.normalize();
+ rememberDocumentSelection();
+}
+document.addEventListener('click',e=>{
+ const link=e.target.closest?.('#richEditor a[href]');
+ if(!link||e.defaultPrevented)return;
+ e.preventDefault();
+ if(!getSelection().isCollapsed)return;
+ const href=RichDocument.safeUrl(link.getAttribute('href'));
+ if(href)window.open(href,'_blank','noopener,noreferrer');
+});
 function runDocumentCommand(command,value=''){
  const surface=$('#richEditor');if(!surface)return;restoreDocumentSelection();
  try{
-  if(command==='inlineCode')wrapDocumentSelection('code');
-  else if(command==='highlight')wrapDocumentSelection('mark');
-  else if(command==='createLink'){const sel=getSelection();if(!sel?.rangeCount||sel.isCollapsed){toast('Select text to link first.');return}const existing=sel.anchorNode?.parentElement?.closest('a');const href=prompt('Enter a web address or email link:',existing?.getAttribute('href')||'https://');if(href===null)return;const safe=(()=>{try{const u=new URL(href,location.href);return ['http:','https:','mailto:'].includes(u.protocol)?u.href:''}catch(_){return ''}})();if(!safe){toast('Enter a valid http, https or mailto link.');return}if(existing){existing.href=safe;existing.target='_blank';existing.rel='noopener noreferrer'}else wrapDocumentSelection('a',{href:safe,target:'_blank',rel:'noopener noreferrer'})}
+  if(command==='inlineCode')toggleDocumentMark('code');
+  else if(command==='highlight')toggleDocumentMark('mark');
+  else if(command==='createLink'){
+   const sel=getSelection();
+   if(!sel?.rangeCount||sel.isCollapsed){toast('Select text to link first.');return}
+   const node=sel.getRangeAt(0).commonAncestorContainer;
+   const existing=(node.nodeType===1?node:node.parentElement).closest('a');
+   const input=prompt('Enter a web address or email link:',existing?.href||'https://');
+   if(input===null)return;
+   let url=input.trim();
+   if(/^[^\s@:/]+@[^\s@]+$/.test(url))url='mailto:'+url;
+   else if(/^[^\s/:]+\.[^\s/:]+(:\d+)?([/?#]|$)/.test(url))url='https://'+url;
+   const href=RichDocument.safeUrl(url);
+   if(!href){toast('Enter a valid http, https or mailto link.');return}
+   if(existing)existing.href=href;
+   else toggleDocumentMark('a',{href,target:'_blank',rel:'noopener noreferrer'});
+  }
   else if(command==='paragraphRTL'||command==='paragraphLTR'){const block= getSelection()?.anchorNode?.parentElement?.closest('p,h1,h2,h3,li,blockquote')||surface.querySelector('p');if(block){block.dir=command==='paragraphRTL'?'rtl':'ltr';block.style.textAlign=command==='paragraphRTL'?'right':'left'}}
   else document.execCommand(command,false,value||null);
   updateDocumentToolbar();scheduleDocumentSave();
  }catch(e){console.warn('Document command unavailable:',command,e);toast('This formatting command is not available here.')}
 }
-function updateDocumentToolbar(){const surface=$('#richEditor');if(!surface)return;const sel=getSelection(),node=sel?.anchorNode?.nodeType===1?sel.anchorNode:sel?.anchorNode?.parentElement;const states={bold:document.queryCommandState('bold'),italic:document.queryCommandState('italic'),underline:document.queryCommandState('underline'),strikeThrough:document.queryCommandState('strikeThrough')};surface.closest('#editor')?.querySelectorAll('[data-act="doc-command"]').forEach(b=>{const c=b.dataset.command,active=!!states[c]||(c==='inlineCode'&&node?.closest('code'))||(c==='highlight'&&node?.closest('mark'))||(c==='createLink'&&node?.closest('a'));b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))})}
-function sanitizePastedHtml(html){const doc=new DOMParser().parseFromString(String(html||''),'text/html'),allowed=new Set(['P','BR','STRONG','B','EM','I','U','S','STRIKE','DEL','CODE','MARK','A','UL','OL','LI','BLOCKQUOTE','H1','H2','H3','DIV']);const clean=node=>{for(const child of [...node.childNodes]){if(child.nodeType===1){if(!allowed.has(child.tagName)){child.replaceWith(...child.childNodes);continue}const tag=child.tagName;if(tag==='A'){const href=(()=>{try{const u=new URL(child.getAttribute('href')||'',location.href);return ['http:','https:','mailto:'].includes(u.protocol)?u.href:''}catch(_){return ''}})();[...child.attributes].forEach(a=>child.removeAttribute(a.name));if(href){child.setAttribute('href',href);child.setAttribute('target','_blank');child.setAttribute('rel','noopener noreferrer')}}else [...child.attributes].forEach(a=>child.removeAttribute(a.name));clean(child)}}};clean(doc.body);return doc.body.innerHTML}
+function updateDocumentToolbar(){const surface=$('#richEditor');if(!surface)return;const sel=getSelection(),node=sel?.anchorNode?.nodeType===1?sel.anchorNode:sel?.anchorNode?.parentElement;const states={bold:document.queryCommandState('bold'),italic:document.queryCommandState('italic'),underline:document.queryCommandState('underline'),strikeThrough:document.queryCommandState('strikeThrough')};surface.closest('#editor')?.querySelectorAll('[data-act="doc-command"]').forEach(b=>{const c=b.dataset.command,active=!!(states[c]||(c==='inlineCode'&&node?.closest('code'))||(c==='highlight'&&node?.closest('mark'))||(c==='createLink'&&node?.closest('a')));b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))})}
+function sanitizePastedHtml(html){const doc=new DOMParser().parseFromString(String(html||''),'text/html'),allowed=new Set(['P','BR','STRONG','B','EM','I','U','S','STRIKE','DEL','CODE','MARK','A','UL','OL','LI','BLOCKQUOTE','H1','H2','H3','DIV']);const clean=node=>{for(const child of [...node.childNodes]){if(child.nodeType===1){if(!allowed.has(child.tagName)){clean(child);child.replaceWith(...child.childNodes);continue}const tag=child.tagName;if(tag==='A'){const href=RichDocument.safeUrl(child.getAttribute('href'));[...child.attributes].forEach(a=>child.removeAttribute(a.name));if(href){child.setAttribute('href',href);child.setAttribute('target','_blank');child.setAttribute('rel','noopener noreferrer')}}else [...child.attributes].forEach(a=>child.removeAttribute(a.name));clean(child)}}};clean(doc.body);return doc.body.innerHTML}
 
 function areaEditor(id){let a=area(id)||{name:'',emoji:'🌱',description:'',status:'unknown',sections:{...M.areaSectionDefaults},reviewDays:0};const sections={...M.areaSectionDefaults,...(a.sections||{})};const emojiGroups=[['Suggested',['💪','🧠','💼','📚','🌱','✨','💰','❤️','🫶','🏠','🎨','🧘','✈️','💻','📦','🚀']],['Health & wellbeing',['🏃','🚴','🧘','🥗','🩺','🌿','😴']],['Work & learning',['💼','📈','🧑‍💻','📖','🎓','🧪','🛠️']],['People & home',['❤️','👨‍👩‍👧‍👦','🫶','🏡','🐾','🤝']],['Creativity & experiences',['🎨','🎵','📷','🎮','✈️','🌍','🏕️']],['Money & technology',['💰','💳','🏦','💻','📱','🔐','⚙️']]];const picker=emojiGroups.map(([group,emojis])=>`<div class="emoji-group"><small>${group}</small><div class="emoji-grid">${emojis.map(e=>btn(e,'choose-area-emoji','emoji-choice'+(e===(a.emoji||'🌱')?' selected':''),`data-val="${attr(e)}" aria-label="Choose ${e}"`)).join('')}</div></div>`).join('');const sectionOptions=[['goal','Goals','Long-term outcomes and things you want to achieve.'],['project','Projects','Multi-step efforts and active initiatives.'],['task','Tasks','Individual actions and next steps.'],['reference','Info Vault','References, resources and notes.']].map(([key,label,description])=>`<label class="area-section-option"><input type="checkbox" name="section_${key}" ${sections[key]?'checked':''}><span><strong>${label}</strong><small>${description}</small></span></label>`).join('');openModal(id?'Edit life area':'New life area',`<div class="modal-fields">${field('Name',inp('name',a.name,'text','required autofocus'),true)}${field('Emoji icon',inp('emoji',a.emoji||M.defaultEmoji(a.name),'text','maxlength="8" placeholder="Choose or paste an emoji"'),true)}<div class="emoji-picker full">${picker}<p class="note">Uses standard Unicode emoji supported by your device. You can also paste any emoji into the field above.</p></div><div class="area-section-settings"><div class="area-section-settings-head"><strong>Visible sections</strong><small>Choose which sections appear in this life area. Turning a section off only hides it here; its records remain saved and available in global views and search.</small></div><div class="area-section-options">${sectionOptions}</div></div>${field('Status',sel('status',Object.entries(M.states),a.status))}${field('Review every N days (0 = none)',inp('reviewDays',a.reviewDays||0,'number','min="0" max="3650"'))}${field('Description / notes',ta('description',a.description),true)}</div>`,`${id?btn('Delete area','delete-area','danger',`data-id="${attr(id)}"`):''}${cancelBtn}${saveBtn}`,{kind:'area',id})}
 function deleteAreaPrompt(id){const a=area(id);if(!a)return;Sound.play('item.delete.warning','destructive');const direct=db.items.filter(r=>r.areaIds.includes(id)),linked=M.contextual(db,id);openModal('Delete life area',`<p class="description">Delete <strong>${esc(a.emoji||'📦')} ${esc(a.name)}</strong>? This area has ${direct.length} directly assigned records and ${linked.length} records visible through its relationships. Records will not be deleted; only this area association will be removed.</p><div class="modal-fields">${field('Move directly assigned records to',sel('destinationArea',[['','Leave records unassigned'],...db.areas.filter(x=>x.id!==id).map(x=>[x.id,`${x.emoji||''} ${x.name}`])],''),true)}</div><p class="note">Other life-area associations and links between records will be preserved.</p>`,btn('Cancel','close-modal','outline')+btn('Delete area','confirm-delete-area','danger',`data-id="${attr(id)}"`),{kind:'delete-area',id})}
