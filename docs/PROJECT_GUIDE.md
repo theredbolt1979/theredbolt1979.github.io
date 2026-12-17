@@ -5,7 +5,7 @@
 | Field | Current verified position |
 |---|---|
 | Application | Life — Personal Workspace |
-| Application version | **1.14.0** |
+| Application version | **1.14.1** |
 | Documentation baseline | Initial consolidated guide for v1.6.0 |
 | App type | Static, vanilla HTML/CSS/JavaScript PWA |
 | Main entry/source | `index.html` |
@@ -21,7 +21,7 @@
 
 Life is an existing personal life-management application. Continue it incrementally; do not rebuild it, split it into a framework, or replace its storage model merely for stylistic reasons.
 
-**Source authority:** the newest complete repository ZIP and actual source files determine what is implemented. This guide records the product intent, architecture and verified v1.14.0 behavior. If a later source package differs, inspect the difference and update this guide rather than blindly trusting old notes.
+**Source authority:** the newest complete repository ZIP and actual source files determine what is implemented. This guide records the product intent, architecture and verified v1.14.1 behavior. If a later source package differs, inspect the difference and update this guide rather than blindly trusting old notes.
 
 The user wants:
 
@@ -55,7 +55,7 @@ Core product principle: comprehensive coverage, simple operation. Records should
 
 ## 3. Repository layout and actual source architecture
 
-The current v1.14.0 repository retains this structure:
+The current v1.14.1 repository retains this structure:
 
 ```text
 repository-root/
@@ -79,12 +79,12 @@ The source ZIP has no separate `app.js`, `model.js`, `style.css`, `reminders.js`
 
 ### 3.1 Main code regions in `index.html`
 
-Approximate source organization in the v1.14.0 file (line numbers can change):
+Approximate source organization in the v1.14.1 file (line numbers can change):
 
 | Region | Responsibility |
 |---|---|
 | Document head and CSS | Global design tokens, panels, forms, layout and responsive styles |
-| `LIFE_APP_VERSION` marker | Current app version (`1.14.0`) |
+| `LIFE_APP_VERSION` marker | Current app version (`1.14.1`) |
 | `Model` IIFE | Workspace defaults, validation, local/desktop persistence, record relationships, dates, recurrence and derived views |
 | `ReminderEngine` | Converts reminder definitions into scheduled jobs |
 | `NotificationDelivery` | Browser Notification API and service-worker notifications |
@@ -368,7 +368,46 @@ The Settings → Item appearance panel allows the user to select an icon shape, 
 
 Checkbox visibility is presentation only. For completable types, when `showCheckbox` is false the list row renders a distinct text Complete/Reopen action in place of the checkbox; the view-mode editor also exposes Mark complete/Reopen. Completion continues to use the existing status model, completion timestamps, repeat behavior, sound and progress recalculation. Never remove the completion state or action when hiding a checkbox. Inbox/Recurring/Interest are not completion-checkbox types, although their default type icons remain customizable. Retired Responsibility and Commitment records also receive icon settings so existing legacy records can retain customized appearance.
 
-No per-record icon override is implemented; settings apply to the default icon for an item type. Per-record overrides remain a deferred extension. No workspace schema-version bump, new storage key, Arianet backend/Web Push change, reminder behavior change or runtime dependency was introduced in v1.14.0.
+At the original v1.14.0 release, no per-record icon override was implemented; that release exposed only per-type defaults. This limitation was corrected by the v1.14.1 redesign documented in §4.15. No workspace schema-version bump, new storage key, Arianet backend/Web Push change, reminder behavior change or runtime dependency was introduced in v1.14.0.
+
+
+### 4.15 Contextual per-record icon customization — v1.14.1
+
+v1.14.1 redesigns the v1.14.0 item appearance experience to match the intended interaction: customize the icon on the item itself, rather than navigating to Settings for each individual record.
+
+**System-wide defaults** remain in Settings → Default item appearance for exactly five categories:
+
+- Task (`task`)
+- Project (`project`)
+- Goal (`goal`)
+- Reference (`reference`)
+- Item box (`inbox`)
+
+Each default can select one of the bundled SVG symbols, select `No icon`, use the theme color or a custom six-digit hex color, and reset to the built-in default. Completable types retain the existing optional `showCheckbox` preference and the distinct Complete/Reopen action when hidden. The Inbox/Item box category has no completion checkbox.
+
+**Per-record overrides** live on the canonical record as an optional object:
+
+```js
+{
+  iconAppearance: {
+    icon: 'heart',       // optional member of Model.itemIconNames
+    color: '#e53935',    // optional #RRGGBB override
+    hidden: false        // true explicitly suppresses the type icon
+  }
+}
+```
+
+Only the properties actually overridden are stored. Selecting **Use type default** removes `iconAppearance` entirely. Selecting **Remove icon** sets `hidden: true`, which is distinct from having no override: a record can explicitly hide a type icon even while its type default remains visible. Choosing a new symbol clears the hidden flag. Choosing **Type default** in the color palette removes only the per-record color override and inherits the current type-level color.
+
+The icon control appears beside the title in both view and edit modes. If the record has no visible icon (because the user removed it or its type default is `No icon`), the title row does not reserve an empty icon column; a compact **Add icon** control appears in the context kicker to reopen the picker. The picker provides live search across all 55 symbols in the existing `icons` SVG path map, a preset palette, a native custom-color input, Remove icon, Use type default and Done. It closes on outside click or Escape; Escape closes the picker before exiting full-screen mode.
+
+`itemIcon(type, record)` resolves the system default first and then applies a record override. `row(record)` omits the `.rowicon` wrapper entirely when the resolved icon is hidden, preventing empty horizontal space. Editor identity uses the same resolver. Navigation, quick-add type choices, life-area section headings and other type-only contexts continue to use system defaults because they do not represent one specific record.
+
+`Model.validate()` sanitizes `iconAppearance` on every record: icon names must be in `itemIconNames`; colors must match `#RRGGBB`; only `hidden: true` is retained. Invalid/empty overrides are removed. A change to an existing record icon updates that record's `updatedAt` timestamp and goes through the normal local persistence/cloud queue so the existing timestamp-based merge can carry it to Arianet. `settings.itemAppearance` is normalized for the five active settings categories only. Old v1.14.0 settings may contain retired/legacy categories; the validator drops those category preferences while preserving all legacy records themselves. Workspace schema remains version 1. The optional per-record property naturally travels with the record through local save, JSON export/restore and the existing Arianet record merge; record icon edits also refresh `updatedAt` so timestamp-based cloud conflict ordering can detect them. No backend schema or cloud function change is needed.
+
+No new runtime dependency, icon package, external asset, storage key, Arianet backend change, reminder/Web Push change or sound-cache change was introduced. The application and service-worker versions are both 1.14.1.
+
+**Verification scope:** syntax and CSS checks; Model validation of valid/invalid record overrides; older v1.14.0 workspace normalization; type-default versus record-override precedence; icon removal with no empty row wrapper; editor picker open/search/selection/color/remove/reset/outside-click/Escape behavior; save/reopen persistence; and responsive layout. Live Arianet synchronization and physical PC/phone verification remain outstanding.
 
 ## 5. Local persistence, backups and offline operation
 
@@ -640,11 +679,11 @@ Separate:
 10. **Documentation stays lean:** this file remains the only living technical project guide and contains the release history. Update `README.md` alongside every release so its version and capability summary stay current. Do not create a new set of docs for every update.
 11. **Flexible optional item hierarchy:** use `parentId` for any parent-child relationship among Goal, Project, Task and Reference (displayed as Info Vault in the type menu); keep `relatedIds` for general links; preserve one canonical record per item. Do not silently detach children when changing a parent type to Inbox/legacy; warn before a type change that invalidates structural relationships.
 
-## 12. Known limitations at v1.14.0
+## 12. Known limitations at v1.14.1
 
 - The current Arianet `dispatch_due_life_reminders()` SQL function still reads the compatibility `due` / `scheduled` mirrors and is not yet `dates[]` / `dateId` aware. It supports the first deadline and first ordinary date per item for closed-browser Web Push; update and test the SQL function before relying on Web Push for additional date entries.
 - One large `index.html` contains the app; no modular build system. Existing records now open in read-only view mode and require an explicit Edit action or a click on the title/content area to enter edit mode; new records open in edit mode. The full-screen option expands the app dialog to the viewport but does not hide browser chrome or invoke the browser Fullscreen API.
-- Item icon customization is per item type, not per record. The selected SVG shape and optional custom color are workspace-level settings; per-record overrides remain deferred. Hiding a completion checkbox is supported only for completable item types and leaves the separate Complete/Reopen action available.
+- Item icons support system-wide defaults and per-record overrides. Settings defaults cover Task, Project, Goal, Reference and Item box only; legacy item types remain data-compatible but are not exposed as default-setting categories. Per-record overrides are stored on each item and synchronize through the existing record merge. Hiding a completion checkbox is supported only for completable types and leaves the separate Complete/Reopen action available.
 - Dashboard panels can be reordered but not resized; ordering is a single linear sequence that flows through the existing responsive two-column/one-column grid.
 - Hierarchy creation is context-driven through the universal Add item bar; there is not yet a general-purpose drag-and-drop or parent-selector UI for reparenting existing records. Each record has one structural `parentId`; multiple related records remain represented through `relatedIds`. Existing unambiguous Project → Task links are normalized automatically.
 - Goal, Project and Task progress counts all non-archived descendant Tasks through mixed-type branches. Completing a parent does not cascade completion to its children; progress is informational and does not automatically complete the parent record. Collapse/expand state is temporary and resets to expanded after a full reload.
@@ -668,7 +707,7 @@ Separate:
 
 ## 13. Product roadmap and future plans
 
-This is the agreed 12-batch product roadmap, including completed work and the remaining backlog. The v1.12.0 universal item-creation/flexible-hierarchy work is an extension of Batch 4, not a renumbering; v1.12.1 is a CSS-only hotfix. v1.13.0 completes Batches 5 and 6 together. v1.14.0 completes Batches 7 and 9 together at the user's request. **Batch 8 — staged rich text editor — is the next planned update.** Do not begin it until commissioned.
+This is the agreed 12-batch product roadmap, including completed work and the remaining backlog. The v1.12.0 universal item-creation/flexible-hierarchy work is an extension of Batch 4, not a renumbering; v1.12.1 is a CSS-only hotfix. v1.13.0 completes Batches 5 and 6 together. v1.14.0 completes Batches 7 and 9 together at the user's request; v1.14.1 redesigns Batch 9 with per-record overrides. **Batch 8 — staged rich text editor — is the next planned update.** Do not begin it until commissioned. v1.14.1 refines Batch 9 with per-record icon overrides and removes legacy categories from the defaults UI.
 
 | Batch | Scope | Status |
 |---|---|---|
@@ -680,7 +719,7 @@ This is the agreed 12-batch product roadmap, including completed work and the re
 | **6 — Unified sorting** | Shared sorting for Tasks, Projects, Goals and Info Vault: original order, updated/created date, title, deadline, scheduled date, priority and completion status. Preferences persist per type. | **Completed — v1.13.0** |
 | **7 — Item viewing experience** | Open existing items in a default viewing mode; enter editing from the title/content area or explicit Edit control; provide full-screen viewing/writing. New items start in edit mode. | **Completed — v1.14.0** |
 | **8 — Rich text editor** | Staged expansion of the structured document editor: links and formatting; checklists, quotes, highlights and dividers; tables, code blocks and toggle lists; then image/embedded-media support with a safe storage design. | Planned |
-| **9 — Item appearance** | Customizable default icon shape/color per item type; optional checkbox visibility while retaining another way to complete/reopen records. | **Completed — v1.14.0** |
+| **9 — Item appearance** | System-wide defaults for Task, Project, Goal, Reference and Item box; per-record icon/color overrides, searchable picker, preset/custom colors, remove/reset, optional checkbox visibility. | **Completed — v1.14.0; UX redesign v1.14.1** |
 | **10 — Welcome experience** | Custom/time-aware greeting, optional typing animation and opening jingle designed around browser autoplay restrictions and existing device-local sound preferences. | Planned |
 | **11 — Animated visual elements** | Subtle completion and deadline animations. Prefer CSS/SVG over GIF files and respect the shared Motion/reduced-motion systems. | Planned |
 | **12 — Embedded music player** | User-provided audio, looping playback, play/pause/skip, volume, minimized/expanded modes and a rotating vinyl-style interface. Keep music playback separate from the reminder alarm and interface sound controller. | Planned |
@@ -688,7 +727,7 @@ This is the agreed 12-batch product roadmap, including completed work and the re
 ### Deferred product extensions
 
 - Dashboard panel resizing and more advanced layout customization. Existing drag ordering is complete; resizing is not.
-- Per-record icon overrides beyond the per-type default icon settings completed in v1.14.0.
+- No additional per-record icon customization is deferred; v1.14.1 implements it. Further icon-library expansion remains optional and should reuse the bundled SVG map.
 - Further rich-editor capabilities beyond the staged Batch 8 scope.
 
 ### Separate infrastructure candidates
@@ -708,7 +747,7 @@ Do not implement other roadmap items until the user requests them. For large cha
 
 ## 14. Release history
 
-This history is reconstructed from the available source archives, release notes and project conversation. Where a feature detail is not preserved, do not invent it. The current source version is v1.14.0.
+This history is reconstructed from the available source archives, release notes and project conversation. Where a feature detail is not preserved, do not invent it. The current source version is v1.14.1.
 
 | Version | Recorded changes |
 |---|---|
@@ -753,6 +792,7 @@ This history is reconstructed from the available source archives, release notes 
 | **v1.13.1** | Hotfixed deletion-warning audio integration using the user-supplied `COMSE_02.before_deletion_negative_warning_popup.wav` at `sounds/COMSE_02.before_deletion_negative_warning_popup.wav`. The supplied asset was verified as mono 44.1 kHz PCM16 WAV, 0.424 seconds; its packaged SHA-256 matches the uploaded file. The warning URL now carries `?v=1.13.1`, and the service worker's independent on-demand sound cache was rotated from `sounds-v1` to `sounds-v2`, invalidating potentially stale same-filename responses. The centralized `LIFE_SOUND` controller remains authoritative and respects the device-local sound enable/volume settings; the warning gain was raised from 0.43 to 0.62, currentTime is only reset after media metadata is available, and load/play errors are logged rather than silently replaced with a generic click. Permanent record deletion and workspace reset now use non-blocking in-app confirmation dialogs; Life Area deletion already used one. All three play the warning when the confirmation opens, allowing the sound to load/play before confirmation instead of relying on a blocking native `window.confirm()`. Archive and backup restore remain excluded. No workspace schema, localStorage key, Arianet backend, SQL/Cron/webhook/Function, Web Push, reminder logic or runtime dependency changed. Updated `LIFE_APP_VERSION` and service-worker `APP_VERSION` together to 1.13.1. Static validation covered all eight inline JavaScript blocks, service-worker syntax, CSS/manifest parsing, exact uploaded-vs-packaged WAV hash, sound URL/version/cache alignment, event-to-asset mapping and destructive-flow ordering. The browser execution environment blocked local HTTP navigation, so interactive playback and deployed PWA cache verification remain outstanding; verify the sound on the deployed installation with Interface sounds enabled. |
 | **v1.13.2** | Fixed the deletion-warning playback path after the v1.13.1 hotfix still failed in the user's deployed app. Source inspection identified that `item.delete.warning` was the only event forced through a standalone HTMLAudio element; all other effects used Web Audio. `Sound.unlock()` resumes `AudioContext` but did not explicitly unlock the separate HTMLAudio player, and the previous VM test mocked `Audio.play()` rather than exercising a browser media pipeline. Removed the warning-specific HTMLAudio branch; the warning now loads through `fetch`, decodes through `decodeAudioData`, and plays through `AudioBufferSourceNode` and the existing per-sound gain, with the same `AudioContext` user-gesture unlock as other effects. `prepare()` now preloads all six registered sounds. HTMLAudio remains a fallback when Web Audio is unavailable or cannot load/decode/start the asset, and fallback is for the same sound rather than a generic click. Preserved sound enable/volume settings and the warning call sites for permanent record, Life Area and workspace-reset confirmation; Archive and backup restore remain excluded. Bumped the asset URL to `?v=1.13.2`, service-worker cache namespace to `sounds-v3`, and app/service-worker versions to 1.13.2. The exact user-supplied WAV remains bundled and SHA-256 verified. No workspace schema, storage key, Arianet, Web Push, reminder logic or runtime dependency changed. Tests: all eight inline JS blocks, service worker, CSS and manifest parsed; event mapping, warning call sites, asset path/hash and cache/version alignment checked. A real Chromium test with the actual WAV bytes exercised a real AudioContext resume, decodeAudioData and AudioBufferSourceNode start from a user click. The browser harness blocks local HTTP/file navigation, so full app/service-worker integration and audible physical-device playback remain outstanding. |
 | **v1.14.0** | Combined Batch 7 (Item viewing experience) and Batch 9 (Item appearance) at the user's request; Batch 8 remains the next planned update and will be developed in stages. Existing records now open in a read-only document view with a static property summary and rendered structured content. Clicking the title or description/content area enters edit mode and focuses the corresponding field; an explicit Edit button is also available. New records open directly in edit mode. View mode avoids constructing editable property controls/title/contenteditable and returns early from `saveRecordDraft()` / `flushDocumentSave()` so it cannot invoke the form parser on missing controls. Existing edit mode retains the original property chips, structured RichDocument adapter, autosave, Save & close and cloud queue. Added a Full screen control to the record dialog; it expands the dialog to the app viewport without the browser Fullscreen API, retains state while switching view/edit in the same session, and Escape exits full-screen before normal dialog close. Added workspace-level `settings.itemAppearance` for all stored item types, including preserved legacy types. The settings panel lets each type choose from the built-in SVG icon set, use the theme color or a custom six-digit hex color, and reset defaults. Shared `itemIcon()` now renders customized icons in item rows, editor identity, global navigation, life-area subsection navigation/pillars, quick-add type menus, empty states and type selectors. Completable types can hide their list checkbox; a distinct Complete/Reopen row action and the view-mode Mark complete/Reopen action remain available, using the existing completion status/timestamp/repeat/progress behavior. Inbox/Recurring/Interest do not expose irrelevant completion-checkbox settings. `Model.fresh()` and `Model.validate()` add and normalize optional `settings.itemAppearance`; older schema-v1 workspaces/backups receive safe defaults. Settings use existing workspace persistence, JSON backup and Arianet synchronization. No schema-version bump, storage-key change, Arianet backend/Web Push/reminder change or new runtime dependency. Updated `LIFE_APP_VERSION` and service-worker `APP_VERSION` together to 1.14.0; `sounds-v3` remains unchanged because no audio asset changed. Tests: all eight inline JavaScript blocks passed Node syntax checks; service-worker syntax passed; CSS and manifest parsed; ZIP integrity checked. A synthetic headless Chromium interaction fixture using `page.set_content`, a test-only base-URL rewrite and localStorage shim verified existing-record view mode, title/content click-to-edit, explicit Edit from both the record view and item hierarchy detail, new-record edit mode, Save & close persistence of title and structured document, explicit close, full-screen toggle and Escape, full-screen state preservation while entering edit mode, per-type icon shape/color, theme-color/custom-color switch, checkbox hiding, alternate Complete/Reopen actions in rows and view mode, completion status transitions, `Model.load()` settings persistence, legacy schema-v1 validation defaults, icon-path coverage, and no horizontal overflow at 390px including the mobile full-screen editor. No browser runtime errors were observed. The browser test did not register the service worker or connect to live Arianet; deployed PWA, live sync and physical PC/phone verification remain outstanding. |
+| **v1.14.1** | Redesigned Batch 9 appearance UX. Settings now expose system-wide defaults for Task, Project, Goal, Reference and Item box only; legacy types remain data-compatible but disappear from the settings panel. Added a clickable icon control beside each record title in view and edit modes. The searchable contextual picker covers all 55 bundled SVG symbols, preset colors, a custom color input, Remove icon and Use type default. Per-record `iconAppearance` overrides take precedence over type defaults and are sanitized by `Model.validate()`; optional fields are stored on the canonical record and therefore travel through JSON backups and existing Arianet record sync. Hidden icons omit the row icon wrapper so titles shift left without a blank slot; an Add icon action in the kicker allows restoring a removed/default-hidden icon. Existing type-level checkbox visibility and Complete/Reopen actions remain unchanged. Workspace schema stays v1; no backend, storage-key, reminder, Web Push, sound or dependency changes. `LIFE_APP_VERSION` and service-worker `APP_VERSION` updated together to 1.14.1. Tests: all eight inline scripts, service worker, CSS, manifest and ZIP integrity; Chromium tests for picker, search, preset/custom/default colors, remove/reset, record/default precedence, validation, backup compatibility, persistence and responsive behavior. Live Arianet and physical-device verification remain outstanding. |
 
 ## 15. How a new AI agent should resume work
 
