@@ -1,6 +1,6 @@
 # Life — Personal Workspace
 
-**Current application version: 1.11.1**  
+**Current application version: 1.12.0**  
 **Application type:** Single-file HTML/CSS/JavaScript Progressive Web App (PWA)  
 **Hosting:** The project's existing GitHub Pages repository  
 **Cloud backend:** Optional Arianet BaaS
@@ -16,8 +16,9 @@ Life is a local-first personal workspace for organizing life areas, goals, proje
 
 - Dashboard, Inbox and Calendar.
 - Life areas with independently configurable visibility for Goals, Projects, Tasks and Info Vault.
-- Optional Goal → Project → Task hierarchy, with unlimited nested subtasks on Tasks.
-- Collapsible nested task trees, editor-only subtask creation, and automatic task-based progress for Goals, Projects and Tasks with subtasks.
+- Flexible, unlimited Goal / Project / Task / Reference (Info Vault) hierarchy: any of these four item types can contain any other, including another item of the same type. Standalone records remain supported.
+- One universal Add item bar across Life Areas, global item sections, item detail pages and the record editor. The user chooses Goal, Project, Task or Info Vault (the Reference record type) after entering a title.
+- Mixed-type collapsible hierarchy trees, independent completion, and automatic task-based progress for Goals, Projects and Tasks with descendant Tasks.
 - Four main record sections: Tasks, Projects, Goals and Info Vault (references).
 - Repeat-enabled Tasks, Projects, Goals and Info Vault references; recurrence advances a selected date entry on the same record.
 - Unified multi-date scheduling for all item types, with one date/time editor and per-date deadline flags. Five-minute time choices are available without splitting an item into duplicate records.
@@ -27,6 +28,29 @@ Life is a local-first personal workspace for organizing life areas, goals, proje
 - JSON workspace export and restore.
 - Optional Arianet account sign-in and cross-device workspace synchronization.
 - Device-local Light/Dark themes, accent colors, motion settings and interface-sound controls.
+
+## Development roadmap
+
+This is the agreed product backlog. Completed batches remain documented so a new development chat can recover the decisions without relying on earlier conversations. The current v1.12.0 release completes Batch 4, including the later-requested universal item creation extension. Batch 5 is next; do not start it until commissioned.
+
+| Batch | Scope | Status |
+|---|---|---|
+| **1 — Quick fixes** | Live Clock same-time overlap; restore mobile Task Delete action. | **Completed — v1.10.1** |
+| **2 — Manual arrangement** | Drag-and-drop life-area ordering and dashboard-panel ordering; resizing deferred. | **Completed — v1.10.2** |
+| **3 — Date/time experience** | Unified Dates entries and deadline flags; five-minute desktop time selection and no-specific-time option. | **Completed — v1.10.3; hotfix v1.10.4** |
+| **4 — Hierarchical architecture** | Goal / Project / Task relationships, unlimited nested subtasks, independent completion, collapsible trees, automatic progress, universal item-type creation, mixed-type nesting. | **Completed — v1.11.0, v1.11.1 and v1.12.0** |
+| **5 — Safe deletion** | Undo popup after deletion; restore deleted parent records and their entire nested hierarchy safely. | **Next planned batch** |
+| **6 — Unified sorting** | Consistent sorting for Tasks, Projects, Goals and Info Vault, with relevant options such as custom order, priority, creation date, deadline, scheduled date, title and status. | Planned |
+| **7 — Item viewing experience** | Default viewing mode, deliberate entry into editing mode from the content area or explicit Edit control, and full-screen viewing/writing. | Planned |
+| **8 — Rich text editor** | Staged expansion: links and richer formatting; checklists, quotes, highlights and dividers; tables, code blocks and toggle lists; then images/embedded media with a safe storage design. | Planned |
+| **9 — Item appearance** | Customizable default icons (shape and color) per item type; optional checkbox visibility while retaining another completion action. | Planned |
+| **10 — Welcome experience** | Custom/time-aware greeting, optional typing animation and opening jingle designed around browser audio permissions and existing sound preferences. | Planned |
+| **11 — Animated visual elements** | Subtle completion and deadline animations, preferably CSS/SVG rather than GIF files, respecting reduced-motion preferences. | Planned |
+| **12 — Embedded music player** | User-provided audio, looping playback, volume and playback controls, compact/expanded modes and a rotating vinyl-style interface. | Planned |
+
+**Deferred extensions:** dashboard-panel resizing and more advanced dashboard customization; per-record icon overrides beyond per-type defaults; further rich-editor capabilities beyond the staged Batch 8 scope. The existing dashboard drag ordering is complete and must not be confused with resizing.
+
+**Separate infrastructure candidates (not approved for automatic implementation):** improve Arianet wake/retry behavior after verifying provider `Retry-After` guidance; private file attachments using Arianet Storage; consider realtime sync only if polling proves inadequate and the provider is accessible; add focused automated regression checks where they materially reduce risk. Existing Web Push infrastructure is complete and should remain untouched unless a task specifically requires an app-side compatibility change.
 
 ## v1.8.0 capabilities
 
@@ -74,6 +98,17 @@ Life is a local-first personal workspace for organizing life areas, goals, proje
 - Updated the live-timeline track selectors to use the dedicated class on desktop and mobile. The main Calendar live view, mini calendar, Next on your calendar list, and reminder engine are otherwise unchanged.
 - No workspace data, schema, local-storage key, Arianet synchronization, or reminder-delivery behavior changed.
 
+## v1.12.0 capabilities
+
+- Replaced type-specific quick-add controls with one universal **Add an item… / Add item** bar. After entering a title, the user chooses Goal, Project, Task or Info Vault (the Reference record type) from a contextual menu.
+- Integrated the same universal bar into Life Area overview pages, Life Area subsections, global Goals / Projects / Tasks / Info Vault pages, individual item hierarchy pages and the record editor. The old single-type top-right Add action on Life Area overview pages is removed.
+- Generalized structural parent-child relationships: any Goal, Project, Task or Info Vault (the Reference record type) may contain any other of those four types, including same-type nesting such as Goal → Goal and Project → Project. Standalone records remain supported. Inbox and legacy record types remain outside the universal hierarchy picker.
+- Child records created inside an item receive `parentId` and inherit the parent's life-area context through its ancestors. Area-level additions receive the current area's `areaIds`. Records remain canonical; contextual views render the same record without duplication.
+- Goal, Project, Task and Reference (shown as Info Vault in the type menu) detail pages display mixed-type child hierarchies. Global and Life Area type sections render matching-type roots with their descendant trees. Collapse controls appear for any item with visible child items.
+- Reused the existing task-progress index so Goals, Projects and Tasks calculate progress from descendant Tasks even when other item types appear between them in the hierarchy. A Task added directly under a Task remains date-less by default, preserving the previous subtask behavior; ordinary new Tasks retain the existing today-date default.
+- The universal Add control is a non-form control group inside the record editor, avoiding invalid nested forms. An unfinished title in the Add item field prevents Save & close / close / navigation from silently discarding it; the user must choose a type or clear the field.
+- Workspace schema remains version 1. `parentId` and `relatedIds` retain separate meanings. No Arianet table, RLS policy, SQL function, Web Push dispatcher, cloud merge format, local-storage key or runtime dependency changed. `LIFE_APP_VERSION` and service-worker `APP_VERSION` are both 1.12.0.
+
 ## Design and deployment principles
 
 - **Local-first:** save on the device first; cloud synchronization is optional.
@@ -84,7 +119,7 @@ Life is a local-first personal workspace for organizing life areas, goals, proje
 
 There is no npm install, build command or third-party JavaScript CDN requirement. `index.html` is both the application source and the served page. `service-worker.js` controls application-shell caching and update prompts.
 
-For each release, start from the latest complete repository, replace only the files supplied for that release at their existing paths, and commit them to the existing main branch. The release package includes the modified application files plus an updated `README.md` and `docs/PROJECT_GUIDE.md`. Do not upload personal workspace exports, credentials, backups or unrelated files.
+For each release, start from the latest complete repository, replace only the files supplied for that release at their existing paths, and commit them to the existing main branch. The release package includes the modified application files, updated `README.md` and `docs/PROJECT_GUIDE.md`, and the permanent `AGENTS.md` development rules. Include only files actually changed or required for the release. Do not upload personal workspace exports, credentials, backups or unrelated files.
 
 Keep the application version marker in `index.html` and `APP_VERSION` in `service-worker.js` aligned when the application shell changes. Do not bump versions or touch unrelated files for documentation-only or non-versioned changes.
 

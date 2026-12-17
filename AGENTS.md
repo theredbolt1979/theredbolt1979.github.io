@@ -1,65 +1,44 @@
-# Instructions for AI agents working on Life
+# Life — Permanent AI Development Rules
 
-Read `docs/PROJECT_GUIDE.md` before changing code. It is the living project handoff and contains the current verified architecture, data model, integration details, release history and limitations.
+Read `README.md` and `docs/PROJECT_GUIDE.md` before planning or changing the application. Then inspect the newest complete repository ZIP and actual source files. The source is authoritative for implementation; the Project Guide is the durable record of product intent, architecture, constraints, roadmap and release history.
 
-## Source of truth
+## Preserve the existing architecture
 
-1. The newest complete source package or current repository contents are authoritative for implementation details.
-2. The Project Guide is authoritative for project intent, user decisions, constraints and historical context, but must be corrected if the actual source has changed.
-3. If source and documentation disagree, inspect the source, explain the discrepancy, and update the Project Guide as part of the release.
-4. Do not rely on old conversation summaries or filenames instead of inspecting the current package.
+- Life is a static, vanilla HTML/CSS/JavaScript PWA. `index.html` contains the complete application, embedded CSS and inline JavaScript. `service-worker.js` owns the PWA shell cache, update activation and notification routing.
+- Do not rebuild the app, introduce a framework, split files into modules, add npm/build tooling or load third-party scripts/CDNs unless the user explicitly approves an architectural proposal.
+- Preserve the one-repository, manual GitHub Pages deployment workflow.
+- Keep local-first persistence. Local save must not depend on Arianet being reachable.
+- Workspace schema is version 1. Do not change schema versions, storage keys, cloud table shape or merge semantics without a migration and compatibility plan.
 
-## Product and workflow rules
+## Protect canonical data and relationships
 
-- This is an existing personal application. Do not rebuild it from scratch or migrate frameworks without an explicit user-approved reason.
-- Preserve the current vanilla HTML/CSS/JavaScript PWA and its single-file `index.html` architecture for routine work.
-- Keep local-first/offline behavior. Save locally before attempting cloud synchronization.
-- Desktop and mobile are two presentations of the same PWA; do not create separate feature implementations unless required.
-- The user prefers one main GitHub repository and manual ZIP/file uploads. Do not create extra repositories or introduce a multi-repository workflow for routine testing.
-- Batch related small/medium improvements into coherent releases. Before a large or risky change, give a concise plan and identify dependencies and risks. Do not ask the user to approve details they have already approved.
-- Prefer simple, low-maintenance services that can be reached reliably from the user's operating environment. Verify provider accessibility and pricing before introducing another external service.
-- Keep explanations practical, plain-language and concise.
+- `Model` is the authority for workspace validation, normalization, record creation, dates, recurrence, relationships and persistence. Reuse it instead of implementing parallel data rules in the UI.
+- Areas and items are canonical records stored once. Views may project the same record into multiple contexts; do not duplicate records to simulate hierarchy or categorization.
+- `areaIds` links records to Life Areas. `relatedIds` represents general record associations. `parentId` is the separate optional structural parent link.
+- As of v1.12.0, the only active hierarchy types are Goal (`goal`), Project (`project`), Task (`task`) and Reference (`reference`). Any of those four can contain any other, including same-type nesting. Standalone records remain valid. Inbox and legacy types remain outside the universal hierarchy picker. Preserve invalid/self/cycle validation and do not silently discard records.
+- The universal Add item bar is the shared contextual creation interface on Life Areas, global item sections, item detail pages and the record editor. Keep its type choices, parent context, area inheritance, keyboard behavior and unfinished-draft protection consistent across surfaces.
+- Parent deletion must not cascade-delete children. Preserve/promote children under the existing behavior until the Undo deletion batch is explicitly implemented.
+- Preserve old workspace exports and legacy records. Export a JSON backup before changes that could affect workspace data.
 
-## Data safety
+## Preserve existing subsystems
 
-- Never reset, overwrite, migrate destructively, or silently discard user workspace data.
-- Do not use personal workspace data as an automated test fixture. Use synthetic data.
-- Preserve workspace schema compatibility. New fields should be optional and have safe defaults where practical.
-- Do not change the localStorage key, workspace schema version, Arianet table, RLS policy, cloud merge rules or deployment path casually.
-- Recommend a JSON export before changes involving persistence, synchronization, import/restore or record relationships.
-- Never commit workspace JSON exports or secrets.
-- Never put Arianet Service Keys or Secret Keys in browser code. Use only a Publishable Key or Anon Key with the existing RLS policy.
+- Dates use the canonical `dates[]` field and local wall-clock values. Keep `due` / `scheduled` compatibility mirrors and legacy normalization intact.
+- Reminders, browser alarms, NotificationDelivery and Web Push are separate from the display-only Live Clock. Do not rebuild or casually change Arianet Cron, SQL dispatcher, webhook, Function, VAPID configuration or reminder delivery.
+- Cloud synchronization uses the existing Arianet Auth/REST client, local-first save path, polling and timestamp/tombstone merge. Never put Service Keys, Secret Keys, passwords or tokens in browser code or repository files; only the configured Publishable/Anon key may be used client-side with RLS enabled.
+- Use `globalThis.LIFE_MOTION` for interface motion and `globalThis.LIFE_SOUND` for interface sound feedback. Keep the reminder alarm audio independent.
+- Rich documents use the existing `RichDocument` structured JSON adapter and native `contenteditable`; do not assume Tiptap or other packages exist.
 
-## Architecture guardrails
+## Testing and honest reporting
 
-- `index.html` contains the inline CSS and application JavaScript, including Model, ReminderEngine, RichDocument, cloud synchronization and UI rendering. It is not a generated file in the current repository; it is the source and deployed app.
-- Interface sound effects use the centralized `globalThis.LIFE_SOUND.play(eventName, fallbackCategory)` registry and bundled `/sounds/` assets. Do not add ad-hoc audio players. Keep interface sounds device-local and separate from the existing reminder-alarm audio controller and `alarmSound` setting.
-- The sound asset map in `index.html` must match the exact, case-sensitive filenames in `/sounds/` (currently the seven original `COMSE_*` filenames, including punctuation and the `defalut` spelling). Keep `urlFor()` URL-encoding filenames, and update the service-worker cache path only if the `/sounds/` directory structure changes.
-- `service-worker.js` caches the application shell, not workspace data.
-- No build system, package manifest, npm dependency or automated test suite is included in the current repository.
-- Avoid new runtime dependencies and CDNs. Keep the PWA usable when offline after the shell has been cached.
-- Protect reminders, recurrence, rich-document autosave, cloud merge behavior, export/restore, and responsive life-area columns during unrelated work.
-- Treat the old Windows desktop integration as legacy compatibility code only. The current GitHub Pages ZIP does not contain the old Python desktop service, launchers or background-agent package. Do not claim those components are part of the current deployment.
+- There is no configured automated test suite or CI pipeline. Run targeted checks for the changed code: extract and `node --check` all inline scripts, check `service-worker.js`, parse CSS and the manifest when present, inspect ZIP integrity, and run synthetic Model/merge tests where useful.
+- Use browser interaction tests when available, especially for record-editor save/close, contextual Add, hierarchy, dates, responsive layout and service-worker-sensitive changes.
+- Clearly separate static checks, synthetic browser tests, live Arianet tests and physical PC/phone tests. Never claim a live service or physical device was tested when it was not.
+- Keep changes minimal and regression-focused. Do not silently change unrelated UI or product behavior.
 
-## Required workflow for each release
+## Release and documentation workflow
 
-1. Inspect the complete latest repository ZIP/source, identify the actual version, and read the relevant code paths.
-2. Summarize the intended behavior, affected components, data impact and risks. For multi-feature batches, group related work and identify dependencies.
-3. Implement the smallest coherent change; avoid unrelated refactors.
-4. Run checks that are possible in the environment: JavaScript syntax, manifest JSON, archive integrity, targeted logic tests and any available browser checks. Do not claim tests that were not run.
-5. State what was tested in the development environment and what still requires the user's real PC/phone/browser.
-6. Update **both `README.md` and `docs/PROJECT_GUIDE.md` after every release**. Keep the README concise and user-facing (current version and a short summary of the release); update the Project Guide with the verified architecture/behavior changes, relevant testing notes and a concise release-history entry. Do not create additional documentation files for routine releases.
-7. Update `AGENTS.md` only when permanent development rules or workflow instructions genuinely change. Do not modify unrelated files or bump versions merely to make more files appear updated.
-8. Package one complete, clearly named ZIP when requested, and provide exact manual GitHub upload/commit instructions.
-9. Keep `globalThis.LIFE_APP_VERSION` in `index.html` and `APP_VERSION` in `service-worker.js` aligned for application-shell releases. Do not bump either for documentation-only changes.
-10. Never provide an unverified download path or claim successful live Arianet/real-device testing unless it actually occurred.
-
-## GitHub update workflow
-
-The user maintains one main repository. Start from the latest repository ZIP or latest repository contents, not an old local ZIP. Replace only the exact files supplied by the release, upload them to their existing repository paths, and commit to the main branch. Do not upload `.bak` files, local workspace exports, credentials or unrelated files.
-
-## Documentation cadence
-
-- Initial foundation: `README.md`, `AGENTS.md`, and `docs/PROJECT_GUIDE.md`.
-- Every future release: update the single living `docs/PROJECT_GUIDE.md` and its embedded release history.
-- No separate handoff document, architecture document, roadmap document or per-feature document is required unless the user explicitly asks for one or the project becomes too large for the consolidated guide.
+- Update `LIFE_APP_VERSION` in `index.html` and `APP_VERSION` in `service-worker.js` together for application-shell releases.
+- Every release must update `README.md` and the same `docs/PROJECT_GUIDE.md`, including the current version, implemented features, testing evidence, known limitations, release-history entry and the complete 12-batch product roadmap. Keep the next planned batch explicit. Do not create a new documentation file for each release.
+- Include this `AGENTS.md` in the handoff/release package when the repository contains it. Package only files actually modified or needed for the release; never include personal workspace data, credentials or backups.
+- The agreed roadmap is: Batch 1 Quick fixes (complete); Batch 2 Manual arrangement (complete); Batch 3 Date/time experience (complete); Batch 4 Hierarchical architecture including universal item creation (complete); Batch 5 Undo deletion (next); Batch 6 Unified sorting; Batch 7 Item viewing/editing modes and fullscreen; Batch 8 staged rich text editor; Batch 9 item icons and checkbox settings; Batch 10 welcome greeting/jingle; Batch 11 animated visual elements; Batch 12 embedded music player. Dashboard resizing, per-record icon overrides and additional editor capabilities remain deferred extensions.
+- Do not implement future batches until the user commissions them. Batch work should be coherent, tested and documented before proceeding.
