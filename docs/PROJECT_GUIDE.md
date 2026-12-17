@@ -5,7 +5,7 @@
 | Field | Current verified position |
 |---|---|
 | Application | Life — Personal Workspace |
-| Application version | **1.11.1** |
+| Application version | **1.12.0** |
 | Documentation baseline | Initial consolidated guide for v1.6.0 |
 | App type | Static, vanilla HTML/CSS/JavaScript PWA |
 | Main entry/source | `index.html` |
@@ -21,7 +21,7 @@
 
 Life is an existing personal life-management application. Continue it incrementally; do not rebuild it, split it into a framework, or replace its storage model merely for stylistic reasons.
 
-**Source authority:** the newest complete repository ZIP and actual source files determine what is implemented. This guide records the product intent, architecture and verified v1.11.1 behavior. If a later source package differs, inspect the difference and update this guide rather than blindly trusting old notes.
+**Source authority:** the newest complete repository ZIP and actual source files determine what is implemented. This guide records the product intent, architecture and verified v1.12.0 behavior. If a later source package differs, inspect the difference and update this guide rather than blindly trusting old notes.
 
 The user wants:
 
@@ -103,7 +103,7 @@ The Calendar uses the canonical `Model.calendar(db)` projection for timed and da
 
 ### 3.2 Important internal modules
 
-- **`Model`**: central data rules and storage. Treat this as the canonical workspace model. It also normalizes optional item `parentId` relationships, indexes children, traverses descendants and calculates automatic Project progress.
+- **`Model`**: central data rules and storage. Treat this as the canonical workspace model. It validates flexible `parentId` relationships among Goals, Projects, Tasks and References, indexes children, traverses descendants and calculates task-based progress. It also normalizes optional item `parentId` relationships, indexes children, traverses descendants and calculates automatic Project progress.
 - **`ReminderEngine`**: computes reminder jobs from record dates and reminder anchors.
 - **`NotificationDelivery`**: displays best-effort system notifications when browser permission is granted.
 - **Browser alarm controller**: manages pending alarm entries, dialog acknowledgement and repeating sound.
@@ -201,7 +201,7 @@ Common item fields include `id`, `type`, `title`, `areaIds`, `relatedIds`, `pare
 
 - `areaIds` links an item to one or more life areas.
 - `relatedIds` links records to other records for general association.
-- `parentId` optionally identifies one structural parent: Goal → Project, Project → Task, or Task → Task (subtask). It is separate from `relatedIds` and does not create another record copy.
+- `parentId` optionally identifies one structural parent. As of v1.12.0, any Goal, Project, Task or Reference (displayed as Info Vault in the type menu) may be the parent or child of any other of those four types, including same-type nesting. It is separate from `relatedIds` and does not create another record copy.
 - Views derive context from these relationships; they should not create duplicate copies of records.
 
 ### 4.4 Record dates and recurrence — v1.10.3
@@ -315,6 +315,23 @@ Task-tree presentation and progress were refined without changing the `parentId`
 - Adding a subtask updates the open editor's direct-subtask count and automatic progress immediately. The normal local-first persistence path stores the new child record; its `dates` array is empty so a subtask does not receive the default date assigned to a newly created standalone Task. The UI computes a bottom-up descendant-task progress index once per workspace snapshot and caches it by the current workspace object, avoiding repeated full descendant scans for each rendered Task/Project/Goal row.
 
 No new workspace fields, local-storage keys, schema migration, Arianet backend change, Web Push change or runtime dependency is introduced.
+
+### 4.12 Universal item creation and flexible mixed-type hierarchy — v1.12.0
+
+The v1.11.0/v1.11.1 hierarchy was initially constrained to Goal → Project → Task → nested Task. v1.12.0 removes that type restriction while retaining the same optional `parentId` field and canonical `db.items` records:
+
+- The four hierarchy types are exactly `goal`, `project`, `task` and `reference` (Info Vault). Any of these four may contain any other, including Goal → Goal, Project → Project, Goal → Task, Task → Reference and Reference → Task. A record still has at most one structural parent; `relatedIds` remains the separate many-to-many/general association mechanism.
+- Inbox and legacy item types are not offered in the universal hierarchy picker and cannot be used as structural parents/children. Their existing records and backup compatibility remain unchanged. Changing a hierarchical record to a non-hierarchical type warns before the existing parent/children are detached.
+- `Model.hierarchyTypes` is the authoritative list. `Model.canParent(parentType, childType)` accepts a relationship only when both types are in that list. `Model.normalizeItemHierarchy()` continues to remove missing, self, unsupported and cyclic parent links without deleting records. The legacy Task → unambiguous single-Project `relatedIds` promotion remains in place.
+- One universal Add item control accepts a title, then opens a contextual menu for Goal, Project, Task or Reference (displayed as Info Vault in the type menu). Selecting a type creates the canonical record immediately through `Model.make()` and the existing local-first `change()` / `persist()` path. The menu opens from the Add item button or Enter, closes from Escape/outside click, and returns focus to the title input after successful creation.
+- The same control is rendered on Life Area overview pages, Life Area Goals/Projects/Tasks/Info Vault subsection pages, global Goals/Projects/Tasks/Info Vault pages, individual item hierarchy pages, and the record editor. The previous single-type top-right Add action on a Life Area overview is replaced by the universal bar.
+- An addition from a Life Area receives that area's `areaIds`. An addition from an individual item receives its `parentId` and inherits the parent's life-area associations from the parent and its ancestors. Existing parent-child relationships are not duplicated into `relatedIds`.
+- Item detail pages show mixed-type direct children and their nested descendants. Type-specific global and Life Area sections show roots of their own type with any descendant item types beneath them. The same canonical record can therefore appear in more than one contextual view without creating copies.
+- Collapse/expand controls are shown for any hierarchy item with visible child items, not only Tasks. Each control hides/restores the full descendant subtree. Collapse state remains temporary in-memory UI state and resets after a full reload.
+- The existing bottom-up progress index continues to count all active, non-archived descendant Tasks through mixed-type branches. Goals and Projects show task-based progress; Tasks show it when they have descendant Tasks. References do not display a progress percentage. A Task created directly under another Task receives `dates: []`, preserving the old subtask no-default-date behavior; Tasks created in other contexts retain the normal today-date default.
+- The universal Add control inside the record editor is a `div`-based control group, not a nested HTML form. The quick-add title input has no duplicate `name=title`, and its input events do not mark the parent document dirty. If the editor's Add item field contains an unfinished title, close/save/navigation is blocked with a prompt to choose an item type or clear the field, preventing silent loss.
+
+Workspace schema remains version 1. The existing local-first persistence, JSON export/restore, cloud record merge and Arianet sync path carry `parentId` unchanged. No Arianet table, RLS policy, SQL function, Web Push dispatcher, reminder format, storage key, migration or runtime dependency changed. `LIFE_APP_VERSION` and service-worker `APP_VERSION` are both 1.12.0.
 
 ## 5. Local persistence, backups and offline operation
 
@@ -493,6 +510,8 @@ For every code release:
 6. Open Life on PC and phone. Use the in-app **Update now** prompt when it appears; otherwise reload/reopen the PWA after deployment.
 7. Confirm data remains present, and run the release-specific desktop/mobile checks.
 
+Every application release package must also contain the updated `README.md` and this same `docs/PROJECT_GUIDE.md`. Keep the complete 12-batch product roadmap in both documents, including completed batches, the next planned batch and deferred extensions. Include the root `AGENTS.md` permanent development rules in the handoff package; change it only when permanent engineering rules change. Package only the application files actually modified plus these required handoff documents.
+
 The repository/repository name has changed during the project. Do not hardcode a historical GitHub URL or assume a repository name from old notes. Use the user's current main repository and its current GitHub Pages Settings URL.
 
 For application-shell changes, keep these version markers aligned:
@@ -582,16 +601,16 @@ Separate:
 8. **Database and files remain separate:** future attachments should use object storage and store file references in workspace records.
 9. **Optional server-side Web Push:** registered PWA installations receive server-dispatched reminders through Arianet; the existing page-based reminder engine remains intact.
 10. **Documentation stays lean:** this file remains the only living technical project guide and contains the release history. Update `README.md` alongside every release so its version and capability summary stay current. Do not create a new set of docs for every update.
-11. **Optional item hierarchy:** use `parentId` for Goal → Project → Task → nested Task relationships, keep `relatedIds` for general links, and preserve one canonical record per item.
+11. **Flexible optional item hierarchy:** use `parentId` for any parent-child relationship among Goal, Project, Task and Reference (displayed as Info Vault in the type menu); keep `relatedIds` for general links; preserve one canonical record per item. Do not silently detach children when changing a parent type to Inbox/legacy; warn before a type change that invalidates structural relationships.
 
-## 12. Known limitations at v1.11.1
+## 12. Known limitations at v1.12.0
 
 - The current Arianet `dispatch_due_life_reminders()` SQL function still reads the compatibility `due` / `scheduled` mirrors and is not yet `dates[]` / `dateId` aware. It supports the first deadline and first ordinary date per item for closed-browser Web Push; update and test the SQL function before relying on Web Push for additional date entries.
 - One large `index.html` contains the app; no modular build system.
 - Dashboard panels can be reordered but not resized; ordering is a single linear sequence that flows through the existing responsive two-column/one-column grid.
-- Hierarchy creation is context-driven; there is not yet a general-purpose drag-and-drop or parent-selector UI for reparenting existing records. Existing unambiguous Project → Task links are normalized automatically.
-- Goal, Project and Task progress counts all non-archived descendant Tasks, including nested subtasks. Completing a parent does not cascade completion to its children; progress is informational and does not automatically complete the parent record. Collapse/expand state is temporary and resets to expanded after a full reload.
-- Deleting a parent preserves/promotes direct children, but there is not yet an Undo deletion workflow; that remains the next planned batch.
+- Hierarchy creation is context-driven through the universal Add item bar; there is not yet a general-purpose drag-and-drop or parent-selector UI for reparenting existing records. Each record has one structural `parentId`; multiple related records remain represented through `relatedIds`. Existing unambiguous Project → Task links are normalized automatically.
+- Goal, Project and Task progress counts all non-archived descendant Tasks through mixed-type branches. Completing a parent does not cascade completion to its children; progress is informational and does not automatically complete the parent record. Collapse/expand state is temporary and resets to expanded after a full reload.
+- Deleting a parent preserves/promotes direct children, but there is not yet an Undo deletion workflow; that remains the next planned batch (Batch 5).
 - No automated test suite or CI pipeline in the supplied repository.
 - Browser workspace data is local to each browser/device unless cloud sync is configured.
 - Cloud sync uses polling and a pragmatic timestamp/tombstone merge, not realtime subscriptions or CRDTs.
@@ -608,16 +627,41 @@ Separate:
 - The Info Vault's current completion model supports active/open and completed references; archived references continue to use the existing archive/restore flow.
 - The live clock only positions entries with an explicit valid time; date-only entries are intentionally omitted from the time axis rather than assigned an arbitrary hour. Its event set refreshes every 60 seconds, while the clock position and labels update every second. Entries with identical timestamps are stacked vertically; very dense same-time clusters can still occupy a large portion of the fixed-height timeline.
 
-## 13. Roadmap — not yet implemented
+## 13. Product roadmap and future plans
 
-These are candidates, not promises or approved work:
+This is the agreed 12-batch product roadmap, including completed work and the remaining backlog. The v1.12.0 universal item-creation/flexible-hierarchy work is an extension of Batch 4, not a renumbering. **Batch 5 is the next planned update.** Do not begin future batches until the user commissions them.
 
-1. Improve Arianet wake/retry behavior, including respectful handling of `Retry-After`, after verifying provider behavior.
-2. Add optional private file attachments using Arianet Storage (images/PDFs), with file metadata references in workspace records and upload/download progress.
-3. Consider Arianet Realtime or another lightweight sync improvement only if the current polling model proves inadequate and the service is accessible.
-4. **Implemented in v1.10.0:** server-side scheduling + Web Push for registered devices, while retaining the current reminder engine/data format.
-5. **Implemented in v1.11.0–v1.11.1:** optional Goal → Project → Task hierarchy, unlimited nested subtasks, contextual child creation, collapsible task trees, editor-only subtask creation and automatic Goal/Project/Task progress.
-6. Add stronger automated regression checks only where they materially reduce risk; avoid a large tooling migration for its own sake.
+| Batch | Scope | Status |
+|---|---|---|
+| **1 — Quick fixes** | Fix same-time Live Clock overlap; restore the mobile Task Delete action. | **Completed — v1.10.1** |
+| **2 — Manual arrangement** | Drag-and-drop ordering for Life Areas and dashboard panels. Dashboard resizing deferred. | **Completed — v1.10.2** |
+| **3 — Date/time experience** | Unified Dates entries and deadline flags; five-minute desktop time choices and no-specific-time option. | **Completed — v1.10.3; hotfix v1.10.4** |
+| **4 — Hierarchical architecture** | Goal/Project/Task hierarchy, unlimited nested subtasks, independent completion, collapsible mixed-type trees, automatic Goal/Project/Task progress, universal Add item bar and any-to-any nesting among Goal/Project/Task/Reference. | **Completed — v1.11.0, v1.11.1 and v1.12.0** |
+| **5 — Safe deletion** | Undo popup after deleting an item; restore the full nested hierarchy, relationships and original parent context safely. | **Next planned batch** |
+| **6 — Unified sorting** | Consistent sorting for Tasks, Projects, Goals and Info Vault. Candidate options include custom order, priority, creation date, deadline, scheduled date, alphabetical order and completion status, applied where meaningful. | Planned |
+| **7 — Item viewing experience** | Open items in a default viewing mode; enter editing mode from the content area or explicit Edit control; provide a full-screen viewing/writing option. Avoid making the entire screen accidentally editable. | Planned |
+| **8 — Rich text editor** | Staged expansion of the structured document editor: links and formatting; checklists, quotes, highlights and dividers; tables, code blocks and toggle lists; then image/embedded-media support with a safe storage design. | Planned |
+| **9 — Item appearance** | Customizable default icon shape/color per item type; optional checkbox visibility while retaining another way to complete/reopen records. | Planned |
+| **10 — Welcome experience** | Custom/time-aware greeting, optional typing animation and opening jingle designed around browser autoplay restrictions and existing device-local sound preferences. | Planned |
+| **11 — Animated visual elements** | Subtle completion and deadline animations. Prefer CSS/SVG over GIF files and respect the shared Motion/reduced-motion systems. | Planned |
+| **12 — Embedded music player** | User-provided audio, looping playback, play/pause/skip, volume, minimized/expanded modes and a rotating vinyl-style interface. Keep music playback separate from the reminder alarm and interface sound controller. | Planned |
+
+### Deferred product extensions
+
+- Dashboard panel resizing and more advanced layout customization. Existing drag ordering is complete; resizing is not.
+- Per-record icon overrides beyond the planned per-type default icon settings in Batch 9.
+- Further rich-editor capabilities beyond the staged Batch 8 scope.
+
+### Separate infrastructure candidates
+
+These remain candidates, not approved work:
+
+1. Improve Arianet wake/retry behavior, including respectful `Retry-After` handling, only after verifying current provider behavior.
+2. Add optional private file attachments using Arianet Storage (images/PDFs), with file metadata references and upload/download progress.
+3. Consider Arianet Realtime or another lightweight sync improvement only if the existing polling model proves inadequate and the service is accessible to the user.
+4. Add focused automated regression checks only where they materially reduce risk; avoid a large tooling migration for its own sake.
+
+**Web Push remains complete and should stay untouched.** Do not rebuild its SQL Cron, dispatcher, webhook, Function or VAPID setup as part of unrelated product work. Only make an app-side compatibility change if a future feature demonstrably requires it and the user approves that scope.
 
 **Sound effects phase completed:** v1.7.2 established the centralized interface-sound controller; v1.7.2.1 fixed exact asset paths; v1.7.3 maps navigation/transitions to the default click asset and adds a device-local master volume slider. Custom uploads and sound-pack selection remain out of scope. Keep the existing reminder alarm tone and scheduling untouched.
 
@@ -625,7 +669,7 @@ Do not implement other roadmap items until the user requests them. For large cha
 
 ## 14. Release history
 
-This history is reconstructed from the available source archives, release notes and project conversation. Where a feature detail is not preserved, do not invent it. The current source version is v1.11.1.
+This history is reconstructed from the available source archives, release notes and project conversation. Where a feature detail is not preserved, do not invent it. The current source version is v1.12.0.
 
 | Version | Recorded changes |
 |---|---|
@@ -677,8 +721,9 @@ Upload or provide:
 
 Then use this handoff prompt:
 
-> We are continuing development of the existing Life personal workspace. Read `AGENTS.md`, `README.md` and `docs/PROJECT_GUIDE.md` first, then inspect the complete latest source package. Treat the source as authoritative for implementation and the Project Guide as the record of product intent and decisions. Confirm the actual app version and identify any differences from the guide. Do not rebuild the app or change code yet. Summarize the current architecture, persistence, Arianet sync, reminder behavior, known limitations and the safest update workflow. Then ask what change I want to work on. For future releases, batch related improvements where sensible, test them, update both the README and this same Project Guide (including its release-history section), and package only the actual modified files plus those two updated documents.
+> We are continuing development of the existing Life personal workspace. Read `AGENTS.md`, `README.md` and `docs/PROJECT_GUIDE.md` first, then inspect the complete latest source package. Treat the source as authoritative for implementation and the Project Guide as the record of product intent and decisions. Confirm the actual app version and identify any differences from the guide. Read the full 12-batch roadmap and identify the next planned batch (currently Batch 5 — Safe deletion) without starting it. Do not rebuild the app or change code yet. Summarize the current architecture, universal item creation and flexible hierarchy, persistence, Arianet sync, reminder behavior, known limitations and the safest update workflow. Then ask what change I want to work on. For future releases, batch related improvements where sensible, test them, update both the README and this same Project Guide (including its release-history section), and package only the modified application files plus the updated README, Project Guide and permanent AGENTS.md rules file.
 
 The agent should not request the entire old chat export unless a historical detail is genuinely missing. The chat export is supplementary evidence; this guide plus the latest source should be sufficient for normal continuation.
 | **v1.11.0** | Added optional `parentId` hierarchy links for Goal → Project → Task → nested Task subtasks while retaining schema version 1 and the existing canonical `db.items` records. Goal details list Projects; Project details list Tasks and calculate automatic progress from all non-archived descendant Tasks, including nested subtasks; Task rows show an inline `+ Add subtask` composer that supports further nesting and independent completion. Contextual Add actions create the appropriate child type, life-area context follows parent relationships, and legacy Task → single-Project `relatedIds` links are promoted to `parentId` without deleting the original link. Invalid/self/cyclic parent links are safely detached; deleting a parent preserves and promotes direct children when valid rather than cascading deletion. Project desired-outcome/manual-progress editing is removed while legacy stored values are retained; Goal fields remain unchanged. Inline-created subtasks start without an automatic date; normal Tasks retain their today-date default. No Arianet schema/backend/Web Push change, workspace schema-version migration or new runtime dependency. Development checks covered all eight inline JavaScript syntax blocks, service-worker syntax, manifest JSON, CSS parsing, synthetic Model hierarchy/migration/cycle/context/progress tests, and a 5,000-task hierarchy traversal test. Headless Chromium DOM interaction tests used a test-only base-URL and local-storage shim to verify nested subtask creation, third-level nesting, independent completion, legacy project-task migration, automatic Project progress, contextual Add actions and no horizontal overflow at a mobile viewport. The service worker was not registered in that test; deployed browser, physical PC/phone, live Arianet sync and real-device visual verification remain outstanding. |
 | **v1.11.1** | Refined the v1.11.0 hierarchy UI: task rows now show a compact collapse/expand control only when they have visible Task children, including nested subtasks; collapsing a node hides its entire descendant subtree. Removed always-visible `+ Add subtask` controls from task lists and moved child creation into the Task editor, where the composer is shown on demand, remains open and clears after successful additions, and supports Enter/Escape without nesting another HTML form inside the editor form. Removed Goal Desired outcome and Manual progress fields from the editor and detail view. Goal, Project and Task-with-subtasks progress now shares one automatic calculation based on active non-archived descendant Tasks, including nested subtasks; progress is displayed in applicable rows, details and editors. Legacy Goal `outcome` and `progress` values are retained in stored data and backups but are no longer displayed or used. The collapse state is temporary in-memory UI state and resets after reload. Workspace schema remains version 1; no new parent fields, storage keys, Arianet/Web Push changes, database migration or runtime dependency. Development checks covered all eight inline JavaScript syntax blocks, service-worker syntax, synthetic Chromium UI interactions for collapsible parent/nested task trees, hidden list-level Add actions, editor-only child creation, rapid multiple entry, Enter/Escape, protection against discarding an unfinished subtask draft, Save & close, Goal/Project/Task progress recalculation, preservation of legacy Goal fields, and a synthetic 5,000-additional-descendant progress-index test. No page runtime errors occurred in the test fixture; the 390px mobile viewport also showed no horizontal overflow in the Task or Goal editor. Live Arianet synchronization, deployed service-worker behavior and physical PC/phone verification remain outstanding. |
+| **v1.12.0** | Replaced type-specific quick-add actions with a universal Add item bar and contextual type menu offering Goal, Project, Task and Reference (displayed as Info Vault in the type menu). The bar is available on Life Area overview/subsection pages, global Goals/Projects/Tasks/Info Vault pages, individual item hierarchy pages and the record editor; the old single-type top-right Life Area Add action is removed. Generalized optional `parentId` relationships so any of Goal, Project, Task and Reference (displayed as Info Vault in the type menu) can contain any other, including Goal → Goal and Project → Project, at unlimited depth. Inbox and legacy types remain outside the hierarchy picker. Contextual child creation inherits life-area IDs from the parent/ancestor chain; area-level creation uses the current area's ID. Item detail pages and type-specific views now render mixed-type descendants with collapse controls for every parent that has children. Existing bottom-up progress calculation counts descendant Tasks through mixed-type branches. Task → Task quick-add preserves the prior no-default-date behavior; other newly created Tasks keep the normal today-date default. The editor quick-add is a non-form control group; unfinished typed titles block close/save/navigation until a type is selected or the field is cleared. `Model.canParent()` now accepts any pair from the four hierarchy types; invalid/self/cyclic links are still safely detached. Workspace schema remains version 1; no Arianet backend, Web Push, merge format, local-storage key, database migration or runtime dependency changes. Updated `LIFE_APP_VERSION` and service-worker `APP_VERSION` together to 1.12.0. Development checks covered all eight inline JavaScript blocks, service-worker syntax, CSS parsing, contextual creation on area/global/item/editor surfaces, Goal → Task, Goal → Project, Goal → Goal, Project → Project, Task → Reference, Reference → Task and Task → Task relationships, life-area inheritance, progress across mixed branches, Model validation/cycle rejection, Save & close, pending-draft protection, menu keyboard behavior, collapse/expand, mobile menu bounds at 390px, no horizontal overflow and zero browser runtime errors in the synthetic Chromium fixture. Live Arianet sync, deployed service-worker behavior and physical PC/phone verification remain outstanding. |
