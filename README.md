@@ -1,6 +1,6 @@
 # Life — Personal Workspace
 
-**Current application version: 1.12.1**  
+**Current application version: 1.13.0**  
 **Application type:** Single-file HTML/CSS/JavaScript Progressive Web App (PWA)  
 **Hosting:** The project's existing GitHub Pages repository  
 **Cloud backend:** Optional Arianet BaaS
@@ -19,6 +19,8 @@ Life is a local-first personal workspace for organizing life areas, goals, proje
 - Flexible, unlimited Goal / Project / Task / Reference (Info Vault) hierarchy: any of these four item types can contain any other, including another item of the same type. Standalone records remain supported.
 - One universal Add item bar across Life Areas, global item sections, item detail pages and the record editor. The user chooses Goal, Project, Task or Info Vault (the Reference record type) after entering a title.
 - Mixed-type collapsible hierarchy trees, independent completion, and automatic task-based progress for Goals, Projects and Tasks with descendant Tasks.
+- Five-second Undo after permanent record deletion, restoring the original record, its parent/child hierarchy, linked-record relationships and stored position.
+- Shared sorting across Goals, Projects, Tasks and Info Vault: original order, updated/created date, title, deadline, scheduled date, priority and completion state. Sort preferences are saved in workspace settings and follow existing cloud synchronization.
 - Four main record sections: Tasks, Projects, Goals and Info Vault (references).
 - Repeat-enabled Tasks, Projects, Goals and Info Vault references; recurrence advances a selected date entry on the same record.
 - Unified multi-date scheduling for all item types, with one date/time editor and per-date deadline flags. Five-minute time choices are available without splitting an item into duplicate records.
@@ -31,7 +33,7 @@ Life is a local-first personal workspace for organizing life areas, goals, proje
 
 ## Development roadmap
 
-This is the agreed product backlog. Completed batches remain documented so a new development chat can recover the decisions without relying on earlier conversations. The v1.12.0 release completed Batch 4, including the universal item-creation extension. v1.12.1 is a focused CSS stacking hotfix for the record editor. Batch 5 is next; do not start it until commissioned.
+This is the agreed product backlog. Completed batches remain documented so a new development chat can recover the decisions without relying on earlier conversations. v1.13.0 completes Batch 5 (Safe deletion) and Batch 6 (Unified sorting) together. The v1.12.0 universal item-creation extension and v1.12.1 CSS stacking hotfix remain part of Batch 4. Batch 7 is next; do not start it until commissioned.
 
 | Batch | Scope | Status |
 |---|---|---|
@@ -39,8 +41,8 @@ This is the agreed product backlog. Completed batches remain documented so a new
 | **2 — Manual arrangement** | Drag-and-drop life-area ordering and dashboard-panel ordering; resizing deferred. | **Completed — v1.10.2** |
 | **3 — Date/time experience** | Unified Dates entries and deadline flags; five-minute desktop time selection and no-specific-time option. | **Completed — v1.10.3; hotfix v1.10.4** |
 | **4 — Hierarchical architecture** | Goal / Project / Task relationships, unlimited nested subtasks, independent completion, collapsible trees, automatic progress, universal item-type creation, mixed-type nesting. | **Completed — v1.11.0, v1.11.1 and v1.12.0; hotfix v1.12.1** |
-| **5 — Safe deletion** | Undo popup after deletion; restore deleted parent records and their entire nested hierarchy safely. | **Next planned batch** |
-| **6 — Unified sorting** | Consistent sorting for Tasks, Projects, Goals and Info Vault, with relevant options such as custom order, priority, creation date, deadline, scheduled date, title and status. | Planned |
+| **5 — Safe deletion** | Five-second Undo after permanent record deletion; restore the deleted record, its full nested hierarchy, related links and original position. Warning sound before permanent record, Life Area and workspace deletion confirmations. | **Completed — v1.13.0** |
+| **6 — Unified sorting** | Shared sorting for Tasks, Projects, Goals and Info Vault: original order, updated/created date, title, deadline, scheduled date, priority and completion state. | **Completed — v1.13.0** |
 | **7 — Item viewing experience** | Default viewing mode, deliberate entry into editing mode from the content area or explicit Edit control, and full-screen viewing/writing. | Planned |
 | **8 — Rich text editor** | Staged expansion: links and richer formatting; checklists, quotes, highlights and dividers; tables, code blocks and toggle lists; then images/embedded media with a safe storage design. | Planned |
 | **9 — Item appearance** | Customizable default icons (shape and color) per item type; optional checkbox visibility while retaining another completion action. | Planned |
@@ -115,6 +117,16 @@ This is the agreed product backlog. Completed batches remain documented so a new
 - Kept the quick-add type menu independently layered so it can still appear above surrounding content when opened. No property-menu behavior, creation logic, hierarchy rules or record data changed.
 - No workspace schema, localStorage key, Arianet synchronization, reminder/Web Push behavior or runtime dependency changed. Updated `LIFE_APP_VERSION` and service-worker `APP_VERSION` together to 1.12.1 so deployed clients receive the CSS fix.
 - Validation: all inline JavaScript blocks and the service worker passed syntax checks; CSS parsing passed; ZIP integrity passed; a Chromium stacking-context fixture verified that the editor property strip is layered above the quick-add container while the quick-add menu retains its own elevated layer. Live Arianet, deployed PWA and physical-device verification remain outstanding.
+
+## v1.13.0 — Safe deletion & unified sorting
+
+- Added a five-second Undo action after permanent record deletion. The temporary snapshot preserves the deleted record's ID and original position, direct children, parent context and related-record links. Undo restores the original relationships, updates timestamps so the existing Arianet tombstone logic clears the deletion marker, and queues synchronization through the normal local-first path.
+- The Undo stack supports multiple quick deletions in last-in-first-out order; each deletion has its own five-second expiry. The snapshot is intentionally in-memory only and does not survive a page reload. Workspace reset and backup restore clear any pending Undo snapshots.
+- Added a shared sorting control for global Tasks, Projects, Goals and Info Vault; Life Area overview sections and subsections; and child lists on individual item pages. Options include original order, recently/least recently updated, newest/oldest created, title A–Z/Z–A, deadline soonest/latest, scheduled soonest/latest, priority high/low and incomplete/completed first. Missing dates sort after dated records. Original order is the existing stored order, not a manual drag-order feature.
+- Persisted per-type sort preferences in optional `settings.sortOrders` for Goal, Project, Task and Reference. The workspace validator supplies defaults for older backups and rejects unknown modes. Preferences use the existing settings cloud-sync path; schema version remains 1.
+- The negative deletion-warning sound now plays before record-delete, life-area-delete and workspace-reset confirmations. Restoring a backup is not a deletion and does not play the warning.
+- No Arianet schema, SQL, Cron, webhook, Edge Function, Web Push or reminder-delivery changes; no local-storage key change, workspace schema-version bump or new runtime dependency.
+- Validation: all eight inline JavaScript blocks and the service worker passed Node syntax checks; CSS parsing passed; Model validation/defaulting and sorting comparators passed Node VM tests; deletion snapshot/undo tests verified nested parent restoration, related links, original IDs, cloud tombstone removal and the five-second expiry value; destructive-action sound wiring was checked. Headless Chromium interaction tests could not run because browser navigation to local/file test pages was blocked by the execution environment. Live Arianet sync and physical-device testing remain outstanding.
 
 ## Design and deployment principles
 
