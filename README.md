@@ -1,6 +1,6 @@
 # Life — Personal Workspace
 
-**Current application version: 1.14.0**  
+**Current application version: 1.14.1**  
 **Application type:** Single-file HTML/CSS/JavaScript Progressive Web App (PWA)  
 **Hosting:** The project's existing GitHub Pages repository  
 **Cloud backend:** Optional Arianet BaaS
@@ -26,7 +26,7 @@ Life is a local-first personal workspace for organizing life areas, goals, proje
 - Unified multi-date scheduling for all item types, with one date/time editor and per-date deadline flags. Five-minute time choices are available without splitting an item into duplicate records.
 - Existing records open in a clean, read-only viewing mode; enter editing by selecting Edit or clicking the title/description area. New records open directly in editing mode.
 - Full-screen viewing and writing mode expands the record workspace to the full app viewport; Escape exits full-screen before closing the editor.
-- Per-item-type default icon customization: choose an icon shape and custom color, or use the theme color. Optional completion-checkbox visibility is configurable for completable types; Complete/Reopen remains available when a checkbox is hidden.
+- System-wide default icons for Task, Project, Goal, Reference and the Inbox item box, with selectable SVG shapes, custom colors or no icon; optional completion-checkbox visibility remains configurable for completable types. Each individual record can override its type default from the clickable icon beside its title, using a searchable icon picker, preset/custom colors, Remove icon and Use type default. Hidden icons are omitted from row markup so titles shift into the freed space; explicit per-record icon overrides also remain visible on nested subtask rows. Complete/Reopen remains available when a checkbox is hidden.
 - Rich documents and notes attached to records.
 - Reminders, alert history and notification settings inside Settings & backup.
 - Optional server-side Web Push reminders, including when the Life PWA is closed, with per-device registration in Settings & backup.
@@ -36,7 +36,7 @@ Life is a local-first personal workspace for organizing life areas, goals, proje
 
 ## Development roadmap
 
-This is the agreed product backlog. Completed batches remain documented so a new development chat can recover the decisions without relying on earlier conversations. v1.13.0 completes Batch 5 (Safe deletion) and Batch 6 (Unified sorting) together. v1.13.1 and v1.13.2 hotfixed the bundled deletion-warning sound. v1.14.0 combines Batch 7 (Item viewing experience) and Batch 9 (Item appearance) in one release, as commissioned. **Batch 8 — staged rich text editor — is now next.** The v1.12.0 universal item-creation extension and v1.12.1 CSS stacking hotfix remain part of Batch 4.
+This is the agreed product backlog. Completed batches remain documented so a new development chat can recover the decisions without relying on earlier conversations. v1.13.0 completes Batch 5 (Safe deletion) and Batch 6 (Unified sorting) together. v1.13.1 and v1.13.2 hotfixed the bundled deletion-warning sound. v1.14.0 combines Batch 7 (Item viewing experience) and Batch 9 (Item appearance); v1.14.1 corrects the appearance UX with per-record icon overrides and a focused five-entry defaults panel. **Batch 8 — staged rich text editor — is now next.** The v1.12.0 universal item-creation extension and v1.12.1 CSS stacking hotfix remain part of Batch 4.
 
 | Batch | Scope | Status |
 |---|---|---|
@@ -48,14 +48,14 @@ This is the agreed product backlog. Completed batches remain documented so a new
 | **6 — Unified sorting** | Shared sorting for Tasks, Projects, Goals and Info Vault: original order, updated/created date, title, deadline, scheduled date, priority and completion state. | **Completed — v1.13.0** |
 | **7 — Item viewing experience** | Default viewing mode, deliberate entry into editing mode from the content area or explicit Edit control, and full-screen viewing/writing. | **Completed — v1.14.0** |
 | **8 — Rich text editor** | Staged expansion: links and richer formatting; checklists, quotes, highlights and dividers; tables, code blocks and toggle lists; then images/embedded media with a safe storage design. | Planned |
-| **9 — Item appearance** | Customizable default icons (shape and color) per item type; optional checkbox visibility while retaining another completion action. | **Completed — v1.14.0** |
+| **9 — Item appearance** | System-wide defaults for Task, Project, Goal, Reference and Item box; per-record icon/color overrides, searchable icon picker, preset/custom colors, remove/reset, optional checkbox visibility. | **Completed — v1.14.0; UX redesign v1.14.1** |
 | **10 — Welcome experience** | Custom/time-aware greeting, optional typing animation and opening jingle designed around browser audio permissions and existing sound preferences. | Planned |
 | **11 — Animated visual elements** | Subtle completion and deadline animations, preferably CSS/SVG rather than GIF files, respecting reduced-motion preferences. | Planned |
 | **12 — Embedded music player** | User-provided audio, looping playback, volume and playback controls, compact/expanded modes and a rotating vinyl-style interface. | Planned |
 
 **Next planned update: Batch 8 — Rich text editor, developed in stages.**
 
-**Deferred extensions:** dashboard-panel resizing and more advanced dashboard customization; per-record icon overrides beyond per-type defaults; further rich-editor capabilities beyond the staged Batch 8 scope. The existing dashboard drag ordering is complete and must not be confused with resizing.
+**Deferred extensions:** dashboard-panel resizing and more advanced dashboard customization; further rich-editor capabilities beyond the staged Batch 8 scope. The existing dashboard drag ordering is complete and must not be confused with resizing.
 
 **Separate infrastructure candidates (not approved for automatic implementation):** improve Arianet wake/retry behavior after verifying provider `Retry-After` guidance; private file attachments using Arianet Storage; consider realtime sync only if polling proves inadequate and the provider is accessible; add focused automated regression checks where they materially reduce risk. Existing Web Push infrastructure is complete and should remain untouched unless a task specifically requires an app-side compatibility change.
 
@@ -243,3 +243,15 @@ Never commit personal workspace exports, passwords, authentication tokens, Arian
 - `settings.itemAppearance` is normalized by `Model.validate()`, included in fresh workspaces and JSON backups, and uses the existing workspace-settings cloud synchronization. Old schema-v1 backups without this optional object receive safe defaults. No workspace schema-version bump, storage-key change, Arianet table/backend/Web Push change, reminder change or runtime dependency was introduced.
 - Updated `LIFE_APP_VERSION` and service-worker `APP_VERSION` together to 1.14.0; the existing sound cache remains `sounds-v3` because no sound asset changed.
 - Testing: all eight inline JavaScript blocks passed Node syntax checks; service-worker syntax passed; CSS and manifest parsing passed; ZIP integrity passed. A synthetic headless Chromium interaction fixture (test-only `set_content` base-URL and localStorage shim; service worker not registered) verified existing-item view mode, title/content click-to-edit, explicit Edit from the record and hierarchy views, new-record edit mode, Save & close persistence, explicit close, full-screen toggle and Escape behavior, full-screen state preservation while entering edit mode, per-type icon shape/color persistence, checkbox hiding, alternate Complete/Reopen actions in rows and view mode, completion state changes, Model defaults for older schema-v1 backups, and no horizontal overflow at 390px including the mobile full-screen editor. No browser runtime errors were observed. Live Arianet synchronization, deployed service-worker behavior and physical PC/phone verification remain outstanding.
+
+
+## v1.14.1 redesign — Contextual per-record icon customization
+
+- Replaced the incorrect all-record-types Settings panel with system-wide defaults for exactly five requested entries: Task, Project, Goal, Reference and Item box (the Inbox item type). Legacy Responsibility, Commitment, Calendar event, Recurring activity, Interest / possibility and Milestone records remain supported in data and rendering but are no longer listed as appearance-setting categories.
+- Added an on-the-fly icon picker to the icon control beside each opened record's title, in both view and edit modes. The picker searches the complete 55-symbol SVG icon set bundled in `index.html`, offers preset color swatches, a native custom color input, Remove icon and Use type default.
+- Added optional record-level `iconAppearance` overrides (`icon`, `color`, `hidden`). Per-record settings take precedence over the type-level `settings.itemAppearance` defaults. Choosing Type default removes the record override; choosing Remove icon stores an explicit hidden override.
+- The shared `itemIcon(type, record)` renderer applies overrides to rows and editor identity. When a record icon is hidden, the row does not render an empty `.rowicon` element, so its title shifts naturally without a reserved icon gap. In the editor, the hidden icon control moves to a compact Add icon action in the context kicker, leaving the title aligned to the content edge.
+- Kept the type-level checkbox visibility setting for completable main types and preserved the separate Complete/Reopen action. Inbox/Item box does not receive a completion checkbox setting.
+- `Model.validate()` sanitizes per-record icon overrides against the bundled icon allowlist and six-digit hex colors. The optional record field is part of the existing canonical item object, JSON backup and normal Arianet record synchronization. Workspace schema remains version 1; old schema-v1 backups receive the five requested system defaults, and legacy records remain intact.
+- Updated `LIFE_APP_VERSION` and service-worker `APP_VERSION` together to 1.14.1. No sound asset/cache, reminder, Web Push, Arianet backend, local-storage key or runtime dependency changed.
+- Targeted checks: all eight inline JavaScript blocks passed Node syntax checks; service-worker syntax, CSS parsing, manifest validation and ZIP integrity passed. Browser tests cover picker open/close, search filtering, all icon choices, preset/custom/type-default color selection, remove/reset behavior, persistence/reopen, system default precedence, per-record override precedence, hidden-row gap removal, nested-subtask icon visibility, edit-mode Save & close, record timestamp updates for sync conflict ordering, full-screen Escape priority, and mobile layout. Live Arianet synchronization and physical-device verification remain outstanding.
