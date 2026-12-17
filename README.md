@@ -1,6 +1,6 @@
 # Life — Personal Workspace
 
-**Current application version: 1.12.0**  
+**Current application version: 1.12.1**  
 **Application type:** Single-file HTML/CSS/JavaScript Progressive Web App (PWA)  
 **Hosting:** The project's existing GitHub Pages repository  
 **Cloud backend:** Optional Arianet BaaS
@@ -31,14 +31,14 @@ Life is a local-first personal workspace for organizing life areas, goals, proje
 
 ## Development roadmap
 
-This is the agreed product backlog. Completed batches remain documented so a new development chat can recover the decisions without relying on earlier conversations. The current v1.12.0 release completes Batch 4, including the later-requested universal item creation extension. Batch 5 is next; do not start it until commissioned.
+This is the agreed product backlog. Completed batches remain documented so a new development chat can recover the decisions without relying on earlier conversations. The v1.12.0 release completed Batch 4, including the universal item-creation extension. v1.12.1 is a focused CSS stacking hotfix for the record editor. Batch 5 is next; do not start it until commissioned.
 
 | Batch | Scope | Status |
 |---|---|---|
 | **1 — Quick fixes** | Live Clock same-time overlap; restore mobile Task Delete action. | **Completed — v1.10.1** |
 | **2 — Manual arrangement** | Drag-and-drop life-area ordering and dashboard-panel ordering; resizing deferred. | **Completed — v1.10.2** |
 | **3 — Date/time experience** | Unified Dates entries and deadline flags; five-minute desktop time selection and no-specific-time option. | **Completed — v1.10.3; hotfix v1.10.4** |
-| **4 — Hierarchical architecture** | Goal / Project / Task relationships, unlimited nested subtasks, independent completion, collapsible trees, automatic progress, universal item-type creation, mixed-type nesting. | **Completed — v1.11.0, v1.11.1 and v1.12.0** |
+| **4 — Hierarchical architecture** | Goal / Project / Task relationships, unlimited nested subtasks, independent completion, collapsible trees, automatic progress, universal item-type creation, mixed-type nesting. | **Completed — v1.11.0, v1.11.1 and v1.12.0; hotfix v1.12.1** |
 | **5 — Safe deletion** | Undo popup after deletion; restore deleted parent records and their entire nested hierarchy safely. | **Next planned batch** |
 | **6 — Unified sorting** | Consistent sorting for Tasks, Projects, Goals and Info Vault, with relevant options such as custom order, priority, creation date, deadline, scheduled date, title and status. | Planned |
 | **7 — Item viewing experience** | Default viewing mode, deliberate entry into editing mode from the content area or explicit Edit control, and full-screen viewing/writing. | Planned |
@@ -108,6 +108,13 @@ This is the agreed product backlog. Completed batches remain documented so a new
 - Reused the existing task-progress index so Goals, Projects and Tasks calculate progress from descendant Tasks even when other item types appear between them in the hierarchy. A Task added directly under a Task remains date-less by default, preserving the previous subtask behavior; ordinary new Tasks retain the existing today-date default.
 - The universal Add control is a non-form control group inside the record editor, avoiding invalid nested forms. An unfinished title in the Add item field prevents Save & close / close / navigation from silently discarding it; the user must choose a type or clear the field.
 - Workspace schema remains version 1. `parentId` and `relatedIds` retain separate meanings. No Arianet table, RLS policy, SQL function, Web Push dispatcher, cloud merge format, local-storage key or runtime dependency changed. `LIFE_APP_VERSION` and service-worker `APP_VERSION` are both 1.12.0.
+
+## v1.12.1 hotfix
+
+- Fixed a CSS stacking-context conflict in the record editor: the universal Add item bar no longer creates a higher stacking layer than the item-property strip. Status, Dates, Priority, Repeat, Reminder and Links popovers can now render above the Add item bar as intended.
+- Kept the quick-add type menu independently layered so it can still appear above surrounding content when opened. No property-menu behavior, creation logic, hierarchy rules or record data changed.
+- No workspace schema, localStorage key, Arianet synchronization, reminder/Web Push behavior or runtime dependency changed. Updated `LIFE_APP_VERSION` and service-worker `APP_VERSION` together to 1.12.1 so deployed clients receive the CSS fix.
+- Validation: all inline JavaScript blocks and the service worker passed syntax checks; CSS parsing passed; ZIP integrity passed; a Chromium stacking-context fixture verified that the editor property strip is layered above the quick-add container while the quick-add menu retains its own elevated layer. Live Arianet, deployed PWA and physical-device verification remain outstanding.
 
 ## Design and deployment principles
 
