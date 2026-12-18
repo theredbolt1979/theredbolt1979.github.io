@@ -246,7 +246,7 @@ dialog.document-modal{
 .doc-save-status{margin-right:auto;color:var(--muted);font-size:11px;white-space:nowrap}
 .doc-save-status[data-state="saved"]{color:var(--accent)}
 .doc-save-status[data-state="error"]{color:var(--red)}
-.document-preview{padding:15px 0 22px;color:var(--ink);line-height:1.7}
+.document-preview{padding:15px 0 22px;color:var(--ink);line-height:1.7;min-width:0;overflow-wrap:anywhere}.content .description{overflow-wrap:anywhere;min-width:0}
 .document-preview p{margin:0 0 .8em}.document-preview h1,.document-preview h2,.document-preview h3{margin:1em 0 .45em}.document-preview ul,.document-preview ol{padding-left:25px}
 @media(max-width:720px){
   dialog.document-modal{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;border:0}
@@ -779,7 +779,7 @@ ul[data-checklist]>li>input:checked+p{text-decoration:line-through;color:var(--m
 .rich-editor blockquote{border-inline-start:3px solid var(--line);padding-inline-start:12px;color:var(--muted)}
 @media(max-width:720px){.rich-toolbar{gap:2px}.rich-toolbar .doc-tool{padding:5px 6px;min-width:29px}}
 </style>
-<script>globalThis.LIFE_APP_VERSION='1.16.0';</script>
+<script>globalThis.LIFE_APP_VERSION='1.16.1';</script>
 </head>
 <body>
 <div id="app"></div>
@@ -1847,7 +1847,6 @@ function itemPage(r){
  const directChildren=M.children(db,r.id),childIds=new Set(directChildren.map(x=>x.id)),related=M.linked(db,r.id).filter(x=>!M.retiredTypes.includes(x.type)&&!childIds.has(x.id)),parent=byId(r.parentId);
  let html=heading(r.title,'',btn('Edit '+M.types[r.type].toLowerCase(),'edit-record','outline',`data-id="${attr(r.id)}"`),M.types[r.type])+`<div class="detail-top"><span class="status">${cap(r.status)}</span>${r.dates?.length?`<span class="status">${r.dates.length} date${r.dates.length===1?'':'s'}${r.dates.some(d=>d.deadline)?' · '+r.dates.filter(d=>d.deadline).length+' deadline':''}</span>`:''}${M.repeatableTypes.includes(r.type)&&r.repeat?`<span class="status">Repeats ${esc(r.repeat.frequency==='custom'?`every ${r.repeat.interval} ${r.repeat.unit}${Number(r.repeat.interval)===1?'':'s'}`:r.repeat.frequency)}</span>`:''}${r.areaIds.map(id=>go('area:'+id,esc(area(id)?.name||''),'outline')).join('')}${parent?go('item:'+parent.id,'Part of '+parent.title,'outline'):''}</div>`;
  if(M.hierarchyTypes.includes(r.type))html+=quickAddBar(inheritedAreaIds(r),r.id);
- html+=`${r.document?`<div class="document-preview" data-record-id="${attr(r.id)}" data-version="${attr(r.updatedAt||'')}">${RichDocument.toHtml(r.document.content)}</div>`:r.notes?`<p class="description">${esc(r.notes)}</p>`:''}`;
  if(['goal','project'].includes(r.type))html+=`<div class="section">${automaticProgressMarkup(r,`${cap(r.type)} progress`,true)}<p class="note">Progress updates automatically as descendant tasks and subtasks are added or completed.</p></div>`;
  if(r.type==='task'&&taskProgressInfo(r).total)html+=`<div class="section">${automaticProgressMarkup(r,'Task progress',false)}</div>`;
  if(M.hierarchyTypes.includes(r.type)){
@@ -2047,7 +2046,7 @@ function documentPropertyChips(r,t,status,typeOptions,statuses){
   chips+=documentPropertyChip('links','Links',documentLinksSummary(r),linksContent,true);
   return `<div class="document-property-bar" aria-label="Item properties">${chips}</div>`;
 }
-function documentToolbar(){const tool=(label,command,title,value='')=>btn(label,'doc-command','doc-tool',`data-command="${command}" ${value?`data-value="${value}"`:''} title="${title}" aria-label="${title}"`);return `<div class="rich-toolbar" role="toolbar" aria-label="Document formatting">${tool('<strong>B</strong>','bold','Bold')}${tool('<em>I</em>','italic','Italic')}${tool('<u>U</u>','underline','Underline')}${tool('<s>S</s>','strikeThrough','Strikethrough')}${tool('<code>&lt;/&gt;</code>','inlineCode','Inline code')}${tool('Highlight','highlight','Highlight')}<span class="tool-divider"></span>${tool('Link','createLink','Insert or edit link')}<span class="tool-divider"></span>${tool('H1','formatBlock','Heading 1','h1')}${tool('H2','formatBlock','Heading 2','h2')}${tool('H3','formatBlock','Heading 3','h3')}<span class="tool-divider"></span>${tool('• List','insertUnorderedList','Bullet list')}${tool('1. List','insertOrderedList','Numbered list')}${tool('☑ List','checkList','Checklist')}${tool('→','listIndent','Indent list item (Tab)')}${tool('←','listOutdent','Outdent list item (Shift+Tab)')}<span class="tool-divider"></span>${tool('❝ Quote','quote','Blockquote')}${tool('―','divider','Horizontal divider')}<span class="tool-divider"></span>${tool('RTL','paragraphRTL','Right to left')}${tool('LTR','paragraphLTR','Left to right')}<span class="tool-divider"></span>${tool('↶','undo','Undo')}${tool('↷','redo','Redo')}</div>`;}
+function documentToolbar(){const tool=(label,command,title,value='')=>btn(label,'doc-command','doc-tool',`data-command="${command}" ${value?`data-value="${value}"`:''} title="${title}" aria-label="${title}"`);return `<div class="rich-toolbar" role="toolbar" aria-label="Document formatting">${tool('<strong>B</strong>','bold','Bold')}${tool('<em>I</em>','italic','Italic')}${tool('<u>U</u>','underline','Underline')}${tool('<s>S</s>','strikeThrough','Strikethrough')}${tool('<code>&lt;/&gt;</code>','inlineCode','Inline code')}${tool('Highlight','highlight','Highlight')}<span class="tool-divider"></span>${tool('Link','createLink','Insert or edit link')}${tool('Unlink','removeLink','Remove link')}<span class="tool-divider"></span>${tool('H1','formatBlock','Heading 1','h1')}${tool('H2','formatBlock','Heading 2','h2')}${tool('H3','formatBlock','Heading 3','h3')}<span class="tool-divider"></span>${tool('• List','insertUnorderedList','Bullet list')}${tool('1. List','insertOrderedList','Numbered list')}${tool('☑ List','checkList','Checklist')}${tool('→','listIndent','Indent list item (Tab)')}${tool('←','listOutdent','Outdent list item (Shift+Tab)')}<span class="tool-divider"></span>${tool('❝ Quote','quote','Blockquote')}${tool('―','divider','Horizontal divider')}<span class="tool-divider"></span>${tool('RTL','paragraphRTL','Right to left')}${tool('LTR','paragraphLTR','Left to right')}<span class="tool-divider"></span>${tool('↶','undo','Undo')}${tool('↷','redo','Redo')}</div>`;}
 function documentPropertySummary(r,t,status){const values=[['Item type',M.types[t]||cap(t)],['Status',cap(status)+(r.flag?' · Attention':'')],['Dates',documentDateValue(r,t)==='Add date'?'No date':documentDateValue(r,t)]];if(M.repeatableTypes.includes(t)){values.push(['Priority',r.priority&&r.priority!=='none'?cap(r.priority):'None'],['Repeat',repeatSummary(r)])}else if(t==='recurring')values.push(['Repeat',legacyRecurringSummary(r)]);values.push(['Reminder',(r.reminders||[]).length?`${r.reminders.length} set`:'None'],['Links',documentLinksSummary(r)==='Add links'?'None':documentLinksSummary(r)]);return `<div class="document-property-summary" aria-label="Item properties">${values.map(([label,value])=>`<div class="document-property-summary-chip"><small>${esc(label)}</small><strong>${esc(value)}</strong></div>`).join('')}</div>`}
 
 function recordEditor(type,id=null,preset={},draft=null,mode=null,fullscreen=null,focusTarget='title'){
@@ -2176,7 +2175,20 @@ globalThis.LIFE_PREPARE_FOR_UPDATE = () => flushDocumentSave();
 let savedDocumentRange=null;
 function rememberDocumentSelection(){const sel=getSelection();if(sel?.rangeCount&&$('#richEditor')?.contains(sel.anchorNode))savedDocumentRange=sel.getRangeAt(0).cloneRange()}
 function restoreDocumentSelection(){const surface=$('#richEditor');if(!surface)return;surface.focus();if(savedDocumentRange&&surface.contains(savedDocumentRange.commonAncestorContainer)){const sel=getSelection();sel.removeAllRanges();sel.addRange(savedDocumentRange)}}
-function toggleDocumentMark(tag,attrs=null){
+function removeDocumentLink(){
+ const surface=$('#richEditor'),sel=getSelection();
+ if(!surface||!sel?.rangeCount)return false;
+ const range=sel.getRangeAt(0);
+ if(!surface.contains(range.commonAncestorContainer))return false;
+ if(sel.isCollapsed){
+  const host=range.commonAncestorContainer.nodeType===1?range.commonAncestorContainer:range.commonAncestorContainer.parentElement,anchor=host?.closest('a');
+  if(!anchor||!surface.contains(anchor)){toast('Place the cursor in a link, or select linked text, to remove it.');return false}
+  const whole=document.createRange();whole.selectNodeContents(anchor);sel.removeAllRanges();sel.addRange(whole);
+ }else if(![...surface.querySelectorAll('a')].some(a=>range.intersectsNode(a))){toast('The selection does not contain a link.');return false}
+ toggleDocumentMark('a',null,true);
+ return true;
+}
+function toggleDocumentMark(tag,attrs=null,forceRemove=false){
  const surface=$('#richEditor'),sel=getSelection();
  if(!sel?.rangeCount||sel.isCollapsed){toast('Select some text first.');return}
  const range=sel.getRangeAt(0);
@@ -2189,7 +2201,7 @@ function toggleDocumentMark(tag,attrs=null){
   if(end>start)selected.push({node,start,end});
  }
  if(!selected.length)return;
- const remove=!attrs&&selected.every(({node})=>node.parentElement.closest(tag));
+ const remove=forceRemove||(!attrs&&selected.every(({node})=>node.parentElement.closest(tag)));
  const nodes=selected.map(({node,start,end})=>{
   if(end<node.length)node.splitText(end);
   return start?node.splitText(start):node;
@@ -2384,13 +2396,15 @@ function runDocumentCommand(command,value=''){
   if(blockCommands.includes(command))editBlock(command);
   else if(command==='inlineCode')toggleDocumentMark('code');
   else if(command==='highlight')toggleDocumentMark('mark');
+  else if(command==='removeLink')removeDocumentLink();
   else if(command==='createLink'){
    const sel=getSelection();
    if(!sel?.rangeCount||sel.isCollapsed){toast('Select text to link first.');return}
    const node=sel.getRangeAt(0).commonAncestorContainer;
    const existing=(node.nodeType===1?node:node.parentElement).closest('a');
-   const input=prompt('Enter a web address or email link:',existing?.href||'https://');
+   const input=prompt(existing?'Edit the web address or email link. Leave it empty to remove the link:':'Enter a web address or email link:',existing?.href||'https://');
    if(input===null)return;
+   if(existing&&!input.trim()){removeDocumentLink();updateDocumentToolbar();scheduleDocumentSave();return}
    let url=input.trim();
    if(/^[^\s@:/]+@[^\s@]+$/.test(url))url='mailto:'+url;
    else if(/^[^\s/:]+\.[^\s/:]+(:\d+)?([/?#]|$)/.test(url))url='https://'+url;

@@ -1,6 +1,6 @@
 # Life — Permanent AI Development Rules
 
-**Current baseline: Life v1.16.0.** The Project Guide and README contain the full release history and 12-batch roadmap.
+**Current baseline: Life v1.16.1.** The Project Guide and README contain the full release history and 12-batch roadmap.
 
 Read `README.md` and `docs/PROJECT_GUIDE.md` before planning or changing the application. Then inspect the newest complete repository ZIP and actual source files. The source is authoritative for implementation; the Project Guide is the durable record of product intent, architecture, constraints, roadmap and release history.
 
@@ -74,6 +74,7 @@ Read `README.md` and `docs/PROJECT_GUIDE.md` before planning or changing the app
 - Preserve old structured documents and keep optional new marks/attrs backward-compatible.
 - Sanitize pasted/copied HTML; allow only supported formatting tags and safe http/https/mailto links. Never preserve scripts, arbitrary styles or embedded media.
 - Keep editor toolbar selection restoration and autosave behavior intact. Test formatting round-trips through `RichDocument.fromHtml()` and `toHtml()`.
-- Batch 8 Stage 1 is v1.15.0. Stage 2 interactive blocks shipped in v1.16.0. Wait for approval before Stage 3.
+- Batch 8 Stage 1 is v1.15.0. Stage 2 interactive blocks shipped in v1.16.0; v1.16.1 is a hotfix. Wait for approval before Stage 3.
 
 - Keep checklist rows independent of record completion. Preserve the dedicated view-mode checkbox update through saveViewedCheck and persist. Never call formRecord in view mode. Only a pending saved view-mode change permits sync while that dialog is open. Keep editor autosave guarded.
+- The item (hierarchy) page must not print the record description or document; it shows title, properties, progress and child lists only. Keep long unbroken text from widening layout. Link removal uses the Unlink toolbar command through `removeDocumentLink()` and `toggleDocumentMark(tag,attrs,forceRemove)`.
