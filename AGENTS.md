@@ -1,6 +1,6 @@
 # Life — Permanent AI Development Rules
 
-**Current baseline: Life v1.16.1.** The Project Guide and README contain the full release history and 12-batch roadmap.
+**Current baseline: Life v1.17.0.** The Project Guide and README contain the full release history and 12-batch roadmap.
 
 Read `README.md` and `docs/PROJECT_GUIDE.md` before planning or changing the application. Then inspect the newest complete repository ZIP and actual source files. The source is authoritative for implementation; the Project Guide is the durable record of product intent, architecture, constraints, roadmap and release history.
 
@@ -74,6 +74,8 @@ Read `README.md` and `docs/PROJECT_GUIDE.md` before planning or changing the app
 - Preserve old structured documents and keep optional new marks/attrs backward-compatible.
 - Sanitize pasted/copied HTML; allow only supported formatting tags and safe http/https/mailto links. Never preserve scripts, arbitrary styles or embedded media.
 - Keep editor toolbar selection restoration and autosave behavior intact. Test formatting round-trips through `RichDocument.fromHtml()` and `toHtml()`.
-- Batch 8 Stage 1 is v1.15.0. Stage 2 interactive blocks shipped in v1.16.0. Wait for approval before Stage 3.
+- Batch 8 Stage 1 is v1.15.0. Stage 2 interactive blocks shipped in v1.16.0. Stage 3 tables and code blocks shipped in v1.17.0. Wait for approval before further Batch 8 features.
 
 - Keep checklist rows independent of record completion. Preserve the dedicated view-mode checkbox update through saveViewedCheck and persist. Never call formRecord in view mode. Only a pending saved view-mode change permits sync while that dialog is open. Keep editor autosave guarded.
+
+- Keep tables rectangular and simple (no merged cells, formulas or nested tables). Code blocks use plain text and a short language label. Code inputs mirror live values into the serialized document before autosave. Preserve clipboard escaping and view-mode copy behavior.

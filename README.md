@@ -1,6 +1,6 @@
 # Life — Personal Workspace
 
-**Current application version: 1.16.1**  
+**Current application version: 1.17.0**  
 **Application type:** Single-file HTML/CSS/JavaScript Progressive Web App (PWA)  
 **Hosting:** The project's existing GitHub Pages repository  
 **Cloud backend:** Optional Arianet BaaS
@@ -47,13 +47,13 @@ This is the agreed product backlog. Completed batches remain documented so a new
 | **5 — Safe deletion** | Five-second Undo after permanent record deletion; restore the deleted record, its full nested hierarchy, related links and original position. Warning sound before permanent record, Life Area and workspace deletion confirmations. | **Completed — v1.13.0** |
 | **6 — Unified sorting** | Shared sorting for Tasks, Projects, Goals and Info Vault: original order, updated/created date, title, deadline, scheduled date, priority and completion state. | **Completed — v1.13.0** |
 | **7 — Item viewing experience** | Default viewing mode, deliberate entry into editing mode from the content area or explicit Edit control, and full-screen viewing/writing. | **Completed — v1.14.0** |
-| **8 — Rich text editor** | Stages 1 and 2 implemented in v1.15.0 and v1.16.0. Staged expansion: links and richer formatting; checklists, quotes, highlights and dividers; tables, code blocks and toggle lists; then images/embedded media with a safe storage design. | Planned |
+| **8 — Rich text editor** | Stages 1–3 implemented in v1.15.0, v1.16.0 and v1.17.0. Staged expansion: links and richer formatting; checklists, quotes, highlights and dividers; tables, code blocks and toggle lists; then images/embedded media with a safe storage design. | Planned |
 | **9 — Item appearance** | System-wide defaults for Task, Project, Goal, Reference and Item box; per-record icon/color overrides, searchable icon picker, preset/custom colors, remove/reset, optional checkbox visibility. | **Completed — v1.14.0; UX redesign v1.14.1** |
 | **10 — Welcome experience** | Custom/time-aware greeting, optional typing animation and opening jingle designed around browser audio permissions and existing sound preferences. | Planned |
 | **11 — Animated visual elements** | Subtle completion and deadline animations, preferably CSS/SVG rather than GIF files, respecting reduced-motion preferences. | Planned |
 | **12 — Embedded music player** | User-provided audio, looping playback, volume and playback controls, compact/expanded modes and a rotating vinyl-style interface. | Planned |
 
-**Next planned update — Batch 8 Stage 3, pending approval.**
+**Next planned update — remaining Batch 8 features, pending user approval.**
 
 **Deferred extensions:** dashboard-panel resizing and more advanced dashboard customization; further rich-editor capabilities beyond the staged Batch 8 scope. The existing dashboard drag ordering is complete and must not be confused with resizing.
 
@@ -289,3 +289,14 @@ The hierarchy page omits rich descriptions and legacy notes. Open the item viewe
 Select linked text and press Link again to remove just the link. Ctrl/Cmd+K edits its destination. Clear removes links and inline formatting from selected text.
 
 Synthetic checks passed for 100,000-character descriptions, hyperlink insertion, editing, full and partial unlinking, custom formatting removal, nested lists and mocked checklist sync. Browser layout, native formatting commands and live Arianet were not tested. No schema change. Batch 8 Stage 3 remains pending approval.
+
+
+## v1.17.0 — Tables and code blocks
+
+- Table inserts a 2 × 2 grid. Click a cell to use + Row, − Row, + Col, − Col or Header. New rows and columns are inserted below or to the right of that cell. Tab and Shift+Tab move between cells, exiting into a paragraph at either end. Header toggles the first row. Removing a populated row or column asks for confirmation. Removing the last row or column removes the table after confirmation.
+- Table limits are 100 rows and 20 columns. Cells support plain text and basic inline formatting. Pasting inside a cell uses plain text. Merged cells, formulas, spreadsheet functionality and nested tables are excluded.
+- Code block inserts a separate monospaced text editor with an optional language label. Click the language label in edit mode to change it. Copy works in both view and edit modes. Tab inserts two spaces in the code editor. Blocks preserve plain text, whitespace and language through save and reopen. No syntax highlighting library or external dependencies.
+- The structured document adapter adds table/tableRow/tableCell and codeBlock nodes without changing the existing workspace schema or cloud protocol. Upgrade all clients before editing these new blocks, since older editors may discard unsupported nodes. Keep a backup and use the standard deployment overlay.
+- Synthetic tests passed for the table adapter, row/column operations, header toggling, Tab navigation, code escaping, code copy payload and previous link/checklist regressions. All eight inline scripts and the service worker passed syntax checks. HTML parse and ZIP integrity passed. Actual browser interactions, clipboard permissions, physical devices and live Arianet were not tested.
+
+Next: further Batch 8 features only after user approval. Toggle lists and embedded media are outside this release.
