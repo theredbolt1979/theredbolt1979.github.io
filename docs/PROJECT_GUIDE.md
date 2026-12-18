@@ -5,7 +5,7 @@
 | Field | Current verified position |
 |---|---|
 | Application | Life — Personal Workspace |
-| Application version | **1.16.0** |
+| Application version | **1.16.1** |
 | Documentation baseline | Initial consolidated guide for v1.6.0 |
 | App type | Static, vanilla HTML/CSS/JavaScript PWA |
 | Main entry/source | `index.html` |
@@ -824,6 +824,7 @@ Tests: all eight inline JS blocks pass Node syntax checks; service-worker syntax
 
 
 | **v1.15.0** | Batch 8 Stage 1. Extended RichDocument inline marks for strikethrough, inline code, highlight and safe hyperlinks; added hyperlink insert/edit/remove, toolbar active states, selection preservation, keyboard shortcuts, sanitized copy/paste and paragraph-level RTL/LTR. Kept native contenteditable and existing structured JSON adapter; no new dependencies or schema-version bump. Eight inline scripts and service worker pass Node syntax checks. Browser interaction, physical device, deployed PWA and live Arianet verification remain outstanding. |
+| **v1.16.1** | Hotfix. The item page no longer shows the record description, which overflowed the layout with long unbroken text; description and document styles wrap long text. Added an Unlink toolbar button (caret, partial and multi-link removal) and removal by clearing the address in the Link prompt. No schema or dependency change. Browser tests ran in headless Chromium; devices and live Arianet are unverified. |
 
 ## v1.15.1 — Editor hotfix
 
@@ -841,3 +842,12 @@ Checkboxes work in view and edit modes and on the item detail page. Parent and c
 The document adapter supports checkList with checked listItem entries and horizontalRule alongside existing blockquote and list nodes. No database migration or new dependencies. Update every client before editing these blocks because older editors may discard them. Back up the workspace first. Overlay the release files on the existing deployment and retain the other PWA assets.
 
 Synthetic tests passed for nested row movement, mixed lists, quote and divider conversion, nested view-mode check and uncheck, local saves, stale document rejection, failed save handling and mocked Arianet pushes. JavaScript syntax checks passed. Browser interaction, physical devices and live Arianet remain unverified. Next planned work is Batch 8 Stage 3, pending approval.
+
+## v1.16.1 — Item page and link-removal hotfix
+
+**Item page:** the item (hierarchy) page no longer prints the record's own description or document. A very long unbroken string in a description widened the main column far beyond the right sidebar and added horizontal page scroll. Hierarchy rows never showed description text; the overflowing block was the document preview above them. The description is still available by opening the record (view or edit mode) from Edit or the row's open control. As a safeguard, the document-preview and description styles now also wrap long unbroken text. Because the detail page no longer renders the document, checklist rows are checked from the record's view or edit mode; the v1.16.0 statement that checkboxes work on the item detail page no longer applies.
+
+**Links:** a new Unlink toolbar button removes links. With the caret inside a link it removes that whole link. With a selection it removes the link only from the selected text and keeps the rest of the link, even when the selection covers several links. Clicking Link on linked text and leaving the address empty also removes the link. Removal runs through the existing mark-flattening in `toggleDocumentMark` (new `forceRemove` argument), so autosave and `RichDocument` conversion are unchanged. No schema, storage key, cloud or dependency change.
+
+**Tests:** Node syntax checks passed for all eight inline scripts and the service worker. In headless Chromium against a local static server, the original v1.16.0 reproduced the bug (page scroll width 6417 px in a 1780 px window) and v1.16.1 does not (1780 px, no preview block). Link create, caret unlink, partial unlink, multi-selection unlink, empty-address removal, unlink with no link, and local autosave of the unlinked document all passed. Not tested: physical phone or PC, the installed PWA with the service worker, live Arianet, and the toolbar's own text-selection behaviour on touch devices. Native browser Undo (the toolbar undo arrow) may not reverse a link added by the custom link wrapper; use Unlink instead. Next planned work is Batch 8 Stage 3, pending approval.
+
