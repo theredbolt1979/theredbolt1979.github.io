@@ -1,6 +1,6 @@
 # Life — Personal Workspace
 
-**Current application version: 1.17.0**  
+**Current application version: 1.18.0**  
 **Application type:** Single-file HTML/CSS/JavaScript Progressive Web App (PWA)  
 **Hosting:** The project's existing GitHub Pages repository  
 **Cloud backend:** Optional Arianet BaaS
@@ -27,7 +27,7 @@ Life is a local-first personal workspace for organizing life areas, goals, proje
 - Existing records open in a clean, read-only viewing mode; enter editing by selecting Edit or clicking the title/description area. New records open directly in editing mode.
 - Full-screen viewing and writing mode expands the record workspace to the full app viewport; Escape exits full-screen before closing the editor.
 - System-wide default icons for Task, Project, Goal, Reference and the Inbox item box, with selectable SVG shapes, custom colors or no icon; optional completion-checkbox visibility remains configurable for completable types. Each individual record can override its type default from the clickable icon beside its title, using a searchable icon picker, preset/custom colors, Remove icon and Use type default. Hidden icons are omitted from row markup so titles shift into the freed space; explicit per-record icon overrides also remain visible on nested subtask rows. Complete/Reopen remains available when a checkbox is hidden.
-- Rich documents and notes attached to records.
+- Rich documents and notes attached to records, including nested expandable/collapsible toggle blocks, a slash-command block insertion menu, and find-and-replace. RTL/LTR direction also applies to bullet and numbered list markers and indentation.
 - Reminders, alert history and notification settings inside Settings & backup.
 - Optional server-side Web Push reminders, including when the Life PWA is closed, with per-device registration in Settings & backup.
 - JSON workspace export and restore.
@@ -36,7 +36,7 @@ Life is a local-first personal workspace for organizing life areas, goals, proje
 
 ## Development roadmap
 
-This is the agreed product backlog. Completed batches remain documented so a new development chat can recover the decisions without relying on earlier conversations. v1.13.0 completes Batch 5 (Safe deletion) and Batch 6 (Unified sorting) together. v1.13.1 and v1.13.2 hotfixed the bundled deletion-warning sound. v1.14.0 combines Batch 7 (Item viewing experience) and Batch 9 (Item appearance); v1.14.1 corrects the appearance UX with per-record icon overrides and a focused five-entry defaults panel. **Batch 8 — staged rich text editor — is now next.** The v1.12.0 universal item-creation extension and v1.12.1 CSS stacking hotfix remain part of Batch 4.
+This is the agreed product backlog. Completed batches remain documented so a new development chat can recover the decisions without relying on earlier conversations. v1.13.0 completes Batch 5 (Safe deletion) and Batch 6 (Unified sorting) together. v1.13.1 and v1.13.2 hotfixed the bundled deletion-warning sound. v1.14.0 combines Batch 7 (Item viewing experience) and Batch 9 (Item appearance); v1.14.1 corrects the appearance UX with per-record icon overrides and a focused five-entry defaults panel. **Batch 8 — staged rich text editor — is complete through v1.18.0.** The v1.12.0 universal item-creation extension and v1.12.1 CSS stacking hotfix remain part of Batch 4.
 
 | Batch | Scope | Status |
 |---|---|---|
@@ -47,15 +47,15 @@ This is the agreed product backlog. Completed batches remain documented so a new
 | **5 — Safe deletion** | Five-second Undo after permanent record deletion; restore the deleted record, its full nested hierarchy, related links and original position. Warning sound before permanent record, Life Area and workspace deletion confirmations. | **Completed — v1.13.0** |
 | **6 — Unified sorting** | Shared sorting for Tasks, Projects, Goals and Info Vault: original order, updated/created date, title, deadline, scheduled date, priority and completion state. | **Completed — v1.13.0** |
 | **7 — Item viewing experience** | Default viewing mode, deliberate entry into editing mode from the content area or explicit Edit control, and full-screen viewing/writing. | **Completed — v1.14.0** |
-| **8 — Rich text editor** | Stages 1–3 implemented in v1.15.0, v1.16.0 and v1.17.0. Staged expansion: links and richer formatting; checklists, quotes, highlights and dividers; tables, code blocks and toggle lists; then images/embedded media with a safe storage design. | Planned |
+| **8 — Rich text editor** | Stages 1–4 implemented through v1.18.0: links and richer formatting; checklists, quotes, highlights and dividers; tables and code blocks; nested toggle blocks, extensible slash-command insertion, find-and-replace and RTL list alignment. Further media support remains deferred. | **Completed through v1.18.0; future extensions deferred** |
 | **9 — Item appearance** | System-wide defaults for Task, Project, Goal, Reference and Item box; per-record icon/color overrides, searchable icon picker, preset/custom colors, remove/reset, optional checkbox visibility. | **Completed — v1.14.0; UX redesign v1.14.1** |
 | **10 — Welcome experience** | Custom/time-aware greeting, optional typing animation and opening jingle designed around browser audio permissions and existing sound preferences. | Planned |
 | **11 — Animated visual elements** | Subtle completion and deadline animations, preferably CSS/SVG rather than GIF files, respecting reduced-motion preferences. | Planned |
 | **12 — Embedded music player** | User-provided audio, looping playback, volume and playback controls, compact/expanded modes and a rotating vinyl-style interface. | Planned |
 
-**Next planned update — remaining Batch 8 features, pending user approval.**
+**Next planned update — Batch 10: welcome experience (pending user approval).**
 
-**Deferred extensions:** dashboard-panel resizing and more advanced dashboard customization; further rich-editor capabilities beyond the staged Batch 8 scope. The existing dashboard drag ordering is complete and must not be confused with resizing.
+**Deferred extensions:** dashboard-panel resizing and more advanced dashboard customization; image/embedded-media support and other rich-editor extensions beyond v1.18.0. The existing dashboard drag ordering is complete and must not be confused with resizing.
 
 **Separate infrastructure candidates (not approved for automatic implementation):** improve Arianet wake/retry behavior after verifying provider `Retry-After` guidance; private file attachments using Arianet Storage; consider realtime sync only if polling proves inadequate and the provider is accessible; add focused automated regression checks where they materially reduce risk. Existing Web Push infrastructure is complete and should remain untouched unless a task specifically requires an app-side compatibility change.
 
@@ -299,4 +299,17 @@ Synthetic checks passed for 100,000-character descriptions, hyperlink insertion,
 - The structured document adapter adds table/tableRow/tableCell and codeBlock nodes without changing the existing workspace schema or cloud protocol. Upgrade all clients before editing these new blocks, since older editors may discard unsupported nodes. Keep a backup and use the standard deployment overlay.
 - Synthetic tests passed for the table adapter, row/column operations, header toggling, Tab navigation, code escaping, code copy payload and previous link/checklist regressions. All eight inline scripts and the service worker passed syntax checks. HTML parse and ZIP integrity passed. Actual browser interactions, clipboard permissions, physical devices and live Arianet were not tested.
 
-Next: further Batch 8 features only after user approval. Toggle lists and embedded media are outside this release.
+Next: Batch 10 — Welcome experience, pending user approval. Image/embedded-media support remains deferred.
+
+
+## v1.18.0 — Toggle blocks, slash commands and find/replace
+
+- Added expandable/collapsible toggle blocks to the existing structured `RichDocument` tree. Toggle content can contain any supported block, including other toggles, with a bounded nesting depth and normalized title/open attributes. Toggle headings and nested content survive HTML/JSON conversion and existing record persistence.
+- Added a slash-command menu, opened by typing `/` on an empty paragraph or using the toolbar. Block choices are driven by a small registry; future block definitions can be registered with `registerDocumentBlock()` rather than adding another hard-coded menu branch. Existing toolbar insertion actions remain available.
+- Added Find and Replace in the document toolbar, including next-match navigation, optional case matching and replace-all across formatted text runs, toggle headings and code-block text. Replacement preserves each text run's existing marks. Matches spanning multiple differently formatted text runs are not treated as one continuous match.
+- Fixed RTL/LTR direction for bullet, numbered and checklist lists. Direction is stored on the list node and rendered with logical padding/alignment so markers move to the correct side.
+- Kept workspace schema version 1, the existing `document.schemaVersion: 1`, local-first save path, autosave guards, view-mode read-only behavior and cloud payload shape. New `toggle` document nodes are backward-compatible at the workspace level, but older app clients may discard unknown block nodes when they edit and save a document. Upgrade all devices/clients before editing documents that contain toggles and keep a backup.
+- No external editor framework, package, CDN, backend change or migration was introduced.
+- Static checks: all eight inline JavaScript blocks pass `node --check`; service-worker syntax passes; manifest JSON parses; ZIP integrity passes. The available headless Chromium executable did not complete a DOM test in this environment, so interactive editor behavior, clipboard, mobile layout, live Arianet sync, deployed PWA updates and physical-device behavior remain unverified.
+
+**Next planned work:** Batch 10 — welcome experience, pending approval. Image/embedded-media support remains a deferred Batch 8 extension.
