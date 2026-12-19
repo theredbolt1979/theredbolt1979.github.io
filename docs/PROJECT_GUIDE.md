@@ -5,7 +5,7 @@
 | Field | Current verified position |
 |---|---|
 | Application | Life — Personal Workspace |
-| Application version | **1.17.0** |
+| Application version | **1.18.0** |
 | Documentation baseline | Initial consolidated guide for v1.6.0 |
 | App type | Static, vanilla HTML/CSS/JavaScript PWA |
 | Main entry/source | `index.html` |
@@ -21,7 +21,7 @@
 
 Life is an existing personal life-management application. Continue it incrementally; do not rebuild it, split it into a framework, or replace its storage model merely for stylistic reasons.
 
-**Source authority:** the newest complete repository ZIP and actual source files determine what is implemented. This guide records the product intent, architecture and verified v1.15.0 behavior. If a later source package differs, inspect the difference and update this guide rather than blindly trusting old notes.
+**Source authority:** the newest complete repository ZIP and actual source files determine what is implemented. This guide records the product intent, architecture and release behavior through v1.18.0. If a later source package differs, inspect the difference and update this guide rather than blindly trusting old notes.
 
 The user wants:
 
@@ -228,9 +228,11 @@ The separate Recurring activities type is no longer offered for new records; leg
 
 ### 4.5 Rich documents
 
-Records may contain `document: { schemaVersion: 1, content: ... }`. The content is a normalized document tree. The current adapter supports paragraphs, headings (levels 1–3), bullet and ordered lists, blockquotes, inline text and hard breaks, with bold, italic, underline and strike marks. Legacy plain-text `notes` are retained. The editing surface uses native browser `contenteditable`; Tiptap/ProseMirror packages are not installed.
+Records may contain `document: { schemaVersion: 1, content: ... }`. The content is a normalized document tree. The adapter supports paragraphs, headings (levels 1–3), bullet/ordered/check lists, blockquotes, inline text and hard breaks; bold, italic, underline, strike, code, highlight and safe links; horizontal rules; rectangular tables; plain-text code blocks; and nested expandable `toggle` blocks. Toggle nodes store a bounded title and open state in attrs and recursively normalized block content. The normalizer limits nesting depth and total node budget. Legacy plain-text `notes` are retained. The editing surface uses native browser `contenteditable`; Tiptap/ProseMirror packages are not installed.
 
-Tables, image attachments and file uploads are not part of the current rich-document implementation. Do not assume they exist because the stored format is inspired by ProseMirror/Tiptap concepts.
+The slash-command menu is driven by `documentBlockRegistry` and `registerDocumentBlock()` so future block types can add a definition and factory without duplicating menu rendering. Find-and-replace searches formatted text runs, toggle headings and code-block text; replace-all preserves existing inline marks. A match spanning separate differently formatted text runs is not currently treated as one continuous match. RTL/LTR direction is preserved on list nodes as well as paragraphs/headings.
+
+Image attachments and embedded media are not implemented. Do not assume they exist because the stored format is inspired by ProseMirror/Tiptap concepts.
 
 ### 4.6 Unified list creation, filters and completion (v1.8.0)
 
@@ -707,7 +709,7 @@ Separate:
 
 ## 13. Product roadmap and future plans
 
-This is the agreed 12-batch product roadmap, including completed work and the remaining backlog. The v1.12.0 universal item-creation/flexible-hierarchy work is an extension of Batch 4, not a renumbering; v1.12.1 is a CSS-only hotfix. v1.13.0 completes Batches 5 and 6 together. v1.14.0 completes Batches 7 and 9 together at the user's request; v1.14.1 redesigns Batch 9 with per-record overrides. **Batch 8 — staged rich text editor — is the next planned update.** Do not begin it until commissioned. v1.14.1 refines Batch 9 with per-record icon overrides and removes legacy categories from the defaults UI.
+This is the agreed 12-batch product roadmap, including completed work and the remaining backlog. The v1.12.0 universal item-creation/flexible-hierarchy work is an extension of Batch 4, not a renumbering; v1.12.1 is a CSS-only hotfix. v1.13.0 completes Batches 5 and 6 together. v1.14.0 completes Batches 7 and 9 together at the user's request; v1.14.1 redesigns Batch 9 with per-record overrides. **Batch 8 — staged rich text editor — is complete through v1.18.0. Batch 10 — Welcome experience — is the next planned update; do not begin it until commissioned.** v1.14.1 refines Batch 9 with per-record icon overrides and removes legacy categories from the defaults UI.
 
 | Batch | Scope | Status |
 |---|---|---|
@@ -718,7 +720,7 @@ This is the agreed 12-batch product roadmap, including completed work and the re
 | **5 — Safe deletion** | Five-second Undo after permanent record deletion; restore the deleted record, full nested hierarchy, affected relationships and original position. Warning sound before permanent record, Life Area and workspace deletion confirmations. | **Completed — v1.13.0** |
 | **6 — Unified sorting** | Shared sorting for Tasks, Projects, Goals and Info Vault: original order, updated/created date, title, deadline, scheduled date, priority and completion status. Preferences persist per type. | **Completed — v1.13.0** |
 | **7 — Item viewing experience** | Open existing items in a default viewing mode; enter editing from the title/content area or explicit Edit control; provide full-screen viewing/writing. New items start in edit mode. | **Completed — v1.14.0** |
-| **8 — Rich text editor** | Stages 1–3 implemented in v1.15.0, v1.16.0 and v1.17.0. Staged expansion of the structured document editor: links and formatting; checklists, quotes, highlights and dividers; tables, code blocks and toggle lists; then image/embedded-media support with a safe storage design. | Planned |
+| **8 — Rich text editor** | Stages 1–4 implemented through v1.18.0: links/formatting; interactive lists, quotes, highlights/dividers; tables/code blocks; nested toggles, extensible slash-command insertion, find/replace and RTL list alignment. Image/embedded-media support remains deferred. | **Completed through v1.18.0; further extensions deferred** |
 | **9 — Item appearance** | System-wide defaults for Task, Project, Goal, Reference and Item box; per-record icon/color overrides, searchable picker, preset/custom colors, remove/reset, optional checkbox visibility. | **Completed — v1.14.0; UX redesign v1.14.1** |
 | **10 — Welcome experience** | Custom/time-aware greeting, optional typing animation and opening jingle designed around browser autoplay restrictions and existing device-local sound preferences. | Planned |
 | **11 — Animated visual elements** | Subtle completion and deadline animations. Prefer CSS/SVG over GIF files and respect the shared Motion/reduced-motion systems. | Planned |
@@ -728,7 +730,7 @@ This is the agreed 12-batch product roadmap, including completed work and the re
 
 - Dashboard panel resizing and more advanced layout customization. Existing drag ordering is complete; resizing is not.
 - No additional per-record icon customization is deferred; v1.14.1 implements it. Further icon-library expansion remains optional and should reuse the bundled SVG map.
-- Further rich-editor capabilities beyond the staged Batch 8 scope.
+- Image/embedded-media support and other rich-editor extensions beyond v1.18.0.
 
 ### Separate infrastructure candidates
 
@@ -804,7 +806,7 @@ Upload or provide:
 
 Then use this handoff prompt:
 
-> We are continuing development of the existing Life personal workspace. Read `AGENTS.md`, `README.md` and `docs/PROJECT_GUIDE.md` first, then inspect the complete latest source package. Treat the source as authoritative for implementation and the Project Guide as the record of product intent and decisions. Confirm the actual app version and identify any differences from the guide. Read the full 12-batch roadmap and identify the next planned batch (currently Batch 8 — staged rich text editor) without starting it. Do not rebuild the app or change code yet. Summarize the current architecture, universal item creation and flexible hierarchy, persistence, Arianet sync, reminder behavior, known limitations and the safest update workflow. Then ask what change I want to work on. For future releases, batch related improvements where sensible, test them, update both the README and this same Project Guide (including its release-history section), and package only the modified application files plus the updated README, Project Guide and permanent AGENTS.md rules file.
+> We are continuing development of the existing Life personal workspace. Read `AGENTS.md`, `README.md` and `docs/PROJECT_GUIDE.md` first, then inspect the complete latest source package. Treat the source as authoritative for implementation and the Project Guide as the record of product intent and decisions. Confirm the actual app version and identify any differences from the guide. Read the full 12-batch roadmap and identify the next planned batch (currently Batch 10 — Welcome experience) without starting it. Do not rebuild the app or change code yet. Summarize the current architecture, universal item creation and flexible hierarchy, persistence, Arianet sync, reminder behavior, known limitations and the safest update workflow. Then ask what change I want to work on. For future releases, batch related improvements where sensible, test them, update both the README and this same Project Guide (including its release-history section), and package only the modified application files plus the updated README, Project Guide and permanent AGENTS.md rules file.
 
 The agent should not request the entire old chat export unless a historical detail is genuinely missing. The chat export is supplementary evidence; this guide plus the latest source should be sufficient for normal continuation.
 | **v1.11.0** | Added optional `parentId` hierarchy links for Goal → Project → Task → nested Task subtasks while retaining schema version 1 and the existing canonical `db.items` records. Goal details list Projects; Project details list Tasks and calculate automatic progress from all non-archived descendant Tasks, including nested subtasks; Task rows show an inline `+ Add subtask` composer that supports further nesting and independent completion. Contextual Add actions create the appropriate child type, life-area context follows parent relationships, and legacy Task → single-Project `relatedIds` links are promoted to `parentId` without deleting the original link. Invalid/self/cyclic parent links are safely detached; deleting a parent preserves and promotes direct children when valid rather than cascading deletion. Project desired-outcome/manual-progress editing is removed while legacy stored values are retained; Goal fields remain unchanged. Inline-created subtasks start without an automatic date; normal Tasks retain their today-date default. No Arianet schema/backend/Web Push change, workspace schema-version migration or new runtime dependency. Development checks covered all eight inline JavaScript syntax blocks, service-worker syntax, manifest JSON, CSS parsing, synthetic Model hierarchy/migration/cycle/context/progress tests, and a 5,000-task hierarchy traversal test. Headless Chromium DOM interaction tests used a test-only base-URL and local-storage shim to verify nested subtask creation, third-level nesting, independent completion, legacy project-task migration, automatic Project progress, contextual Add actions and no horizontal overflow at a mobile viewport. The service worker was not registered in that test; deployed browser, physical PC/phone, live Arianet sync and real-device visual verification remain outstanding. |
@@ -840,7 +842,7 @@ Checkboxes work in view and edit modes and on the item detail page. Parent and c
 
 The document adapter supports checkList with checked listItem entries and horizontalRule alongside existing blockquote and list nodes. No database migration or new dependencies. Update every client before editing these blocks because older editors may discard them. Back up the workspace first. Overlay the release files on the existing deployment and retain the other PWA assets.
 
-Synthetic tests passed for nested row movement, mixed lists, quote and divider conversion, nested view-mode check and uncheck, local saves, stale document rejection, failed save handling and mocked Arianet pushes. JavaScript syntax checks passed. Browser interaction, physical devices and live Arianet remain unverified. Next planned work is Batch 8 Stage 3, pending approval.
+Synthetic tests passed for nested row movement, mixed lists, quote and divider conversion, nested view-mode check and uncheck, local saves, stale document rejection, failed save handling and mocked Arianet pushes. JavaScript syntax checks passed. Browser interaction, physical devices and live Arianet remain unverified. Next planned work was Batch 8 Stage 3, pending approval.
 
 ## v1.16.1 — Hierarchy and hyperlink hotfix
 
@@ -860,3 +862,15 @@ Synthetic checks passed for 100,000-character descriptions, hyperlink insertion,
 - Synthetic tests passed for the table adapter, row/column operations, header toggling, Tab navigation, code escaping, code copy payload and previous link/checklist regressions. All eight inline scripts and the service worker passed syntax checks. HTML parse and ZIP integrity passed. Actual browser interactions, clipboard permissions, physical devices and live Arianet were not tested.
 
 Next: further Batch 8 features only after user approval. Toggle lists and embedded media are outside this release.
+
+
+## v1.18.0 — Toggle blocks, slash commands and find/replace
+
+- Added a normalized `toggle` node to the existing `RichDocument` adapter. It stores `attrs.title`, `attrs.open` and recursively normalized `content`; toggle content can contain any supported block, including nested toggles. Nesting is bounded by the adapter's existing depth and node-budget guards. View mode renders native expandable/collapsible `<details>` blocks; edit mode uses the same native contenteditable surface and existing autosave path. Toggle open/closed state is persisted in edit mode.
+- Added an extensible `documentBlockRegistry` for slash-command insertion. Typing `/` on an empty paragraph opens the menu; the toolbar also exposes the menu. Definitions provide an ID, label, hint and DOM factory. `registerDocumentBlock()` validates and adds future definitions. Current entries include paragraphs, H1–H3, bullet/numbered/check lists, quote, divider, toggle, table and code block. Existing dedicated toolbar commands are retained.
+- Added a Find and Replace panel with Find next, optional case matching and Replace all. Replace-all walks normalized structured content and updates inline text, toggle headings and code-block source while retaining marks and document structure. It currently matches within individual text runs; a search phrase split across separate differently formatted runs is not a single match.
+- Fixed RTL/LTR direction for bullet, numbered and checklist lists by preserving direction on list nodes and applying logical marker-side padding/alignment. Paragraph/heading direction remains supported.
+- Kept workspace schema version 1 and document schemaVersion 1. No storage key, cloud table, merge protocol, backend, external dependency or migration changed. New block nodes may be discarded by older app clients that edit and save the same document; upgrade all devices before editing toggle-containing documents and keep a backup.
+- Static checks: eight inline JavaScript blocks passed Node syntax checks; service-worker syntax passed; manifest JSON parsed; source ZIP integrity passed. A headless Chromium DOM fixture was attempted but the available Chromium process did not complete, so no browser interaction result is claimed. Live Arianet, deployed PWA, clipboard, responsive/mobile and physical PC/phone tests remain outstanding.
+
+**Next planned batch:** Batch 10 — Welcome experience, pending user approval. Dashboard resizing and image/embedded-media editor support remain deferred.
