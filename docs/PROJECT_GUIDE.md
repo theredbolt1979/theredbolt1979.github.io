@@ -588,7 +588,7 @@ For every code release:
 6. Open Life on PC and phone. Use the in-app **Update now** prompt when it appears; otherwise reload/reopen the PWA after deployment.
 7. Confirm data remains present, and run the release-specific desktop/mobile checks.
 
-Every application release package must also contain the updated `README.md` and this same `docs/PROJECT_GUIDE.md`. Keep the complete 12-batch product roadmap in both documents, including completed batches, the next planned batch and deferred extensions. Include the root `AGENTS.md` permanent development rules in the handoff package; change it only when permanent engineering rules change. Package only the application files actually modified plus these required handoff documents.
+Every application release package must also contain the updated `README.md` and this same `docs/PROJECT_GUIDE.md`. Keep the complete product roadmap in both documents, including completed batches, future planned batches, dependencies and explicitly deferred ideas. Do not treat roadmap entries as implementation authorization. Include the root `AGENTS.md` permanent development rules in the handoff package; change it only when permanent engineering rules change. Package only the application files actually modified plus these required handoff documents.
 
 The repository/repository name has changed during the project. Do not hardcode a historical GitHub URL or assume a repository name from old notes. Use the user's current main repository and its current GitHub Pages Settings URL.
 
@@ -707,9 +707,30 @@ Separate:
 - The Info Vault's current completion model supports active/open and completed references; archived references continue to use the existing archive/restore flow.
 - The live clock only positions entries with an explicit valid time; date-only entries are intentionally omitted from the time axis rather than assigned an arbitrary hour. Its event set refreshes every 60 seconds, while the clock position and labels update every second. Entries with identical timestamps are stacked vertically; very dense same-time clusters can still occupy a large portion of the fixed-height timeline.
 
-## 13. Product roadmap and future plans
+## 13. Product direction, roadmap and future plans
 
-This is the agreed 12-batch product roadmap, including completed work and the remaining backlog. The v1.12.0 universal item-creation/flexible-hierarchy work is an extension of Batch 4, not a renumbering; v1.12.1 is a CSS-only hotfix. v1.13.0 completes Batches 5 and 6 together. v1.14.0 completes Batches 7 and 9 together at the user's request; v1.14.1 redesigns Batch 9 with per-record overrides. **Batch 8 — staged rich text editor — is complete through v1.18.0. Batch 10 — Welcome experience — is the next planned update; do not begin it until commissioned.** v1.14.1 refines Batch 9 with per-record icon overrides and removes legacy categories from the defaults UI.
+### 13.1 Product direction and guiding principles
+
+The user's confirmed direction is a **balanced personal workspace with a productivity-first foundation and a long-term ambition to become a central life hub**. Life is for the user's private, personal use. There are no current plans to turn it into a public product, multi-user SaaS, social platform or commercial service.
+
+The product's primary purpose is to reduce friction and the need to switch among separate applications. It should help the user stay on top of responsibilities, plan and execute work, remember important information, store useful knowledge, and gradually manage more areas of personal life from one reliable place.
+
+Prioritize in this order:
+1. **Convenience and usability:** common actions should be easy to find, quick to perform and consistent across the application.
+2. **Functionality and reliability:** features must work correctly, preserve data and remain dependable offline; functionality takes precedence over decorative polish.
+3. **Personal organization and memory:** Life should become a trusted place to capture, retrieve, connect and review information.
+4. **A coherent user experience:** visual quality, animation and sound should make the application pleasant and encourage continued use, but must support rather than displace utility.
+5. **Gradual expansion:** add new life-management capabilities in coherent stages, without turning the app into an unmaintainable collection of unrelated widgets.
+
+Continue the existing local-first, single-user product. Do not introduce multi-user roles, public sharing, accounts for other people or SaaS infrastructure unless the user explicitly changes this direction. Prefer browser-native capabilities and bundled resources. External providers should be introduced only where they materially enable a feature, after checking availability, access restrictions, costs, privacy, CORS/authentication requirements and offline fallback. This is especially important because service accessibility may differ in the user's environment.
+
+### 13.2 Roadmap status and commissioning rules
+
+The roadmap below consolidates the user's feature ideas and the technical assessment against the v1.18.0 architecture. It is a **planning backlog, not blanket authorization to implement every item**. The user must commission a batch or a clearly scoped part before development begins. Do not automatically start the next numbered batch simply because it appears first in the roadmap.
+
+The existing completed Batches 1–9 remain completed as recorded below. Batch 10 remains the next candidate from the previous roadmap, but it is not automatically authorized. New ideas are grouped into cohesive batches with dependencies called out. The order is a recommended implementation sequence, not a promise that every future idea will be built.
+
+### 13.3 Existing roadmap — completed work
 
 | Batch | Scope | Status |
 |---|---|---|
@@ -722,17 +743,65 @@ This is the agreed 12-batch product roadmap, including completed work and the re
 | **7 — Item viewing experience** | Open existing items in a default viewing mode; enter editing from the title/content area or explicit Edit control; provide full-screen viewing/writing. New items start in edit mode. | **Completed — v1.14.0** |
 | **8 — Rich text editor** | Stages 1–4 implemented through v1.18.0: links/formatting; interactive lists, quotes, highlights/dividers; tables/code blocks; nested toggles, extensible slash-command insertion, find/replace and RTL list alignment. Image/embedded-media support remains deferred. | **Completed through v1.18.0; further extensions deferred** |
 | **9 — Item appearance** | System-wide defaults for Task, Project, Goal, Reference and Item box; per-record icon/color overrides, searchable picker, preset/custom colors, remove/reset, optional checkbox visibility. | **Completed — v1.14.0; UX redesign v1.14.1** |
-| **10 — Welcome experience** | Custom/time-aware greeting, optional typing animation and opening jingle designed around browser autoplay restrictions and existing device-local sound preferences. | Planned |
-| **11 — Animated visual elements** | Subtle completion and deadline animations. Prefer CSS/SVG over GIF files and respect the shared Motion/reduced-motion systems. | Planned |
-| **12 — Embedded music player** | User-provided audio, looping playback, play/pause/skip, volume, minimized/expanded modes and a rotating vinyl-style interface. Keep music playback separate from the reminder alarm and interface sound controller. | Planned |
 
-### Deferred product extensions
+### 13.4 Recommended future roadmap
 
-- Dashboard panel resizing and more advanced layout customization. Existing drag ordering is complete; resizing is not.
-- No additional per-record icon customization is deferred; v1.14.1 implements it. Further icon-library expansion remains optional and should reuse the bundled SVG map.
-- Image/embedded-media support and other rich-editor extensions beyond v1.18.0.
+| Batch | Scope | Priority / status |
+|---|---|---|
+| **10 — Welcome experience** | Custom, time-aware hello message; sensible once-per-day or configurable reappearance interval; optional typing animation; opening jingle using the existing `LIFE_SOUND` controller and sound preference. Respect browser autoplay/user-gesture restrictions and do not interfere with reminder alarms. | **Next candidate; not commissioned** |
+| **11 — Visual and typography refinements** | Expand the bundled SVG icon collection; subtle animated SVG states for completion/deadlines; UI font selector with bundled/offline-capable fonts; respect `LIFE_MOTION`, reduced-motion and theme contrast. Keep animation functional and restrained. | Planned |
+| **12 — Embedded personal music player** | Vinyl/rotating-disc interface; import user-provided audio; playlist/track selection, play/pause, looping and volume; minimized/expanded player; playback persists through in-app navigation. Keep separate from interface sounds and reminder alarms. Use IndexedDB or an appropriate local file-storage strategy; define storage limits, backup behavior and offline handling before implementation. | Planned; medium-high complexity |
+| **13 — Item management and hierarchy usability** | Per-record ability to disable completion (distinct from merely hiding its checkbox); remove Complete/Reopen actions when completion is disabled; hide completed records across applicable sections without deleting/archiving them; detach a child from its parent without deleting either record; show clickable child-item links/icons and names near the top of the parent document; consolidate item properties into one organized Properties popup while reusing existing property logic. Preserve old records and defaults. | **High priority; model-sensitive** |
+| **14 — Navigation and sidebar customization** | Application back/forward history that remembers the navigation path and relevant page context; integrate browser History API/popstate so Android Back navigates within Life before exiting; configurable sidebar sections and Life Area visibility; improve long Life Area navigation/scrolling with touch and keyboard alternatives. | **High priority; foundational** |
+| **15 — Advanced recurrence** | Custom weekly recurrence with any selected combination of weekdays; clear weekday selector and correct next-occurrence calculation. Preserve existing daily/weekly/monthly/custom recurrence compatibility, timezone/date semantics, recurrence completion behavior and historical information. | Planned; model-sensitive |
+| **16 — Core productivity tools** | Optional Pomodoro/focus timer and countdown; timer accessible from dashboard and/or sidebars, can be shown/hidden, continues accurately through navigation/background throttling; optional Eisenhower Matrix with four quadrants, adding or linking existing canonical items rather than duplicating Tasks. | **High utility; recommended after navigation foundations** |
+| **17 — Habit tracker** | Dashboard habit panel with prominent checkboxes, name and icon; weekly/monthly/yearly views; link a habit to an existing repeating Task; tracker represents occurrence completion and must not create duplicate Tasks or a second canonical item. Design a reliable dated occurrence/history model before UI implementation. | Planned; high complexity and dependent on Batch 15 recurrence decisions |
+| **18 — Personal trackers and mood diary** | Configurable trackers for numeric/time-series values such as weight, expenses and body measurements; custom metric name, unit, date/value entries and automatically updated line chart; optional mood diary with daily emoji selection, notes and historical views. Keep tracker/mood records in appropriate dedicated data structures rather than misusing Tasks. | Planned; high complexity |
+| **19 — Personal activity and progress insights** | Private statistics: app visits, item interactions, most/least visited items, completed Tasks/habits, activity by Life Area and useful time-based summaries. Define meaningful event collection and retention first; derive what can be derived from canonical records; avoid invasive or excessive logging. Depends on decisions from Batches 17–18 for habit/tracker analytics. | Planned; medium-high complexity |
+| **20 — Profile and document customization** | Personal profile panel in Settings (display name and optional profile image/details); document page preset backgrounds, header image/style and larger item icon; optional switch between the existing toolbar and a slash/command-oriented formatting interaction. Preserve the existing `RichDocument` schema and editor commands. Use local storage suitable for images and document appearance preferences. | Planned; medium complexity |
+| **21 — Weather dashboard widget** | Select a city and display current/recent weather in a toggleable dashboard widget; configurable units and refresh behavior; clear data timestamp, loading/error and offline states. Prefer a documented weather API over scraping arbitrary weather websites. Verify provider accessibility, CORS, authentication, rate limits, privacy and cost before selecting one. | Optional external integration; provider investigation required |
+| **22 — Calendar provider integration** | Investigate and then implement a carefully scoped calendar connection, initially one provider (Google Calendar is a candidate). Start with a clearly defined import or export direction before considering two-way sync. OAuth, token handling, permissions, duplicates, timezone behavior, conflict resolution, offline edits and backend/security implications must be designed explicitly. Do not put provider secrets in static client code. | Later major integration; external setup required |
+| **23 — Farsi localization** | Add a proper localization foundation and Farsi translations; complete RTL treatment across navigation, dialogs, forms, editor, menus, icons and mixed-direction text; bundled Persian font; localized numbers/dates. Persian calendar support may be a separately scoped stage. Do not assume the existing paragraph/list RTL support constitutes full application localization. | Later major project; broad regression scope |
 
-### Separate infrastructure candidates
+### 13.5 Bug-fix backlog
+
+These are known user-reported issues to reproduce and verify against the actual source before changing code. They are not all separate feature batches; group related fixes into a small maintenance release when commissioned.
+
+- Manual scrollbar: dragging the document editor scrollbar with the left mouse button does not work, although mouse-wheel scrolling does.
+- Opening an existing document for editing should reset its scroll position to the top where appropriate.
+- Clear formatting should remove block formatting (H1/H2/H3 and similar) as well as inline formatting and links; current behavior is incomplete.
+- Repeated H3 application can unexpectedly increase font size; inspect heading conversion/selection behavior.
+- Android Back currently exits/closes the app instead of stepping backward through the in-app navigation path; coordinate the fix with Batch 14.
+- Visible terminology: rename “Reference” to “Note” and “Info Vault” to “Notes”, while retaining internal identifiers and stored type values for backward compatibility.
+- Verify the reported RTL bullet/numbered-list issue. v1.18.0 release notes say list-level RTL/LTR support was fixed; reproduce on the current source/deployed build before assuming the fix is absent.
+- Do not display “Project progress: No tasks yet” when a Project has no applicable Tasks.
+- Remove the Project sort/filter dropdown from the Tasks overview if source inspection confirms it is unnecessary and unused elsewhere.
+
+### 13.6 Deferred ideas — recorded, not scheduled
+
+The user explicitly wants these ideas preserved for future consideration but **not placed in the active implementation sequence**. Do not implement them or treat them as committed roadmap work without a new explicit request.
+
+- **Visual whiteboard / knowledge canvas** (AFFiNE/Miro-like): potentially useful in the distant future, but a large independent interaction system (canvas, pan/zoom, movable nodes, connectors, persistence and mobile gestures). If revisited, prefer nodes that link to canonical Life records rather than creating duplicate content.
+- **Embedded websites/web applications:** technically constrained by iframe restrictions, authentication/cookie behavior, cross-origin policies and mobile compatibility. Reconsider only for a clearly defined use case; never attempt to bypass website security controls.
+- **Multiple simultaneous document windows / split workspace:** potentially useful for moving content between documents, but requires independent editor state, dirty-draft handling, autosave and conflict prevention. Not currently planned; revisit only if a simpler tabbed workflow becomes a clear need.
+
+These deferred items are distinct from the planned profile/document customization in Batch 20 and should not be pulled into it by implication.
+
+### 13.7 Cross-batch dependencies and implementation guidance
+
+- Complete and validate **Batch 13** before building new systems that depend on item completion, visibility or hierarchy behavior.
+- Establish **Batch 14 navigation foundations** before adding many optional dashboard/sidebar destinations and persistent tools.
+- Complete **Batch 15 recurrence semantics** before implementing Batch 17 habit history. Habit completion must be attributable to dated occurrences even though the current recurrence model advances a canonical record.
+- Design tracker/mood data structures in **Batch 18** before building analytics in **Batch 19**; avoid a second competing event/history system.
+- Treat the timer, music player, trackers and future whiteboard as independent subsystems integrated into the existing application shell. Do not force them into the Goal/Project/Task/Reference record types.
+- For every new persistent field or data structure, assess `Model.fresh()`, `Model.validate()`, local persistence, JSON export/restore, Arianet synchronization/merge, legacy defaults and older-client compatibility. Preserve workspace schema version 1 unless a migration is demonstrably necessary and explicitly planned.
+- For local media (music, profile images, document images), use storage designed for binary data such as IndexedDB; do not put large blobs in `localStorage` or casually embed them in synchronized workspace JSON. Specify backup/restore and cross-device expectations before implementation.
+- Keep dashboard/sidebar panels optional and user-toggleable where requested. A new capability should not clutter the default workspace.
+- External services are candidates only after checking availability from the user's environment, privacy, authentication, CORS, rate limits, cost, security and offline fallback. Never embed API secrets in the static GitHub Pages client.
+- Continue using native browser APIs and existing shared `LIFE_SOUND`, `LIFE_MOTION`, `Model`, `RichDocument`, rendering and persistence patterns where appropriate. No framework migration or architectural rewrite is implied by this roadmap.
+- Group closely related changes into releases that can be tested coherently. Do not bundle unrelated high-risk model changes, external integrations and major UI subsystems into one release merely to reduce the number of releases.
+
+### 13.8 Separate infrastructure candidates
 
 These remain candidates, not approved work:
 
@@ -742,10 +811,6 @@ These remain candidates, not approved work:
 4. Add focused automated regression checks only where they materially reduce risk; avoid a large tooling migration for its own sake.
 
 **Web Push remains complete and should stay untouched.** Do not rebuild its SQL Cron, dispatcher, webhook, Function or VAPID setup as part of unrelated product work. Only make an app-side compatibility change if a future feature demonstrably requires it and the user approves that scope.
-
-**Sound effects phase completed:** v1.7.2 established the centralized interface-sound controller; v1.7.2.1 fixed exact asset paths; v1.7.3 maps navigation/transitions to the default click asset and adds a device-local master volume slider. Custom uploads and sound-pack selection remain out of scope. Keep the existing reminder alarm tone and scheduling untouched.
-
-Do not implement other roadmap items until the user requests them. For large changes, batch related features and integrations into a single coherent plan, then split only when risks or dependencies justify it.
 
 ## 14. Release history
 
@@ -806,7 +871,7 @@ Upload or provide:
 
 Then use this handoff prompt:
 
-> We are continuing development of the existing Life personal workspace. Read `AGENTS.md`, `README.md` and `docs/PROJECT_GUIDE.md` first, then inspect the complete latest source package. Treat the source as authoritative for implementation and the Project Guide as the record of product intent and decisions. Confirm the actual app version and identify any differences from the guide. Read the full 12-batch roadmap and identify the next planned batch (currently Batch 10 — Welcome experience) without starting it. Do not rebuild the app or change code yet. Summarize the current architecture, universal item creation and flexible hierarchy, persistence, Arianet sync, reminder behavior, known limitations and the safest update workflow. Then ask what change I want to work on. For future releases, batch related improvements where sensible, test them, update both the README and this same Project Guide (including its release-history section), and package only the modified application files plus the updated README, Project Guide and permanent AGENTS.md rules file.
+> We are continuing development of the existing Life personal workspace. Read `AGENTS.md`, `README.md` and `docs/PROJECT_GUIDE.md` first, then inspect the complete latest source package. Treat the source as authoritative for implementation and the Project Guide as the record of product intent and decisions. Confirm the actual app version and identify any differences from the guide. Read the complete roadmap and product direction in Section 13. The future roadmap begins with Batch 10 — Welcome experience, but roadmap entries are not automatic authorization; confirm the user’s requested scope before implementing anything. Do not rebuild the app or change code yet. Summarize the current architecture, universal item creation and flexible hierarchy, persistence, Arianet sync, reminder behavior, known limitations and the safest update workflow. Then ask what change I want to work on. For future releases, batch related improvements where sensible, test them, update both the README and this same Project Guide (including its release-history section), and package only the modified application files plus the updated README, Project Guide and permanent AGENTS.md rules file.
 
 The agent should not request the entire old chat export unless a historical detail is genuinely missing. The chat export is supplementary evidence; this guide plus the latest source should be sufficient for normal continuation.
 | **v1.11.0** | Added optional `parentId` hierarchy links for Goal → Project → Task → nested Task subtasks while retaining schema version 1 and the existing canonical `db.items` records. Goal details list Projects; Project details list Tasks and calculate automatic progress from all non-archived descendant Tasks, including nested subtasks; Task rows show an inline `+ Add subtask` composer that supports further nesting and independent completion. Contextual Add actions create the appropriate child type, life-area context follows parent relationships, and legacy Task → single-Project `relatedIds` links are promoted to `parentId` without deleting the original link. Invalid/self/cyclic parent links are safely detached; deleting a parent preserves and promotes direct children when valid rather than cascading deletion. Project desired-outcome/manual-progress editing is removed while legacy stored values are retained; Goal fields remain unchanged. Inline-created subtasks start without an automatic date; normal Tasks retain their today-date default. No Arianet schema/backend/Web Push change, workspace schema-version migration or new runtime dependency. Development checks covered all eight inline JavaScript syntax blocks, service-worker syntax, manifest JSON, CSS parsing, synthetic Model hierarchy/migration/cycle/context/progress tests, and a 5,000-task hierarchy traversal test. Headless Chromium DOM interaction tests used a test-only base-URL and local-storage shim to verify nested subtask creation, third-level nesting, independent completion, legacy project-task migration, automatic Project progress, contextual Add actions and no horizontal overflow at a mobile viewport. The service worker was not registered in that test; deployed browser, physical PC/phone, live Arianet sync and real-device visual verification remain outstanding. |
@@ -873,4 +938,4 @@ Next: further Batch 8 features only after user approval. Toggle lists and embedd
 - Kept workspace schema version 1 and document schemaVersion 1. No storage key, cloud table, merge protocol, backend, external dependency or migration changed. New block nodes may be discarded by older app clients that edit and save the same document; upgrade all devices before editing toggle-containing documents and keep a backup.
 - Static checks: eight inline JavaScript blocks passed Node syntax checks; service-worker syntax passed; manifest JSON parsed; source ZIP integrity passed. A headless Chromium DOM fixture was attempted but the available Chromium process did not complete, so no browser interaction result is claimed. Live Arianet, deployed PWA, clipboard, responsive/mobile and physical PC/phone tests remain outstanding.
 
-**Next planned batch:** Batch 10 — Welcome experience, pending user approval. Dashboard resizing and image/embedded-media editor support remain deferred.
+**Roadmap:** See Section 13 for the consolidated personal-workspace direction, future batches, dependencies and deferred ideas. Batch 10 — Welcome experience remains the first future candidate, pending explicit user commissioning. Dashboard resizing and image/embedded-media editor support remain deferred unless separately approved.
