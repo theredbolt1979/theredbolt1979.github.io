@@ -5,7 +5,7 @@
 | Field | Current verified position |
 |---|---|
 | Application | Life — Personal Workspace |
-| Application version | **1.19.0** |
+| Application version | **1.19.1** |
 | Documentation baseline | Initial consolidated guide for v1.6.0 |
 | App type | Static, vanilla HTML/CSS/JavaScript PWA |
 | Main entry/source | `index.html` |
@@ -21,7 +21,7 @@
 
 Life is an existing personal life-management application. Continue it incrementally; do not rebuild it, split it into a framework, or replace its storage model merely for stylistic reasons.
 
-**Source authority:** the newest complete repository ZIP and actual source files determine what is implemented. This guide records the product intent, architecture and release behavior through v1.19.0. If a later source package differs, inspect the difference and update this guide rather than blindly trusting old notes.
+**Source authority:** the newest complete repository ZIP and actual source files determine what is implemented. This guide records the product intent, architecture and release behavior through v1.19.1. If a later source package differs, inspect the difference and update this guide rather than blindly trusting old notes.
 
 The user wants:
 
@@ -728,7 +728,7 @@ Continue the existing local-first, single-user product. Do not introduce multi-u
 
 The roadmap below consolidates the user's feature ideas and the technical assessment against the v1.18.0 architecture. It is a **planning backlog, not blanket authorization to implement every item**. The user must commission a batch or a clearly scoped part before development begins. Do not automatically start the next numbered batch simply because it appears first in the roadmap.
 
-The existing completed Batches 1–10 remain completed as recorded below. Batch 10 was explicitly commissioned and delivered in v1.19.0. Batch 11 is the next planned candidate, but it is not automatically authorized. New ideas are grouped into cohesive batches with dependencies called out. The order is a recommended implementation sequence, not a promise that every future idea will be built.
+The existing completed Batches 1–10 remain completed as recorded below. Batch 10 was explicitly commissioned and delivered in v1.19.0, with its dashboard presentation refined in v1.19.1. Batch 11 is the next planned candidate, but it is not automatically authorized. New ideas are grouped into cohesive batches with dependencies called out. The order is a recommended implementation sequence, not a promise that every future idea will be built.
 
 ### 13.3 Existing roadmap — completed work
 
@@ -748,7 +748,7 @@ The existing completed Batches 1–10 remain completed as recorded below. Batch 
 
 | Batch | Scope | Priority / status |
 |---|---|---|
-| **10 — Welcome experience** | Time-aware dashboard greeting; once-daily default or configurable reappearance interval; optional typing animation; opening jingle routed through `LIFE_SOUND` and the existing interface-sound preference. Respect user-gesture/autoplay restrictions and keep reminder alarms independent. | **Completed — v1.19.0** |
+| **10 — Welcome experience** | Time-aware dashboard greeting; once-daily default or configurable reappearance interval; optional typing animation; opening jingle routed through `LIFE_SOUND` and the existing interface-sound preference. Respect user-gesture/autoplay restrictions and keep reminder alarms independent. The greeting replaces the old date/title/slogan hero; its visibility is controlled through Dashboard → Customize, without a separate dismiss button. | **Completed — v1.19.0; dashboard refinement v1.19.1** |
 | **11 — Visual and typography refinements** | Expand the bundled SVG icon collection; subtle animated SVG states for completion/deadlines; UI font selector with bundled/offline-capable fonts; respect `LIFE_MOTION`, reduced-motion and theme contrast. Keep animation functional and restrained. | Planned |
 | **12 — Embedded personal music player** | Vinyl/rotating-disc interface; import user-provided audio; playlist/track selection, play/pause, looping and volume; minimized/expanded player; playback persists through in-app navigation. Keep separate from interface sounds and reminder alarms. Use IndexedDB or an appropriate local file-storage strategy; define storage limits, backup behavior and offline handling before implementation. | Planned; medium-high complexity |
 | **13 — Item management and hierarchy usability** | Per-record ability to disable completion (distinct from merely hiding its checkbox); remove Complete/Reopen actions when completion is disabled; hide completed records across applicable sections without deleting/archiving them; detach a child from its parent without deleting either record; show clickable child-item links/icons and names near the top of the parent document; consolidate item properties into one organized Properties popup while reusing existing property logic. Preserve old records and defaults. | **High priority; model-sensitive** |
@@ -928,6 +928,16 @@ Synthetic checks passed for 100,000-character descriptions, hyperlink insertion,
 
 Next: further Batch 8 features only after user approval. Toggle lists and embedded media are outside this release.
 
+
+## v1.19.1 — Welcome dashboard refinement (Batch 10 follow-up)
+
+- Replaced the Dashboard's former date / “Your workspace” / slogan hero with the time-aware welcome message. The old date/title/slogan block is no longer rendered on the Dashboard.
+- Added “Welcome message” to Dashboard → Customize. It is a normal dashboard visibility preference (`settings.zones.welcome`), enabled by default for existing and new workspaces through the existing settings-default merge. Hiding it removes the welcome area while keeping Customize accessible; the remaining dashboard panels retain their existing `zoneOrder` and render naturally without gaps.
+- Removed the welcome card's Dismiss button. Users show/hide the area through Dashboard → Customize, alongside other dashboard sections. Removed the duplicate visibility toggle from Settings → Appearance; that page retains interval, typing and jingle preferences.
+- Welcome initialization now waits until workspace settings are loaded, so a hidden welcome area does not trigger an opening jingle. Hiding the area cancels any pending welcome gesture handler; re-enabling it only starts a greeting if the configured reappearance interval is due. The jingle still waits for a real user gesture and uses the existing interface-sound path. Reminder delivery/alarm code is unchanged.
+- No workspace schema migration, new data model, external dependency, audio asset or cloud payload change. Existing workspace data defaults `zones.welcome` to true when the setting is absent. If the previous device-local Appearance preference explicitly disabled the welcome, that preference is migrated once to `settings.zones.welcome = false` so the user's prior choice is preserved. Dashboard panel ordering and `zoneOrder` are unchanged.
+- Version markers updated together to **1.19.1** in `LIFE_APP_VERSION` and the service worker cache namespace.
+- Validation: JavaScript syntax, service-worker syntax, manifest JSON, HTML structure, CSS parsing and ZIP integrity checked. Functional tests cover welcome visibility, Customize persistence, panel order preservation, no dismiss control, reappearance cadence, jingle gesture gating and cancellation when hidden. Real browser/PWA and physical-device verification remain separate deployment checks.
 
 ## v1.19.0 — Welcome experience (Batch 10)
 
