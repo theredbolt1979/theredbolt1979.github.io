@@ -1,6 +1,6 @@
 # Life — Personal Workspace
 
-**Current application version: 1.18.0**  
+**Current application version: 1.19.0**  
 **Application type:** Single-file HTML/CSS/JavaScript Progressive Web App (PWA)  
 **Hosting:** The project's existing GitHub Pages repository  
 **Cloud backend:** Optional Arianet BaaS
@@ -33,10 +33,11 @@ Life is a local-first personal workspace for organizing life areas, goals, proje
 - JSON workspace export and restore.
 - Optional Arianet account sign-in and cross-device workspace synchronization.
 - Device-local Light/Dark themes, accent colors, motion settings and interface-sound controls.
+- A time-aware, dismissible dashboard welcome message with once-daily or configurable reappearance, optional typing animation and an opening jingle routed through the existing interface-sound controller. Welcome preferences are saved on the current device; sound waits for a user gesture and respects the global sound preference.
 
 ## Development roadmap
 
-This is the agreed product backlog. Completed batches remain documented so a new development chat can recover the decisions without relying on earlier conversations. v1.13.0 completes Batch 5 (Safe deletion) and Batch 6 (Unified sorting) together. v1.13.1 and v1.13.2 hotfixed the bundled deletion-warning sound. v1.14.0 combines Batch 7 (Item viewing experience) and Batch 9 (Item appearance); v1.14.1 corrects the appearance UX with per-record icon overrides and a focused five-entry defaults panel. **Batch 8 — staged rich text editor — is complete through v1.18.0.** The v1.12.0 universal item-creation extension and v1.12.1 CSS stacking hotfix remain part of Batch 4.
+This is the agreed product backlog. Completed batches remain documented so a new development chat can recover the decisions without relying on earlier conversations. v1.13.0 completes Batch 5 (Safe deletion) and Batch 6 (Unified sorting) together. v1.13.1 and v1.13.2 hotfixed the bundled deletion-warning sound. v1.14.0 combines Batch 7 (Item viewing experience) and Batch 9 (Item appearance); v1.14.1 corrects the appearance UX with per-record icon overrides and a focused five-entry defaults panel. **Batch 8 — staged rich text editor — is complete through v1.18.0. Batch 10 — Welcome experience — is complete in v1.19.0.** The v1.12.0 universal item-creation extension and v1.12.1 CSS stacking hotfix remain part of Batch 4.
 
 | Batch | Scope | Status |
 |---|---|---|
@@ -49,11 +50,12 @@ This is the agreed product backlog. Completed batches remain documented so a new
 | **7 — Item viewing experience** | Default viewing mode, deliberate entry into editing mode from the content area or explicit Edit control, and full-screen viewing/writing. | **Completed — v1.14.0** |
 | **8 — Rich text editor** | Stages 1–4 implemented through v1.18.0: links and richer formatting; checklists, quotes, highlights and dividers; tables and code blocks; nested toggle blocks, extensible slash-command insertion, find-and-replace and RTL list alignment. Further media support remains deferred. | **Completed through v1.18.0; future extensions deferred** |
 | **9 — Item appearance** | System-wide defaults for Task, Project, Goal, Reference and Item box; per-record icon/color overrides, searchable icon picker, preset/custom colors, remove/reset, optional checkbox visibility. | **Completed — v1.14.0; UX redesign v1.14.1** |
-| **10 — Welcome experience** | Custom/time-aware greeting, optional typing animation and opening jingle designed around browser audio permissions and existing sound preferences. | Planned |
-| **11 — Animated visual elements** | Subtle completion and deadline animations, preferably CSS/SVG rather than GIF files, respecting reduced-motion preferences. | Planned |
+| **10 — Welcome experience** | Time-aware dashboard greeting; once-daily or configurable reappearance; optional typing animation; opening jingle through `LIFE_SOUND`, respecting user-gesture and sound preferences. | **Completed — v1.19.0** |
+| **11 — Visual and typography refinements** | More bundled SVG icons, restrained animated completion/deadline states and a UI font selector, respecting `LIFE_MOTION`, reduced-motion settings and offline use. | Planned |
 | **12 — Embedded music player** | User-provided audio, looping playback, volume and playback controls, compact/expanded modes and a rotating vinyl-style interface. | Planned |
 
-**Next planned update — Batch 10: welcome experience (pending user approval).**
+**Next planned candidate:** Batch 11 — Visual and typography refinements. Roadmap entries still require explicit user commissioning. The complete expanded roadmap, later batches and deferred ideas are in `docs/PROJECT_GUIDE.md` Section 13.
+
 
 **Deferred extensions:** dashboard-panel resizing and more advanced dashboard customization; image/embedded-media support and other rich-editor extensions beyond v1.18.0. The existing dashboard drag ordering is complete and must not be confused with resizing.
 
@@ -299,7 +301,7 @@ Synthetic checks passed for 100,000-character descriptions, hyperlink insertion,
 - The structured document adapter adds table/tableRow/tableCell and codeBlock nodes without changing the existing workspace schema or cloud protocol. Upgrade all clients before editing these new blocks, since older editors may discard unsupported nodes. Keep a backup and use the standard deployment overlay.
 - Synthetic tests passed for the table adapter, row/column operations, header toggling, Tab navigation, code escaping, code copy payload and previous link/checklist regressions. All eight inline scripts and the service worker passed syntax checks. HTML parse and ZIP integrity passed. Actual browser interactions, clipboard permissions, physical devices and live Arianet were not tested.
 
-Next: Batch 10 — Welcome experience, pending user approval. Image/embedded-media support remains deferred.
+Batch 10 — Welcome experience — was completed in v1.19.0. Next planned candidate: Batch 11 — Visual and typography refinements. Image/embedded-media support remains deferred.
 
 
 ## v1.18.0 — Toggle blocks, slash commands and find/replace
@@ -312,4 +314,4 @@ Next: Batch 10 — Welcome experience, pending user approval. Image/embedded-med
 - No external editor framework, package, CDN, backend change or migration was introduced.
 - Static checks: all eight inline JavaScript blocks pass `node --check`; service-worker syntax passes; manifest JSON parses; ZIP integrity passes. The available headless Chromium executable did not complete a DOM test in this environment, so interactive editor behavior, clipboard, mobile layout, live Arianet sync, deployed PWA updates and physical-device behavior remain unverified.
 
-**Next planned work:** Batch 10 — welcome experience, pending approval. Image/embedded-media support remains a deferred Batch 8 extension.
+**Next planned candidate:** Batch 11 — visual and typography refinements; explicit commissioning is still required. Batch 10 was completed in v1.19.0. Image/embedded-media support remains a deferred Batch 8 extension.
