@@ -1,6 +1,6 @@
 # Life — Personal Workspace
 
-**Current application version: 1.19.0**  
+**Current application version: 1.19.1**  
 **Application type:** Single-file HTML/CSS/JavaScript Progressive Web App (PWA)  
 **Hosting:** The project's existing GitHub Pages repository  
 **Cloud backend:** Optional Arianet BaaS
@@ -37,7 +37,7 @@ Life is a local-first personal workspace for organizing life areas, goals, proje
 
 ## Development roadmap
 
-This is the agreed product backlog. Completed batches remain documented so a new development chat can recover the decisions without relying on earlier conversations. v1.13.0 completes Batch 5 (Safe deletion) and Batch 6 (Unified sorting) together. v1.13.1 and v1.13.2 hotfixed the bundled deletion-warning sound. v1.14.0 combines Batch 7 (Item viewing experience) and Batch 9 (Item appearance); v1.14.1 corrects the appearance UX with per-record icon overrides and a focused five-entry defaults panel. **Batch 8 — staged rich text editor — is complete through v1.18.0. Batch 10 — Welcome experience — is complete in v1.19.0.** The v1.12.0 universal item-creation extension and v1.12.1 CSS stacking hotfix remain part of Batch 4.
+This is the agreed product backlog. Completed batches remain documented so a new development chat can recover the decisions without relying on earlier conversations. v1.13.0 completes Batch 5 (Safe deletion) and Batch 6 (Unified sorting) together. v1.13.1 and v1.13.2 hotfixed the bundled deletion-warning sound. v1.14.0 combines Batch 7 (Item viewing experience) and Batch 9 (Item appearance); v1.14.1 corrects the appearance UX with per-record icon overrides and a focused five-entry defaults panel. **Batch 8 — staged rich text editor — is complete through v1.18.0. Batch 10 — Welcome experience — is complete in v1.19.0 and its Dashboard presentation was refined in v1.19.1.** The v1.12.0 universal item-creation extension and v1.12.1 CSS stacking hotfix remain part of Batch 4.
 
 | Batch | Scope | Status |
 |---|---|---|
@@ -50,7 +50,7 @@ This is the agreed product backlog. Completed batches remain documented so a new
 | **7 — Item viewing experience** | Default viewing mode, deliberate entry into editing mode from the content area or explicit Edit control, and full-screen viewing/writing. | **Completed — v1.14.0** |
 | **8 — Rich text editor** | Stages 1–4 implemented through v1.18.0: links and richer formatting; checklists, quotes, highlights and dividers; tables and code blocks; nested toggle blocks, extensible slash-command insertion, find-and-replace and RTL list alignment. Further media support remains deferred. | **Completed through v1.18.0; future extensions deferred** |
 | **9 — Item appearance** | System-wide defaults for Task, Project, Goal, Reference and Item box; per-record icon/color overrides, searchable icon picker, preset/custom colors, remove/reset, optional checkbox visibility. | **Completed — v1.14.0; UX redesign v1.14.1** |
-| **10 — Welcome experience** | Time-aware dashboard greeting; once-daily or configurable reappearance; optional typing animation; opening jingle through `LIFE_SOUND`, respecting user-gesture and sound preferences. | **Completed — v1.19.0** |
+| **10 — Welcome experience** | Time-aware dashboard greeting; once-daily or configurable reappearance; optional typing animation; opening jingle through `LIFE_SOUND`, respecting user-gesture and sound preferences. The greeting replaces the old Dashboard hero and is shown/hidden through Dashboard → Customize. | **Completed — v1.19.0; refinement v1.19.1** |
 | **11 — Visual and typography refinements** | More bundled SVG icons, restrained animated completion/deadline states and a UI font selector, respecting `LIFE_MOTION`, reduced-motion settings and offline use. | Planned |
 | **12 — Embedded music player** | User-provided audio, looping playback, volume and playback controls, compact/expanded modes and a rotating vinyl-style interface. | Planned |
 
@@ -304,6 +304,15 @@ Synthetic checks passed for 100,000-character descriptions, hyperlink insertion,
 Batch 10 — Welcome experience — was completed in v1.19.0. Next planned candidate: Batch 11 — Visual and typography refinements. Image/embedded-media support remains deferred.
 
 
+## v1.19.1 — Welcome dashboard refinement (Batch 10 follow-up)
+
+- Replaced the Dashboard's date / “Your workspace” / slogan hero with the time-aware welcome message.
+- Added a “Welcome message” visibility toggle to Dashboard → Customize. It is enabled by default; hiding it removes the hero area while keeping Customize available. Existing dashboard panel order is preserved.
+- Removed the welcome card's Dismiss button and the duplicate visibility toggle from Settings → Appearance. Appearance retains reappearance interval, typing animation and jingle controls.
+- Welcome startup now respects the dashboard visibility setting before updating its display cadence or scheduling the opening jingle. Hiding the area cancels pending welcome audio; the jingle remains gesture-gated and uses `LIFE_SOUND`.
+- Workspace schema remains version 1; missing `settings.zones.welcome` values default to true. A legacy device-local disabled preference is migrated once to the new dashboard visibility setting. No reminder, Arianet, alarm or external dependency changes.
+- Updated application and service-worker versions to 1.19.1.
+
 ## v1.18.0 — Toggle blocks, slash commands and find/replace
 
 - Added expandable/collapsible toggle blocks to the existing structured `RichDocument` tree. Toggle content can contain any supported block, including other toggles, with a bounded nesting depth and normalized title/open attributes. Toggle headings and nested content survive HTML/JSON conversion and existing record persistence.
@@ -314,4 +323,4 @@ Batch 10 — Welcome experience — was completed in v1.19.0. Next planned candi
 - No external editor framework, package, CDN, backend change or migration was introduced.
 - Static checks: all eight inline JavaScript blocks pass `node --check`; service-worker syntax passes; manifest JSON parses; ZIP integrity passes. The available headless Chromium executable did not complete a DOM test in this environment, so interactive editor behavior, clipboard, mobile layout, live Arianet sync, deployed PWA updates and physical-device behavior remain unverified.
 
-**Next planned candidate:** Batch 11 — visual and typography refinements; explicit commissioning is still required. Batch 10 was completed in v1.19.0. Image/embedded-media support remains a deferred Batch 8 extension.
+**Next planned candidate:** Batch 11 — visual and typography refinements; explicit commissioning is still required. Batch 10 was completed in v1.19.0 and its Dashboard presentation was refined in v1.19.1. Image/embedded-media support remains a deferred Batch 8 extension.
