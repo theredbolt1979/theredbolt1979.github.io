@@ -5,7 +5,7 @@
 | Field | Current verified position |
 |---|---|
 | Application | Life — Personal Workspace |
-| Application version | **1.18.0** |
+| Application version | **1.19.0** |
 | Documentation baseline | Initial consolidated guide for v1.6.0 |
 | App type | Static, vanilla HTML/CSS/JavaScript PWA |
 | Main entry/source | `index.html` |
@@ -21,7 +21,7 @@
 
 Life is an existing personal life-management application. Continue it incrementally; do not rebuild it, split it into a framework, or replace its storage model merely for stylistic reasons.
 
-**Source authority:** the newest complete repository ZIP and actual source files determine what is implemented. This guide records the product intent, architecture and release behavior through v1.18.0. If a later source package differs, inspect the difference and update this guide rather than blindly trusting old notes.
+**Source authority:** the newest complete repository ZIP and actual source files determine what is implemented. This guide records the product intent, architecture and release behavior through v1.19.0. If a later source package differs, inspect the difference and update this guide rather than blindly trusting old notes.
 
 The user wants:
 
@@ -55,7 +55,7 @@ Core product principle: comprehensive coverage, simple operation. Records should
 
 ## 3. Repository layout and actual source architecture
 
-The current v1.14.1 repository retains this structure:
+The current v1.19.0 repository retains this structure:
 
 ```text
 repository-root/
@@ -84,7 +84,7 @@ Approximate source organization in the v1.15.0 file (line numbers can change):
 | Region | Responsibility |
 |---|---|
 | Document head and CSS | Global design tokens, panels, forms, layout and responsive styles |
-| `LIFE_APP_VERSION` marker | Current app version (`1.14.1`) |
+| `LIFE_APP_VERSION` marker | Current app version (`1.19.0`) |
 | `Model` IIFE | Workspace defaults, validation, local/desktop persistence, record relationships, dates, recurrence and derived views |
 | `ReminderEngine` | Converts reminder definitions into scheduled jobs |
 | `NotificationDelivery` | Browser Notification API and service-worker notifications |
@@ -728,7 +728,7 @@ Continue the existing local-first, single-user product. Do not introduce multi-u
 
 The roadmap below consolidates the user's feature ideas and the technical assessment against the v1.18.0 architecture. It is a **planning backlog, not blanket authorization to implement every item**. The user must commission a batch or a clearly scoped part before development begins. Do not automatically start the next numbered batch simply because it appears first in the roadmap.
 
-The existing completed Batches 1–9 remain completed as recorded below. Batch 10 remains the next candidate from the previous roadmap, but it is not automatically authorized. New ideas are grouped into cohesive batches with dependencies called out. The order is a recommended implementation sequence, not a promise that every future idea will be built.
+The existing completed Batches 1–10 remain completed as recorded below. Batch 10 was explicitly commissioned and delivered in v1.19.0. Batch 11 is the next planned candidate, but it is not automatically authorized. New ideas are grouped into cohesive batches with dependencies called out. The order is a recommended implementation sequence, not a promise that every future idea will be built.
 
 ### 13.3 Existing roadmap — completed work
 
@@ -748,7 +748,7 @@ The existing completed Batches 1–9 remain completed as recorded below. Batch 1
 
 | Batch | Scope | Priority / status |
 |---|---|---|
-| **10 — Welcome experience** | Custom, time-aware hello message; sensible once-per-day or configurable reappearance interval; optional typing animation; opening jingle using the existing `LIFE_SOUND` controller and sound preference. Respect browser autoplay/user-gesture restrictions and do not interfere with reminder alarms. | **Next candidate; not commissioned** |
+| **10 — Welcome experience** | Time-aware dashboard greeting; once-daily default or configurable reappearance interval; optional typing animation; opening jingle routed through `LIFE_SOUND` and the existing interface-sound preference. Respect user-gesture/autoplay restrictions and keep reminder alarms independent. | **Completed — v1.19.0** |
 | **11 — Visual and typography refinements** | Expand the bundled SVG icon collection; subtle animated SVG states for completion/deadlines; UI font selector with bundled/offline-capable fonts; respect `LIFE_MOTION`, reduced-motion and theme contrast. Keep animation functional and restrained. | Planned |
 | **12 — Embedded personal music player** | Vinyl/rotating-disc interface; import user-provided audio; playlist/track selection, play/pause, looping and volume; minimized/expanded player; playback persists through in-app navigation. Keep separate from interface sounds and reminder alarms. Use IndexedDB or an appropriate local file-storage strategy; define storage limits, backup behavior and offline handling before implementation. | Planned; medium-high complexity |
 | **13 — Item management and hierarchy usability** | Per-record ability to disable completion (distinct from merely hiding its checkbox); remove Complete/Reopen actions when completion is disabled; hide completed records across applicable sections without deleting/archiving them; detach a child from its parent without deleting either record; show clickable child-item links/icons and names near the top of the parent document; consolidate item properties into one organized Properties popup while reusing existing property logic. Preserve old records and defaults. | **High priority; model-sensitive** |
@@ -871,7 +871,7 @@ Upload or provide:
 
 Then use this handoff prompt:
 
-> We are continuing development of the existing Life personal workspace. Read `AGENTS.md`, `README.md` and `docs/PROJECT_GUIDE.md` first, then inspect the complete latest source package. Treat the source as authoritative for implementation and the Project Guide as the record of product intent and decisions. Confirm the actual app version and identify any differences from the guide. Read the complete roadmap and product direction in Section 13. The future roadmap begins with Batch 10 — Welcome experience, but roadmap entries are not automatic authorization; confirm the user’s requested scope before implementing anything. Do not rebuild the app or change code yet. Summarize the current architecture, universal item creation and flexible hierarchy, persistence, Arianet sync, reminder behavior, known limitations and the safest update workflow. Then ask what change I want to work on. For future releases, batch related improvements where sensible, test them, update both the README and this same Project Guide (including its release-history section), and package only the modified application files plus the updated README, Project Guide and permanent AGENTS.md rules file.
+> We are continuing development of the existing Life personal workspace. Read `AGENTS.md`, `README.md` and `docs/PROJECT_GUIDE.md` first, then inspect the complete latest source package. Treat the source as authoritative for implementation and the Project Guide as the record of product intent and decisions. Confirm the actual app version and identify any differences from the guide. Read the complete roadmap and product direction in Section 13. Batch 10 — Welcome experience is complete in v1.19.0. Batch 11 — Visual and typography refinements — is the next planned candidate, but roadmap entries are not automatic authorization; confirm the user’s requested scope before implementing anything. Do not rebuild the app or change code yet. Summarize the current architecture, universal item creation and flexible hierarchy, persistence, Arianet sync, reminder behavior, known limitations and the safest update workflow. Then ask what change I want to work on. For future releases, batch related improvements where sensible, test them, update both the README and this same Project Guide (including its release-history section), and package only the modified application files plus the updated README, Project Guide and permanent AGENTS.md rules file.
 
 The agent should not request the entire old chat export unless a historical detail is genuinely missing. The chat export is supplementary evidence; this guide plus the latest source should be sufficient for normal continuation.
 | **v1.11.0** | Added optional `parentId` hierarchy links for Goal → Project → Task → nested Task subtasks while retaining schema version 1 and the existing canonical `db.items` records. Goal details list Projects; Project details list Tasks and calculate automatic progress from all non-archived descendant Tasks, including nested subtasks; Task rows show an inline `+ Add subtask` composer that supports further nesting and independent completion. Contextual Add actions create the appropriate child type, life-area context follows parent relationships, and legacy Task → single-Project `relatedIds` links are promoted to `parentId` without deleting the original link. Invalid/self/cyclic parent links are safely detached; deleting a parent preserves and promotes direct children when valid rather than cascading deletion. Project desired-outcome/manual-progress editing is removed while legacy stored values are retained; Goal fields remain unchanged. Inline-created subtasks start without an automatic date; normal Tasks retain their today-date default. No Arianet schema/backend/Web Push change, workspace schema-version migration or new runtime dependency. Development checks covered all eight inline JavaScript syntax blocks, service-worker syntax, manifest JSON, CSS parsing, synthetic Model hierarchy/migration/cycle/context/progress tests, and a 5,000-task hierarchy traversal test. Headless Chromium DOM interaction tests used a test-only base-URL and local-storage shim to verify nested subtask creation, third-level nesting, independent completion, legacy project-task migration, automatic Project progress, contextual Add actions and no horizontal overflow at a mobile viewport. The service worker was not registered in that test; deployed browser, physical PC/phone, live Arianet sync and real-device visual verification remain outstanding. |
@@ -929,6 +929,16 @@ Synthetic checks passed for 100,000-character descriptions, hyperlink insertion,
 Next: further Batch 8 features only after user approval. Toggle lists and embedded media are outside this release.
 
 
+## v1.19.0 — Welcome experience (Batch 10)
+
+- Added a time-aware welcome card at the top of the Dashboard. It uses local device time to select Good morning (05:00–11:59), Good afternoon (12:00–16:59), Good evening (17:00–21:59), or Welcome back (22:00–04:59), with a short matching message. The card is dismissible and does not block navigation or task access.
+- The welcome appears on first use and then no more frequently than the configured interval. The default is once every 24 hours; Settings → Appearance offers 6 hours, 12 hours, 24 hours, 48 hours or 7 days. The last-shown timestamp and preferences use a path-scoped device-local `life.welcome.v1` key; they are not stored in the workspace, exported JSON, or Arianet sync.
+- Added independent device-local controls for enabling the welcome, selecting its reappearance interval, enabling/disabling typing animation and enabling/disabling the opening jingle. The typing effect reveals the message at a restrained pace and respects `LIFE_MOTION` and the operating-system reduced-motion preference.
+- Routed the welcome jingle through the existing `LIFE_SOUND` controller using the bundled `COMSE_11.light_jingle.wav` asset and semantic event `app.welcome`. Playback is requested only after the first pointer or keyboard interaction, so opening/reloading the PWA does not attempt autoplay. The controller's existing global sound enabled/volume preferences remain authoritative. If the welcome is dismissed or disabled, its pending jingle is cancelled. No separate audio player or sound asset was added.
+- Kept ReminderEngine, browser alarms, NotificationDelivery, Web Push and reminder alarm audio unchanged. The welcome jingle uses the interface-sound path and does not call the alarm stop/start functions.
+- Added Welcome experience controls to Settings → Appearance. No workspace schema, workspace storage key, JSON backup shape, Arianet payload, cloud backend, service-worker sound cache namespace or runtime dependency changed. Updated `LIFE_APP_VERSION` and service-worker `APP_VERSION` together to 1.19.0.
+- Validation: all eight inline JavaScript blocks passed `node --check`; service-worker syntax passed; manifest JSON and CSS parsed; ZIP integrity passed. A Chromium synthetic-DOM suite verified the time-aware greeting, all four local-time buckets, typing completion, default 24-hour suppression, dismissal, custom 6-hour reappearance, settings persistence, disabling the feature, reduced-motion immediate rendering, mobile layout without horizontal overflow and no browser runtime errors. A separate Chromium Web Audio test used the exact bundled WAV bytes and verified that a buffer source starts through the central `LIFE_SOUND` path after a user gesture. The execution environment blocked normal navigation to its local HTTP server (`ERR_BLOCKED_BY_ADMINISTRATOR`), so browser tests used a synthetic DOM fixture with a test-only localStorage shim and base-URL substitution. Deployed PWA update behavior, live Arianet sync, physical-device behavior and audible confirmation on a real device remain outstanding.
+
 ## v1.18.0 — Toggle blocks, slash commands and find/replace
 
 - Added a normalized `toggle` node to the existing `RichDocument` adapter. It stores `attrs.title`, `attrs.open` and recursively normalized `content`; toggle content can contain any supported block, including nested toggles. Nesting is bounded by the adapter's existing depth and node-budget guards. View mode renders native expandable/collapsible `<details>` blocks; edit mode uses the same native contenteditable surface and existing autosave path. Toggle open/closed state is persisted in edit mode.
@@ -938,4 +948,4 @@ Next: further Batch 8 features only after user approval. Toggle lists and embedd
 - Kept workspace schema version 1 and document schemaVersion 1. No storage key, cloud table, merge protocol, backend, external dependency or migration changed. New block nodes may be discarded by older app clients that edit and save the same document; upgrade all devices before editing toggle-containing documents and keep a backup.
 - Static checks: eight inline JavaScript blocks passed Node syntax checks; service-worker syntax passed; manifest JSON parsed; source ZIP integrity passed. A headless Chromium DOM fixture was attempted but the available Chromium process did not complete, so no browser interaction result is claimed. Live Arianet, deployed PWA, clipboard, responsive/mobile and physical PC/phone tests remain outstanding.
 
-**Roadmap:** See Section 13 for the consolidated personal-workspace direction, future batches, dependencies and deferred ideas. Batch 10 — Welcome experience remains the first future candidate, pending explicit user commissioning. Dashboard resizing and image/embedded-media editor support remain deferred unless separately approved.
+**Roadmap:** See Section 13 for the consolidated personal-workspace direction, future batches, dependencies and deferred ideas. Batch 10 — Welcome experience was completed in v1.19.0. Batch 11 — Visual and typography refinements — is the next planned candidate and requires explicit user commissioning. Dashboard resizing and image/embedded-media editor support remain deferred unless separately approved.
