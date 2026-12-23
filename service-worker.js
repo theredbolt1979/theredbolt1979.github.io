@@ -1,5 +1,5 @@
 /* Life PWA application-shell cache. Workspace data is never cached here. */
-const APP_VERSION = '1.19.1';
+const APP_VERSION = '1.20.0';
 
 // Derive every asset URL and cache namespace from this registration's scope.
 // This keeps the production root deployment and /life-preview/ isolated.
@@ -16,7 +16,11 @@ const APP_SHELL = [
   BASE_PATH + 'icons/icon-180.png',
   BASE_PATH + 'icons/icon-192.png',
   BASE_PATH + 'icons/icon-512.png',
-  BASE_PATH + 'icons/icon-maskable-512.png'
+  BASE_PATH + 'icons/icon-maskable-512.png',
+  BASE_PATH + 'fonts/life-inter-regular.woff2',
+  BASE_PATH + 'fonts/life-inter-semibold.woff2',
+  BASE_PATH + 'fonts/life-cabin-regular.woff2',
+  BASE_PATH + 'fonts/life-cabin-semibold.woff2'
 ];
 
 self.addEventListener('install', event => {

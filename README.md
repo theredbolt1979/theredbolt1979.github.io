@@ -1,6 +1,6 @@
 # Life — Personal Workspace
 
-**Current application version: 1.19.1**  
+**Current application version: 1.20.0**  
 **Application type:** Single-file HTML/CSS/JavaScript Progressive Web App (PWA)  
 **Hosting:** The project's existing GitHub Pages repository  
 **Cloud backend:** Optional Arianet BaaS
@@ -26,18 +26,18 @@ Life is a local-first personal workspace for organizing life areas, goals, proje
 - Unified multi-date scheduling for all item types, with one date/time editor and per-date deadline flags. Five-minute time choices are available without splitting an item into duplicate records.
 - Existing records open in a clean, read-only viewing mode; enter editing by selecting Edit or clicking the title/description area. New records open directly in editing mode.
 - Full-screen viewing and writing mode expands the record workspace to the full app viewport; Escape exits full-screen before closing the editor.
-- System-wide default icons for Task, Project, Goal, Reference and the Inbox item box, with selectable SVG shapes, custom colors or no icon; optional completion-checkbox visibility remains configurable for completable types. Each individual record can override its type default from the clickable icon beside its title, using a searchable icon picker, preset/custom colors, Remove icon and Use type default. Hidden icons are omitted from row markup so titles shift into the freed space; explicit per-record icon overrides also remain visible on nested subtask rows. Complete/Reopen remains available when a checkbox is hidden.
+- System-wide default icons for Task, Project, Goal, Reference and the Inbox item box, with 65 bundled SVG shapes, custom colors or no icon; optional completion-checkbox visibility remains configurable for completable types. Each individual record can override its type default from the clickable icon beside its title, using a searchable icon picker, preset/custom colors, Remove icon and Use type default. Hidden icons are omitted from row markup so titles shift into the freed space; explicit per-record icon overrides also remain visible on nested subtask rows. v1.20.0 adds restrained, one-shot SVG effects for completion/reopen, project navigation, deadlines and destructive confirmations without changing icon selection, custom colors, hidden state or override precedence. Animated icons can be disabled to keep the same SVGs static. Complete/Reopen remains available when a checkbox is hidden.
 - Rich documents and notes attached to records, including nested expandable/collapsible toggle blocks, a slash-command block insertion menu, and find-and-replace. RTL/LTR direction also applies to bullet and numbered list markers and indentation.
 - Reminders, alert history and notification settings inside Settings & backup.
 - Optional server-side Web Push reminders, including when the Life PWA is closed, with per-device registration in Settings & backup.
 - JSON workspace export and restore.
 - Optional Arianet account sign-in and cross-device workspace synchronization.
-- Device-local Light/Dark themes, accent colors, motion settings and interface-sound controls.
+- Device-local Light/Dark themes, accent colors, a font selector (System default, bundled Inter or bundled Life Sans), animated-icon and general motion settings, and interface-sound controls. Font assets are cached for offline use; appearance preferences remain device-local.
 - A time-aware, dismissible dashboard welcome message with once-daily or configurable reappearance, optional typing animation and an opening jingle routed through the existing interface-sound controller. Welcome preferences are saved on the current device; sound waits for a user gesture and respects the global sound preference.
 
 ## Development roadmap
 
-This is the agreed product backlog. Completed batches remain documented so a new development chat can recover the decisions without relying on earlier conversations. v1.13.0 completes Batch 5 (Safe deletion) and Batch 6 (Unified sorting) together. v1.13.1 and v1.13.2 hotfixed the bundled deletion-warning sound. v1.14.0 combines Batch 7 (Item viewing experience) and Batch 9 (Item appearance); v1.14.1 corrects the appearance UX with per-record icon overrides and a focused five-entry defaults panel. **Batch 8 — staged rich text editor — is complete through v1.18.0. Batch 10 — Welcome experience — is complete in v1.19.0 and its Dashboard presentation was refined in v1.19.1.** The v1.12.0 universal item-creation extension and v1.12.1 CSS stacking hotfix remain part of Batch 4.
+This is the agreed product backlog. Completed batches remain documented so a new development chat can recover the decisions without relying on earlier conversations. v1.13.0 completes Batch 5 (Safe deletion) and Batch 6 (Unified sorting) together. v1.13.1 and v1.13.2 hotfixed the bundled deletion-warning sound. v1.14.0 combines Batch 7 (Item viewing experience) and Batch 9 (Item appearance); v1.14.1 corrects the appearance UX with per-record icon overrides and a focused five-entry defaults panel. **Batch 8 — staged rich text editor — is complete through v1.18.0. Batch 10 — Welcome experience — is complete in v1.19.0 and its Dashboard presentation was refined in v1.19.1. Batch 11 — visual and typography refinements — is complete in v1.20.0.** The v1.12.0 universal item-creation extension and v1.12.1 CSS stacking hotfix remain part of Batch 4.
 
 | Batch | Scope | Status |
 |---|---|---|
@@ -51,10 +51,10 @@ This is the agreed product backlog. Completed batches remain documented so a new
 | **8 — Rich text editor** | Stages 1–4 implemented through v1.18.0: links and richer formatting; checklists, quotes, highlights and dividers; tables and code blocks; nested toggle blocks, extensible slash-command insertion, find-and-replace and RTL list alignment. Further media support remains deferred. | **Completed through v1.18.0; future extensions deferred** |
 | **9 — Item appearance** | System-wide defaults for Task, Project, Goal, Reference and Item box; per-record icon/color overrides, searchable icon picker, preset/custom colors, remove/reset, optional checkbox visibility. | **Completed — v1.14.0; UX redesign v1.14.1** |
 | **10 — Welcome experience** | Time-aware dashboard greeting; once-daily or configurable reappearance; optional typing animation; opening jingle through `LIFE_SOUND`, respecting user-gesture and sound preferences. The greeting replaces the old Dashboard hero and is shown/hidden through Dashboard → Customize. | **Completed — v1.19.0; refinement v1.19.1** |
-| **11 — Visual and typography refinements** | More bundled SVG icons, restrained animated completion/deadline states and a UI font selector, respecting `LIFE_MOTION`, reduced-motion settings and offline use. | Planned |
+| **11 — Visual and typography refinements** | Expand the bundled SVG icon collection; restrained event-driven icon animation for completion/reopen, project navigation, deadlines and destructive confirmations; device-local animated-icon toggle; bundled offline Inter/Life Sans font selector. Preserve all type-level and per-record icon customization. | **Completed — v1.20.0** |
 | **12 — Embedded music player** | User-provided audio, looping playback, volume and playback controls, compact/expanded modes and a rotating vinyl-style interface. | Planned |
 
-**Next planned candidate:** Batch 11 — Visual and typography refinements. Roadmap entries still require explicit user commissioning. The complete expanded roadmap, later batches and deferred ideas are in `docs/PROJECT_GUIDE.md` Section 13.
+**Next planned candidate:** Batch 12 — Embedded personal music player. Roadmap entries still require explicit user commissioning. The complete expanded roadmap, later batches and deferred ideas are in `docs/PROJECT_GUIDE.md` Section 13.
 
 
 **Deferred extensions:** dashboard-panel resizing and more advanced dashboard customization; image/embedded-media support and other rich-editor extensions beyond v1.18.0. The existing dashboard drag ordering is complete and must not be confused with resizing.
@@ -301,8 +301,18 @@ Synthetic checks passed for 100,000-character descriptions, hyperlink insertion,
 - The structured document adapter adds table/tableRow/tableCell and codeBlock nodes without changing the existing workspace schema or cloud protocol. Upgrade all clients before editing these new blocks, since older editors may discard unsupported nodes. Keep a backup and use the standard deployment overlay.
 - Synthetic tests passed for the table adapter, row/column operations, header toggling, Tab navigation, code escaping, code copy payload and previous link/checklist regressions. All eight inline scripts and the service worker passed syntax checks. HTML parse and ZIP integrity passed. Actual browser interactions, clipboard permissions, physical devices and live Arianet were not tested.
 
-Batch 10 — Welcome experience — was completed in v1.19.0. Next planned candidate: Batch 11 — Visual and typography refinements. Image/embedded-media support remains deferred.
+Batch 10 — Welcome experience — was completed in v1.19.0. Batch 11 — Visual and typography refinements — was completed in v1.20.0. Next planned candidate: Batch 12 — Embedded personal music player. Image/embedded-media support remains deferred.
 
+
+## v1.20.0 — Animated SVG icons and typography (Batch 11)
+
+- Expanded the bundled icon catalogue from 55 to 65 SVG shapes. Existing icon identifiers and path definitions remain available; the new names are additive.
+- Added `LIFE_ICON_MOTION` as a separate, device-local semantic animation controller. Deliberate one-shot effects cover completion/reopen, project opening/navigation, deadline attention and destructive confirmation/save feedback. Effects are triggered by explicit actions, not routine re-renders or a DOM observer.
+- Preserved the existing icon customization model without changing its data shape or precedence: `settings.itemAppearance` continues to store defaults for Task, Project, Goal, Reference and Inbox; each canonical record's optional `iconAppearance` override still wins. Selected shape, six-digit custom color, `hidden: true`, Remove icon, Use type default, and checkbox visibility remain owned by the existing resolver and picker. Animation is applied after `itemIcon()` resolves the presentation. Turning Animated icons off keeps the same chosen SVG static; hidden icons remain hidden.
+- Animated icons are enabled by default for new and existing installations. The separate `life.animated-icons.v1@<base-path>` preference is device-local and is not workspace data, exported or synchronized. It also respects `LIFE_MOTION` and `prefers-reduced-motion`; either general motion being disabled or OS reduced motion suppresses the SVG effects.
+- Added a device-local Interface font selector: System default, Inter and Life Sans. Inter and Life Sans are bundled as local WOFF2 subsets, with their license texts in `fonts/`; no font CDN or runtime dependency is used. The default remains System default. The fonts are included in the service-worker app shell for offline use.
+- Updated `LIFE_APP_VERSION` and service-worker `APP_VERSION` together to 1.20.0. Workspace schema remains v1. The `settings.itemAppearance` and record `iconAppearance` shapes, JSON backup format, Arianet payload/merge behavior, reminder delivery, reminder alarm, interface-sound controller and sound cache namespace are unchanged.
+- Validation: all eight inline JavaScript blocks and the service worker pass `node --check`; the manifest parses; the HTML and embedded stylesheets parse; all 65 icon names have bundled SVG path data; all four WOFF2 fonts parse and are included in the service-worker app shell; and app/service-worker versions match. Synthetic tests against the actual model implementation confirm that type-level icon settings, record-level icon/color/hidden overrides, and checkbox visibility survive validation unchanged. Live browser interaction, deployed PWA updates, live Arianet sync and physical-device rendering were not exercised.
 
 ## v1.19.1 — Welcome dashboard refinement (Batch 10 follow-up)
 
@@ -323,4 +333,4 @@ Batch 10 — Welcome experience — was completed in v1.19.0. Next planned candi
 - No external editor framework, package, CDN, backend change or migration was introduced.
 - Static checks: all eight inline JavaScript blocks pass `node --check`; service-worker syntax passes; manifest JSON parses; ZIP integrity passes. The available headless Chromium executable did not complete a DOM test in this environment, so interactive editor behavior, clipboard, mobile layout, live Arianet sync, deployed PWA updates and physical-device behavior remain unverified.
 
-**Next planned candidate:** Batch 11 — visual and typography refinements; explicit commissioning is still required. Batch 10 was completed in v1.19.0 and its Dashboard presentation was refined in v1.19.1. Image/embedded-media support remains a deferred Batch 8 extension.
+**Next planned candidate:** Batch 12 — Embedded personal music player; explicit commissioning is still required. Batch 10 was completed in v1.19.0 and its Dashboard presentation was refined in v1.19.1; Batch 11 was completed in v1.20.0. Image/embedded-media support remains a deferred Batch 8 extension.
