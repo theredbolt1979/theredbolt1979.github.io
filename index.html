@@ -889,7 +889,7 @@ svg.icon-motion-delete{transform-box:fill-box;transform-origin:50% 18%;animation
 @media(prefers-reduced-motion:reduce){svg.icon-motion-interact,svg.icon-motion-complete,svg.icon-motion-reopen,svg.icon-motion-delete{animation:none!important}svg.icon-motion-interact path,svg.icon-motion-complete path,svg.icon-motion-reopen path{animation:none!important}}
 @media(max-width:540px){.appearance-font-select{grid-template-columns:1fr;gap:6px}}
 </style>
-<script>globalThis.LIFE_APP_VERSION='1.20.2';</script>
+<script>globalThis.LIFE_APP_VERSION='1.20.3';</script>
 </head>
 <body>
 <div id="app"></div>
@@ -2262,7 +2262,25 @@ function itemAppearanceSettingsContent(){
  }).join('');
  return panel('Default item appearance',`<p class="description">Set the system-wide default icon and color for the four main item types and the Inbox item box. These defaults apply to records unless an individual record has its own override. Open any item and click its icon beside the title to customize that item only. You can also hide the completion checkbox for applicable types without removing the Complete/Reopen action.</p><div class="item-appearance-list">${rows}</div>`);
 }
-function settingsPage(){return heading('Settings & backup','Your data belongs to you.')+`<div class="settings-grid">${appearanceSettingsContent()}${itemAppearanceSettingsContent()}${panel('Data & privacy',`<p class="description">${desktopMode?'Records are saved to a local file by the desktop launcher.':'Records are saved in this browser on this device.'} Life saves locally first. Optional cloud synchronization is configured separately below. Export a backup before clearing browser storage or changing devices.</p><div class="toolbar">${btn('Export JSON','export','primary')}${btn('Restore backup','import','outline')}${btn('Export calendar (.ics)','export-cal','outline')}</div>${btn('Reset workspace','reset','danger')}`)}${cloudPanel()}${reminderSettingsContent()}${panel('Attention preferences',`<div class="config-row"><label for="staleDays">Flag active projects after</label><input id="staleDays" type="number" min="1" max="365" value="${db.settings.staleDays}" style="width:75px"> days</div><div class="config-row"><label for="deadlineDays">Approaching deadline window</label><input id="deadlineDays" type="number" min="0" max="90" value="${db.settings.deadlineDays}" style="width:75px"> days</div>`)}${panel('Dashboard',Object.keys(db.settings.zones).map(k=>`<div class="config-row"><label><input type="checkbox" data-zone="${k}" ${db.settings.zones[k]?'checked':''}>${({welcome:'Welcome message',areas:'Life overview'}[k]||cap(k))}</label></div>`).join(''))}${panel('Archived records',db.items.filter(r=>!M.active(r)&&!M.retiredTypes.includes(r.type)).map(r=>`<div class="rowitem"><span class="item-body">${esc(r.title)} <small>${esc(M.types[r.type])}</small></span>${btn('Restore','restore-item','outline',`data-id="${attr(r.id)}"`)}</div>`).join('')||empty('No archived items.'))}</div>`}
+function settingsSection(label,build){
+ try{return build()}catch(error){
+  console.error(`Life Settings section failed to render (${label}):`,error);
+  return panel(label,`<p class="error">This section could not be displayed. The rest of Settings is still available. Reload Life and try again; if the problem continues, send the browser console error to support.</p>`);
+ }
+}
+function settingsPage(){
+ const sections=[
+  settingsSection('Appearance',appearanceSettingsContent),
+  settingsSection('Default item appearance',itemAppearanceSettingsContent),
+  settingsSection('Data & privacy',()=>panel('Data & privacy',`<p class="description">${desktopMode?'Records are saved to a local file by the desktop launcher.':'Records are saved in this browser on this device.'} Life saves locally first. Optional cloud synchronization is configured separately below. Export a backup before clearing browser storage or changing devices.</p><div class="toolbar">${btn('Export JSON','export','primary')}${btn('Restore backup','import','outline')}${btn('Export calendar (.ics)','export-cal','outline')}</div>${btn('Reset workspace','reset','danger')}`)),
+  settingsSection('Cloud synchronization',cloudPanel),
+  settingsSection('Reminders & alerts',reminderSettingsContent),
+  settingsSection('Attention preferences',()=>panel('Attention preferences',`<div class="config-row"><label for="staleDays">Flag active projects after</label><input id="staleDays" type="number" min="1" max="365" value="${db.settings.staleDays}" style="width:75px"> days</div><div class="config-row"><label for="deadlineDays">Approaching deadline window</label><input id="deadlineDays" type="number" min="0" max="90" value="${db.settings.deadlineDays}" style="width:75px"> days</div>`)),
+  settingsSection('Dashboard',()=>panel('Dashboard',Object.keys(db.settings.zones).map(k=>`<div class="config-row"><label><input type="checkbox" data-zone="${k}" ${db.settings.zones[k]?'checked':''}>${({welcome:'Welcome message',areas:'Life overview'}[k]||cap(k))}</label></div>`).join(''))),
+  settingsSection('Archived records',()=>panel('Archived records',db.items.filter(r=>!M.active(r)&&!M.retiredTypes.includes(r.type)).map(r=>`<div class="rowitem"><span class="item-body">${esc(r.title)} <small>${esc(M.types[r.type])}</small></span>${btn('Restore','restore-item','outline',`data-id="${attr(r.id)}"`)}</div>`).join('')||empty('No archived items.')))
+ ];
+ return heading('Settings & backup','Your data belongs to you.')+`<div class="settings-grid">${sections.join('')}</div>`;
+}
 function content(){if(view.startsWith('area-items:')){const [,id,type]=view.split(':');return areaItemsPage(area(id),type)}if(view.startsWith('area:'))return areaPage(area(view.slice(5)));if(view.startsWith('item:'))return itemPage(byId(view.slice(5)));switch(view){case'dashboard':return dashboard();case'tasks':return tasksPage();case'areas':return areasPage();case'projects':return listPage('project','Projects','All projects across your life areas.');case'goals':return listPage('goal','Goals','All goals across your life areas.');case'inbox':return heading('Inbox','Capture first. Organize when you are ready.')+capture()+panel('Unclassified items',rows(items('inbox'),'Your inbox is clear.'));case'calendar':return calendarPage();case'attention':return heading('Attention','Signals, not judgments.')+panel('Items to review',attentionRows());case'settings':return settingsPage();case'alerts':return settingsPage();case'reference':return infoVaultPage();default:return dashboard()}}
 const sidebarScrollMemory={top:0,lastApplied:0};
 function render(){
@@ -2278,7 +2296,7 @@ function render(){
  const nextSidebar=document.querySelector('.sidebar');
  if(nextSidebar){nextSidebar.scrollTop=sidebarScrollMemory.top;sidebarScrollMemory.lastApplied=nextSidebar.scrollTop||0;}
  if(view==='dashboard')startWelcomeTyping();
- Motion.afterRender();IconMotion.afterRender()
+ Motion.afterRender();try{IconMotion.afterRender()}catch(error){console.warn('Life icon animation skipped after render:',error)}
 }
 const modal=$('#modal'),editor=$('#editor');
 function openModal(title,body,actions='',context={}){
