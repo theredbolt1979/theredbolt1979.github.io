@@ -1,6 +1,6 @@
 # Life — Personal Workspace
 
-**Current application version: 1.20.3**  
+**Current application version: 1.20.4**  
 **Application type:** Single-file HTML/CSS/JavaScript Progressive Web App (PWA)  
 **Hosting:** The project's existing GitHub Pages repository  
 **Cloud backend:** Optional Arianet BaaS
@@ -37,7 +37,7 @@ Life is a local-first personal workspace for organizing life areas, goals, proje
 
 ## Development roadmap
 
-This is the agreed product backlog. Completed batches remain documented so a new development chat can recover the decisions without relying on earlier conversations. v1.13.0 completes Batch 5 (Safe deletion) and Batch 6 (Unified sorting) together. v1.13.1 and v1.13.2 hotfixed the bundled deletion-warning sound. v1.14.0 combines Batch 7 (Item viewing experience) and Batch 9 (Item appearance); v1.14.1 corrects the appearance UX with per-record icon overrides and a focused five-entry defaults panel. **Batch 8 — staged rich text editor — is complete through v1.18.0. Batch 10 — Welcome experience — is complete in v1.19.0 and its Dashboard presentation was refined in v1.19.1. Batch 11 — visual and typography refinements — was delivered in v1.20.0 and refined in v1.20.1–v1.20.3.** The v1.12.0 universal item-creation extension and v1.12.1 CSS stacking hotfix remain part of Batch 4.
+This is the agreed product backlog. Completed batches remain documented so a new development chat can recover the decisions without relying on earlier conversations. v1.13.0 completes Batch 5 (Safe deletion) and Batch 6 (Unified sorting) together. v1.13.1 and v1.13.2 hotfixed the bundled deletion-warning sound. v1.14.0 combines Batch 7 (Item viewing experience) and Batch 9 (Item appearance); v1.14.1 corrects the appearance UX with per-record icon overrides and a focused five-entry defaults panel. **Batch 8 — staged rich text editor — is complete through v1.18.0. Batch 10 — Welcome experience — is complete in v1.19.0 and its Dashboard presentation was refined in v1.19.1. Batch 11 — visual and typography refinements — was delivered in v1.20.0 and refined in v1.20.1–v1.20.4.** The v1.12.0 universal item-creation extension and v1.12.1 CSS stacking hotfix remain part of Batch 4.
 
 | Batch | Scope | Status |
 |---|---|---|
@@ -51,7 +51,7 @@ This is the agreed product backlog. Completed batches remain documented so a new
 | **8 — Rich text editor** | Stages 1–4 implemented through v1.18.0: links and richer formatting; checklists, quotes, highlights and dividers; tables and code blocks; nested toggle blocks, extensible slash-command insertion, find-and-replace and RTL list alignment. Further media support remains deferred. | **Completed through v1.18.0; future extensions deferred** |
 | **9 — Item appearance** | System-wide defaults for Task, Project, Goal, Reference and Item box; per-record icon/color overrides, searchable icon picker, preset/custom colors, remove/reset, optional checkbox visibility. | **Completed — v1.14.0; UX redesign v1.14.1** |
 | **10 — Welcome experience** | Time-aware dashboard greeting; once-daily or configurable reappearance; optional typing animation; opening jingle through `LIFE_SOUND`, respecting user-gesture and sound preferences. The greeting replaces the old Dashboard hero and is shown/hidden through Dashboard → Customize. | **Completed — v1.19.0; refinement v1.19.1** |
-| **11 — Visual and typography refinements** | Expand the bundled SVG icon collection; reusable, element-level animation across the icon set and all sidebar destinations; smooth completion/reopen cues; device-local animated-icon toggle; bundled offline Inter/Life Sans font selector. Preserve all type-level and per-record icon customization. | **Completed — v1.20.0; refinements v1.20.1–v1.20.3** |
+| **11 — Visual and typography refinements** | Expand the bundled SVG icon collection; reusable, element-level animation across the icon set and all sidebar destinations; smooth completion/reopen cues; device-local animated-icon toggle; bundled offline Inter/Life Sans font selector. Preserve all type-level and per-record icon customization. | **Completed — v1.20.0; refinements v1.20.1–v1.20.4** |
 | **12 — Embedded music player** | User-provided audio, looping playback, volume and playback controls, compact/expanded modes and a rotating vinyl-style interface. | Planned |
 
 **Next planned candidate:** Batch 12 — Embedded personal music player. Roadmap entries still require explicit user commissioning. The complete expanded roadmap, later batches and deferred ideas are in `docs/PROJECT_GUIDE.md` Section 13.
@@ -301,8 +301,16 @@ Synthetic checks passed for 100,000-character descriptions, hyperlink insertion,
 - The structured document adapter adds table/tableRow/tableCell and codeBlock nodes without changing the existing workspace schema or cloud protocol. Upgrade all clients before editing these new blocks, since older editors may discard unsupported nodes. Keep a backup and use the standard deployment overlay.
 - Synthetic tests passed for the table adapter, row/column operations, header toggling, Tab navigation, code escaping, code copy payload and previous link/checklist regressions. All eight inline scripts and the service worker passed syntax checks. HTML parse and ZIP integrity passed. Actual browser interactions, clipboard permissions, physical devices and live Arianet were not tested.
 
-Batch 10 — Welcome experience — was completed in v1.19.0. Batch 11 — Visual and typography refinements — was delivered in v1.20.0 and refined in v1.20.1–v1.20.3. Next planned candidate: Batch 12 — Embedded personal music player. Image/embedded-media support remains deferred.
+Batch 10 — Welcome experience — was completed in v1.19.0. Batch 11 — Visual and typography refinements — was delivered in v1.20.0 and refined in v1.20.1–v1.20.4. Next planned candidate: Batch 12 — Embedded personal music player. Image/embedded-media support remains deferred.
 
+
+## v1.20.4 — Appearance settings rendering hotfix
+
+- Fixed the Appearance settings renderer's animated-icon expression selector and preview, which referenced the nonexistent `animatedIcon` variable even though the state returned by `IconMotion.getState()` is named `animatedIcons`. This `ReferenceError` caused `settingsSection()` to replace the entire Appearance panel with its contained error fallback, making theme, accent, font, general motion, interface sound and welcome controls appear to have disappeared.
+- Added the missing `data-icon-expression-caption` hook to the preview description so changing Subtle, Normal or Expressive updates the descriptive text as well as saving the selected profile and triggering the preview animation.
+- Kept the existing device-local preference keys and data shapes unchanged: `life.appearance.v1@<base-path>`, `life.motion.v1@<base-path>`, `life.animated-icons.v1@<base-path>`, `life.sound.v1@<base-path>` and `life.welcome.v1@<base-path>`. No preference reset, migration, workspace schema change, Arianet change, reminder/alarm change, sound asset change or dependency was introduced.
+- Updated `LIFE_APP_VERSION` and service-worker `APP_VERSION` together to 1.20.4 so installed PWAs fetch the corrected shell. The service-worker cache namespace changes through the existing versioned shell-cache mechanism; the separate sound cache remains `sounds-v3` because no sound asset changed.
+- Validation: all inline JavaScript blocks pass Node syntax checks; service-worker syntax passes; HTML structure, CSS and manifest parse; a focused renderer harness exercises all three expression values and confirms that the complete Appearance panel renders without a `ReferenceError`; expression-caption update wiring and all five preference-key references are checked; app/service-worker versions match; repository ZIP integrity passes. Live Arianet, deployed PWA update, browser audio and physical-device behavior remain unverified.
 
 ## v1.20.3 — Settings navigation hotfix
 

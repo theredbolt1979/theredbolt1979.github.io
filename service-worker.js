@@ -1,5 +1,5 @@
 /* Life PWA application-shell cache. Workspace data is never cached here. */
-const APP_VERSION = '1.20.3';
+const APP_VERSION = '1.20.4';
 
 // Derive every asset URL and cache namespace from this registration's scope.
 // This keeps the production root deployment and /life-preview/ isolated.
