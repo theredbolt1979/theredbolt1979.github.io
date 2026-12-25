@@ -5,7 +5,7 @@
 | Field | Current verified position |
 |---|---|
 | Application | Life — Personal Workspace |
-| Application version | **1.20.3** |
+| Application version | **1.20.4** |
 | Documentation baseline | Initial consolidated guide for v1.6.0 |
 | App type | Static, vanilla HTML/CSS/JavaScript PWA |
 | Main entry/source | `index.html` |
@@ -21,7 +21,7 @@
 
 Life is an existing personal life-management application. Continue it incrementally; do not rebuild it, split it into a framework, or replace its storage model merely for stylistic reasons.
 
-**Source authority:** the newest complete repository ZIP and actual source files determine what is implemented. This guide records the product intent, architecture and release behavior through v1.20.3. If a later source package differs, inspect the difference and update this guide rather than blindly trusting old notes.
+**Source authority:** the newest complete repository ZIP and actual source files determine what is implemented. This guide records the product intent, architecture and release behavior through v1.20.4. If a later source package differs, inspect the difference and update this guide rather than blindly trusting old notes.
 
 The user wants:
 
@@ -55,7 +55,7 @@ Core product principle: comprehensive coverage, simple operation. Records should
 
 ## 3. Repository layout and actual source architecture
 
-The current v1.20.3 repository retains this structure:
+The current v1.20.4 repository retains this structure:
 
 ```text
 repository-root/
@@ -80,7 +80,7 @@ The source ZIP has no separate `app.js`, `model.js`, `style.css`, `reminders.js`
 
 ### 3.1 Main code regions in `index.html`
 
-Approximate source organization in the current v1.20.3 file (line numbers can change):
+Approximate source organization in the current v1.20.4 file (line numbers can change):
 
 | Region | Responsibility |
 |---|---|
@@ -125,7 +125,7 @@ The initial preference is seeded once from the device's current color-scheme pre
 
 Implementation is a small pre-paint bootstrap in the document head plus the Appearance panel in Settings & backup. CSS design tokens define the theme palettes; no framework, library, server, database migration or service integration is required.
 
-### 3.4 Motion system (v1.7.1; timing refined in v1.7.1.1 and profiles added in v1.7.1.2; semantic SVG interactions added in v1.20.0, generalized in v1.20.1 and given expression controls in v1.20.2; settings hotfix in v1.20.3)
+### 3.4 Motion system (v1.7.1; timing refined in v1.7.1.1 and profiles added in v1.7.1.2; semantic SVG interactions added in v1.20.0, generalized in v1.20.1 and given expression controls in v1.20.2; settings hotfix in v1.20.3 and Appearance renderer hotfix in v1.20.4)
 
 The application now has a shared, application-level motion layer rather than one-off animations attached to individual records. It consists of:
 
@@ -730,7 +730,7 @@ Continue the existing local-first, single-user product. Do not introduce multi-u
 
 The roadmap below consolidates the user's feature ideas and the technical assessment against the v1.18.0 architecture. It is a **planning backlog, not blanket authorization to implement every item**. The user must commission a batch or a clearly scoped part before development begins. Do not automatically start the next numbered batch simply because it appears first in the roadmap.
 
-Batches 1–11 are completed as recorded below. Batch 10 was delivered in v1.19.0, with its dashboard presentation refined in v1.19.1. Batch 11 was explicitly commissioned and delivered in v1.20.0, with universal icon interaction animations refined in v1.20.1 and expression controls added in v1.20.2 and Settings rendering isolated in v1.20.3. Batch 12 is the next planned candidate, but it is not automatically authorized. New ideas are grouped into cohesive batches with dependencies called out. The order is a recommended implementation sequence, not a promise that every future idea will be built.
+Batches 1–11 are completed as recorded below. Batch 10 was delivered in v1.19.0, with its dashboard presentation refined in v1.19.1. Batch 11 was explicitly commissioned and delivered in v1.20.0, with universal icon interaction animations refined in v1.20.1 and expression controls added in v1.20.2 and Settings rendering isolated in v1.20.3 and repaired in v1.20.4. Batch 12 is the next planned candidate, but it is not automatically authorized. New ideas are grouped into cohesive batches with dependencies called out. The order is a recommended implementation sequence, not a promise that every future idea will be built.
 
 ### 13.3 Existing roadmap — completed work
 
@@ -751,7 +751,7 @@ Batches 1–11 are completed as recorded below. Batch 10 was delivered in v1.19.
 | Batch | Scope | Priority / status |
 |---|---|---|
 | **10 — Welcome experience** | Time-aware dashboard greeting; once-daily default or configurable reappearance interval; optional typing animation; opening jingle routed through `LIFE_SOUND` and the existing interface-sound preference. Respect user-gesture/autoplay restrictions and keep reminder alarms independent. The greeting replaces the old date/title/slogan hero; its visibility is controlled through Dashboard → Customize, without a separate dismiss button. | **Completed — v1.19.0; dashboard refinement v1.19.1** |
-| **11 — Visual and typography refinements** | Expand the bundled SVG icon collection; reusable element-level animations across all bundled/custom-selected icons and all sidebar destinations; smoother completion/reopen; device-local Animated icons toggle; bundled offline Inter/Life Sans font selector. Preserve system-default and per-record icon customization and colors. | **Completed — v1.20.0; refinements v1.20.1–v1.20.3** |
+| **11 — Visual and typography refinements** | Expand the bundled SVG icon collection; reusable element-level animations across all bundled/custom-selected icons and all sidebar destinations; smoother completion/reopen; device-local Animated icons toggle; bundled offline Inter/Life Sans font selector. Preserve system-default and per-record icon customization and colors. | **Completed — v1.20.0; refinements v1.20.1–v1.20.4** |
 | **12 — Embedded personal music player** | Vinyl/rotating-disc interface; import user-provided audio; playlist/track selection, play/pause, looping and volume; minimized/expanded player; playback persists through in-app navigation. Keep separate from interface sounds and reminder alarms. Use IndexedDB or an appropriate local file-storage strategy; define storage limits, backup behavior and offline handling before implementation. | Planned; medium-high complexity |
 | **13 — Item management and hierarchy usability** | Per-record ability to disable completion (distinct from merely hiding its checkbox); remove Complete/Reopen actions when completion is disabled; hide completed records across applicable sections without deleting/archiving them; detach a child from its parent without deleting either record; show clickable child-item links/icons and names near the top of the parent document; consolidate item properties into one organized Properties popup while reusing existing property logic. Preserve old records and defaults. | **High priority; model-sensitive** |
 | **14 — Navigation and sidebar customization** | Application back/forward history that remembers the navigation path and relevant page context; integrate browser History API/popstate so Android Back navigates within Life before exiting; configurable sidebar sections and Life Area visibility; improve long Life Area navigation/scrolling with touch and keyboard alternatives. | **High priority; foundational** |
@@ -873,7 +873,7 @@ Upload or provide:
 
 Then use this handoff prompt:
 
-> We are continuing development of the existing Life personal workspace. Read `AGENTS.md`, `README.md` and `docs/PROJECT_GUIDE.md` first, then inspect the complete latest source package. Treat the source as authoritative for implementation and the Project Guide as the record of product intent and decisions. Confirm the actual app version and identify any differences from the guide. Read the complete roadmap and product direction in Section 13. Batch 10 — Welcome experience is complete in v1.19.0. Batch 11 — Visual and typography refinements — was delivered in v1.20.0 and refined in v1.20.1–v1.20.3. Batch 12 — Embedded personal music player — is the next planned candidate, but roadmap entries are not automatic authorization; confirm the user’s requested scope before implementing anything. Do not rebuild the app or change code yet. Summarize the current architecture, universal item creation and flexible hierarchy, persistence, Arianet sync, reminder behavior, known limitations and the safest update workflow. Then ask what change I want to work on. For future releases, batch related improvements where sensible, test them, update both the README and this same Project Guide (including its release-history section), and package only the modified application files plus the updated README, Project Guide and permanent AGENTS.md rules file.
+> We are continuing development of the existing Life personal workspace. Read `AGENTS.md`, `README.md` and `docs/PROJECT_GUIDE.md` first, then inspect the complete latest source package. Treat the source as authoritative for implementation and the Project Guide as the record of product intent and decisions. Confirm the actual app version and identify any differences from the guide. Read the complete roadmap and product direction in Section 13. Batch 10 — Welcome experience is complete in v1.19.0. Batch 11 — Visual and typography refinements — was delivered in v1.20.0 and refined in v1.20.1–v1.20.4. Batch 12 — Embedded personal music player — is the next planned candidate, but roadmap entries are not automatic authorization; confirm the user’s requested scope before implementing anything. Do not rebuild the app or change code yet. Summarize the current architecture, universal item creation and flexible hierarchy, persistence, Arianet sync, reminder behavior, known limitations and the safest update workflow. Then ask what change I want to work on. For future releases, batch related improvements where sensible, test them, update both the README and this same Project Guide (including its release-history section), and package only the modified application files plus the updated README, Project Guide and permanent AGENTS.md rules file.
 
 The agent should not request the entire old chat export unless a historical detail is genuinely missing. The chat export is supplementary evidence; this guide plus the latest source should be sufficient for normal continuation.
 | **v1.11.0** | Added optional `parentId` hierarchy links for Goal → Project → Task → nested Task subtasks while retaining schema version 1 and the existing canonical `db.items` records. Goal details list Projects; Project details list Tasks and calculate automatic progress from all non-archived descendant Tasks, including nested subtasks; Task rows show an inline `+ Add subtask` composer that supports further nesting and independent completion. Contextual Add actions create the appropriate child type, life-area context follows parent relationships, and legacy Task → single-Project `relatedIds` links are promoted to `parentId` without deleting the original link. Invalid/self/cyclic parent links are safely detached; deleting a parent preserves and promotes direct children when valid rather than cascading deletion. Project desired-outcome/manual-progress editing is removed while legacy stored values are retained; Goal fields remain unchanged. Inline-created subtasks start without an automatic date; normal Tasks retain their today-date default. No Arianet schema/backend/Web Push change, workspace schema-version migration or new runtime dependency. Development checks covered all eight inline JavaScript syntax blocks, service-worker syntax, manifest JSON, CSS parsing, synthetic Model hierarchy/migration/cycle/context/progress tests, and a 5,000-task hierarchy traversal test. Headless Chromium DOM interaction tests used a test-only base-URL and local-storage shim to verify nested subtask creation, third-level nesting, independent completion, legacy project-task migration, automatic Project progress, contextual Add actions and no horizontal overflow at a mobile viewport. The service worker was not registered in that test; deployed browser, physical PC/phone, live Arianet sync and real-device visual verification remain outstanding. |
@@ -930,6 +930,16 @@ Synthetic checks passed for 100,000-character descriptions, hyperlink insertion,
 
 Next: further Batch 8 features only after user approval. Toggle lists and embedded media are outside this release.
 
+
+## v1.20.4 — Appearance settings rendering hotfix
+
+The Appearance panel failed as a whole because `appearanceSettingsContent()` declared the animated-icon state as `animatedIcons` but referenced `animatedIcon.expression` in the expression selector and preview. The undefined identifier raised a `ReferenceError` while building the panel. Since v1.20.3 wraps each settings section independently, the exception was caught and the Appearance section displayed its fallback; the other settings sections remained available. The underlying device-local preferences were not cleared or migrated by this failure.
+
+The fix consistently reads `animatedIcons.expression` for both the selected option and preview description. The preview description now includes the `data-icon-expression-caption` attribute already queried by the delegated `change` handler, so Subtle, Normal and Expressive update the caption as well as persist the selected expression and replay the preview. The three profiles, their movement/duration values, reduced-motion behavior, deletion animation and general-motion dependency are unchanged.
+
+All five device-local preference keys and their existing data shapes remain unchanged: `life.appearance.v1@<base-path>`, `life.motion.v1@<base-path>`, `life.animated-icons.v1@<base-path>`, `life.sound.v1@<base-path>` and `life.welcome.v1@<base-path>`. The release does not reset or migrate these preferences. Workspace schema remains version 1. No Arianet table, payload, merge logic, reminder/alarm behavior, interface sound assets/cache namespace, item icon customization or runtime dependency changed. `LIFE_APP_VERSION` and service-worker `APP_VERSION` are both 1.20.4.
+
+Validation: JavaScript syntax for every inline script and the service worker; HTML structure; CSS parsing; manifest JSON; focused renderer tests for all three expression profiles and complete Appearance-panel output; expression-caption update hook; unchanged preference-key names; app/service-worker version alignment; and ZIP integrity. The harness verifies rendering and state selection but does not inspect a user's actual browser storage. Live Arianet, deployed PWA update, audible physical-device playback and PC/phone verification remain outstanding.
 
 ## v1.20.3 — Settings navigation hotfix
 
@@ -995,4 +1005,4 @@ Validation: JavaScript syntax for all inline scripts, service-worker syntax, HTM
 - Kept workspace schema version 1 and document schemaVersion 1. No storage key, cloud table, merge protocol, backend, external dependency or migration changed. New block nodes may be discarded by older app clients that edit and save the same document; upgrade all devices before editing toggle-containing documents and keep a backup.
 - Static checks: eight inline JavaScript blocks passed Node syntax checks; service-worker syntax passed; manifest JSON parsed; source ZIP integrity passed. A headless Chromium DOM fixture was attempted but the available Chromium process did not complete, so no browser interaction result is claimed. Live Arianet, deployed PWA, clipboard, responsive/mobile and physical PC/phone tests remain outstanding.
 
-**Roadmap:** See Section 13 for the consolidated personal-workspace direction, future batches, dependencies and deferred ideas. Batch 10 — Welcome experience was completed in v1.19.0. Batch 11 — Visual and typography refinements — was delivered in v1.20.0 and refined in v1.20.1–v1.20.3. Batch 12 — Embedded personal music player — is the next planned candidate and requires explicit user commissioning. Dashboard resizing and image/embedded-media editor support remain deferred unless separately approved.
+**Roadmap:** See Section 13 for the consolidated personal-workspace direction, future batches, dependencies and deferred ideas. Batch 10 — Welcome experience was completed in v1.19.0. Batch 11 — Visual and typography refinements — was delivered in v1.20.0 and refined in v1.20.1–v1.20.4. Batch 12 — Embedded personal music player — is the next planned candidate and requires explicit user commissioning. Dashboard resizing and image/embedded-media editor support remain deferred unless separately approved.
