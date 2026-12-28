@@ -1,6 +1,6 @@
 # Life — Permanent AI Development Rules
 
-**Current baseline: Life v1.21.2.** `docs/PROJECT_GUIDE.md` is the authoritative source for product intent, detailed batch specifications, dependencies, current state, known limitations, regression checks and release history. `README.md` is a concise GitHub landing page; do not duplicate the full roadmap or release chronicle there.
+**Current baseline: Life v1.22.0.** `docs/PROJECT_GUIDE.md` is the authoritative source for product intent, detailed batch specifications, dependencies, current state, known limitations, regression checks and release history. `README.md` is a concise GitHub landing page; do not duplicate the full roadmap or release chronicle there.
 
 Read `README.md`, `docs/PROJECT_GUIDE.md` and this file before planning or changing the application. Inspect the newest complete repository package and actual source files before making implementation claims. The source is authoritative for what currently exists; the Project Guide is authoritative for approved product intent and the detailed roadmap. If source and documentation disagree about current behavior, report the discrepancy and verify it before changing either.
 
