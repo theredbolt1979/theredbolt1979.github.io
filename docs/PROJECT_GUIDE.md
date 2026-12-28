@@ -3,16 +3,16 @@
 > **Single source of detailed project knowledge.** This is the authoritative living guide for product intent, architecture, data behavior, implementation constraints, the complete agent-ready roadmap, regression expectations and release history. `README.md` is intentionally a short repository landing page; it is not a second copy of this guide.
 
 **Documentation updated:** 28 December 2026  
-**Application baseline:** v1.21.2  
-**Implementation status:** Batch 12 delivered; Batch 13 is next but is not commissioned merely because the roadmap is approved.
+**Application baseline:** v1.22.0  
+**Implementation status:** Batch 13 delivered in v1.22.0; Batch 14 is next and is not commissioned merely because the roadmap is approved.
 
 ## 1. Current project state
 
 | Field | Current verified position |
 |---|---|
 | Application | Life — Personal Workspace |
-| Application version | **1.21.2** |
-| Source baseline | Supplied repository snapshot dated 27 December 2026; `LIFE_APP_VERSION` and service-worker `APP_VERSION` both read `1.21.2` |
+| Application version | **1.22.0** |
+| Source baseline | Supplied repository snapshot dated 28 December 2026; `LIFE_APP_VERSION` and service-worker `APP_VERSION` both read `1.22.0` |
 | App type | Static, vanilla HTML/CSS/JavaScript Progressive Web App (PWA) |
 | Main source | `index.html` (embedded HTML, CSS and JavaScript) |
 | PWA worker | `service-worker.js` |
@@ -20,9 +20,9 @@
 | Cloud backend | Optional Arianet Auth + REST synchronization |
 | Workspace schema | Version 1 |
 | Runtime dependencies | No JavaScript package manager, build step, framework or external script/CDN in the supplied source snapshot |
-| Next roadmap batch | Batch 13 — Inbox and capture workflow (not yet commissioned) |
+| Next roadmap batch | Batch 14 — Item management and hierarchy (not yet commissioned) |
 
-**Scope of this documentation update:** documentation only. No application feature, workspace schema, storage key, cloud protocol, source code or permanent `AGENTS.md` rule has been changed. Roadmap approval is not permission to implement every listed batch.
+**Scope of this release:** Batch 13 only. The vanilla PWA architecture, workspace schema v1, storage key, Arianet backend and sync protocol remain unchanged. Batch 14 and later roadmap work remain outside this release.
 
 ## Documentation structure and maintenance policy
 
@@ -48,7 +48,7 @@ its storage model merely for stylistic reasons.
 
 **Source authority:** the newest complete repository ZIP and actual
 source files determine what is implemented. This guide records the
-product intent, architecture and release behavior through v1.21.2. If a
+product intent, architecture and release behavior through v1.22.0. If a
 later source package differs, inspect the difference and update this
 guide rather than blindly trusting old notes.
 
@@ -79,6 +79,7 @@ Life organizes a person's responsibilities and plans into a shared
 workspace:
 
 -   Dashboard, Inbox and Calendar.
+-   Inbox and global Quick Capture share a title-first capture workflow with direct canonical type selection and optional Life Area, priority and date assignment.
 -   Life areas.
 -   Goals, Projects, Tasks and Info Vault (references), now with
     optional Goal → Project → Task parent-child structure and unlimited
@@ -104,7 +105,7 @@ them appear in multiple views.
 
 ## 4. Repository layout and actual source architecture
 
-The current v1.21.2 repository retains this structure:
+The current v1.22.0 repository retains this structure:
 
 ``` text
 repository-root/
@@ -135,7 +136,7 @@ step.
 
 ### 4.1 Main code regions in `index.html`
 
-Approximate source organization in the current v1.21.2 file (line
+Approximate source organization in the current v1.22.0 file (line
 numbers can change):
 
   ---------------------------------------------------------------------
@@ -145,7 +146,7 @@ numbers can change):
                                      forms, layout and responsive
                                      styles
 
-  `LIFE_APP_VERSION` marker          Current app version (`1.21.2`)
+  `LIFE_APP_VERSION` marker          Current app version (`1.22.0`)
 
   `Model` IIFE                       Workspace defaults, validation,
                                      local/desktop persistence, record
@@ -1043,7 +1044,7 @@ or runtime dependency changed. `LIFE_APP_VERSION` and service-worker
 
 ### 5.13 Safe deletion, Undo and unified sorting --- v1.13.0
 
-**Current v1.21.2 behavior:** choosing Delete still performs permanent
+**Current v1.22.0 behavior:** choosing Delete still performs permanent
 record deletion after confirmation. Before the deletion mutation, Life
 captures an in-memory snapshot containing the canonical record, its
 original `db.items` index, and the previous `parentId` / `relatedIds`
@@ -1824,8 +1825,13 @@ Separate:
     Inbox/legacy; warn before a type change that invalidates structural
     relationships.
 
-## 13. Known limitations at v1.21.2
+## 13. Known limitations at v1.22.0
 
+-   Inbox capture properties are intentionally limited to one Life Area, priority and one date during capture. Multiple dates, reminders, recurrence, rich document content and other advanced properties still require the full record editor.
+-   Inbox drag classification is scoped to Inbox records and the visible Life Area tree. It is not a general-purpose reparenting or drag-linking system for Goal/Project/Task/Note records; that broader hierarchy work remains in Batch 14.
+-   Touch classification uses a long-press gesture before dragging. Actual physical Android/iOS touch behavior and installed-PWA behavior still require device-side verification.
+-   Inbox completion uses `completedAt` while retaining `status: 'unclassified'` for older-client schema-v1 compatibility. Older v1.21.2 clients do not display the completion state or completion control, but they continue to validate and load the record. Update all devices to v1.22.0 for a consistent completion UI.
+-   No live Arianet account or multi-device sync test was performed for v1.22.0. The existing local-first queue path was retained; cross-device synchronization remains a user-side check.
 -   The v1.21.2 Delete action is still permanent after confirmation, with
 a five-second in-memory Undo window; it does not yet move records into
 a time-limited Trash. Batch 14 specifies the future soft-delete,
@@ -1926,7 +1932,7 @@ Trash retention as implemented until that batch ships.
 
 ## 14. Active roadmap and agent-ready implementation specifications
 
-The roadmap below is the complete agreed product plan as of v1.21.2. Every batch is written so an AI agent receiving only the current source package, `AGENTS.md`, this guide and a commission for a specific batch can understand the requested outcome without asking the user to restate the feature. The source code remains authoritative for current implementation details; these specifications define the intended product behavior where a feature does not yet exist.
+The roadmap below is the complete agreed product plan as of v1.22.0. Every batch is written so an AI agent receiving only the current source package, `AGENTS.md`, this guide and a commission for a specific batch can understand the requested outcome without asking the user to restate the feature. The source code remains authoritative for current implementation details; these specifications define the intended product behavior where a feature does not yet exist.
 
 **Commissioning rule:** approval of this roadmap means the plan is approved, not that implementation is authorized. Implement only the batch or explicit scope the user commissions. If a requested behavior conflicts with the source's actual data model, stop before destructive changes, explain the conflict and propose a migration-safe resolution. Do not silently broaden the scope.
 
@@ -1938,7 +1944,7 @@ The roadmap below is the complete agreed product plan as of v1.21.2. Every batch
 | P1 — Workspace and productivity | 17–23 | Navigation/Dashboard, contextual templates, focus tools, habits, trackers/mood, insights, document/profile customization |
 | P2/P3 — Integrations and optional expansion | 24–27 | Weather, external calendar, Farsi localization, personal music player |
 
-### Batch 13 — Inbox and capture workflow
+### Batch 13 — Inbox and capture workflow (delivered in v1.22.0)
 
 **Purpose:** make capturing and classifying information fast enough that the user can add something without first opening a full record editor, while ensuring every captured object remains one canonical Life record.
 
@@ -1968,6 +1974,10 @@ The roadmap below is the complete agreed product plan as of v1.21.2. Every batch
 - Drag an Inbox item to a Life Area and to a type-specific destination; verify stable ID, no duplicate, correct `areaIds`/type, intact content and safe relationship behavior.
 - Complete and reopen an Inbox item; verify there is one record and sync sees the same canonical mutation.
 - Test offline capture, reconnect, and verify the record syncs without duplication.
+
+**Delivered in v1.22.0:** the Inbox capture bar and global Quick Capture modal now share the same title-first fields and submit path. The type selector defaults to Inbox and offers Goal, Project, Task and Note (`reference`); optional fields assign one Life Area, existing priority and one date with an explicit Scheduled/Deadline choice. A selected Task with no explicit date retains the existing `M.make('task')` today-date default. Submission creates exactly one record directly as the selected type. Inbox rows can be completed/reopened through the shared completion action. Pointer-based Inbox classification supports mouse drag and touch long-press onto a Life Area or an expanded Life Area type destination. On narrow screens, a touch long-press opens the mobile sidebar as the destination tray and closes it after drop. Category conversion retains the record ID, notes, rich document, dates and general `relatedIds`, and assigns the destination area.
+
+**Compatibility decision:** Inbox completion is represented by the existing optional `completedAt` field while its canonical `status` remains `unclassified`. `Model.open()` and row rendering interpret that timestamp as Inbox completion. This deliberately avoids introducing a new Inbox status value that would fail validation in older v1.21.2 clients. Existing Inbox records need no migration; workspace schema remains v1. No Arianet table, backend or sync-protocol change was made. The existing local-first `change()` → `persist()` → `cloudQueueSync('push')` path remains the only write path.
 
 ### Batch 14 — Item management, properties, hierarchy, Archive and Trash
 
@@ -2534,9 +2544,20 @@ This checklist is for behavior already delivered or architecture that must remai
 - Note/Notes are display labels for the existing `reference` type; stored identifiers remain unchanged.
 - Completion animation reaches its final checked state and does not regress to the previously delayed/incomplete visual.
 
+### v1.22.0 / Batch 13 delivered behavior
+
+- Inbox capture defaults to Inbox and can directly create Goal, Project, Task or Note; verify exactly one canonical record and the correct global/Life Area projection.
+- Inbox capture and global Quick Capture share the same title/type/property field contract and creation function.
+- Optional Life Area, priority and date/date-kind values survive `Model.validate()` and JSON export/restore. A Task captured without a date retains its existing today-date default.
+- Native type selection works with keyboard arrows/Enter; title-field arrow keys continue to edit the caret rather than changing type.
+- Inbox completion/reopen toggles `completedAt`, keeps `status: 'unclassified'`, and uses the same row completion control. Legacy schema-v1 records remain valid.
+- Inbox pointer classification onto an area assigns its ID; classification onto a type category converts the existing record in place. Confirm stable ID, title/notes/document/dates/relatedIds preservation, valid hierarchy and no duplicate.
+- Offline local capture must save before cloud queue activity; live Arianet sync and physical touch behavior remain separate device-side checks.
+
 ### Canonical data and storage invariants
 
 - Exactly one canonical record exists for each item. Multiple views are projections, not copies.
+- Inbox completion uses the existing `completedAt` timestamp while retaining `status: 'unclassified'`; `Model.open()` and row rendering interpret the timestamp as completion. This is intentionally compatible with older schema-v1 clients that only accept `unclassified` as an Inbox status.
 - `areaIds`, `parentId` and `relatedIds` retain distinct meanings. Hierarchy remains cycle-safe and supports the currently allowed Goal/Project/Task/Reference combinations.
 - Local saves work with no network. JSON export/restore preserves the current schema and optional properties.
 - Arianet remains optional, RLS-protected, local-first and timestamp/tombstone merged. Do not claim real-time sync; current documented polling is periodic while the app is visible.
@@ -2557,6 +2578,14 @@ This checklist is for behavior already delivered or architecture that must remai
 ## 18. Release history
 
 The detailed history below follows the five-release rule. The five newest documented shipped releases in the supplied project record are retained in detail. Earlier milestones are intentionally condensed; durable technical behavior remains documented in the permanent sections above.
+
+### v1.22.0 — Batch 13 complete
+
+- **Shared capture workflow:** Inbox capture and the global Quick Capture modal now use the same title-first fields and submit path. Inbox remains the default type; users can create Goal, Project, Task or Note directly without an intermediate Inbox record or duplicate. Optional capture properties include Life Area, priority and a date explicitly marked Scheduled or Deadline. Existing Task today-date defaults remain intact when no date is supplied.
+- **Inbox completion:** added Inbox to the shared completion eligibility and row controls. Completion/reopening uses `completedAt` while leaving `status: 'unclassified'`; this avoids a new enum value that older v1.21.2 clients would reject. No schema version, storage key or Arianet backend change.
+- **Classification:** added pointer-based Inbox drag classification to Life Areas and their visible Goals/Projects/Tasks/Notes destinations. Area drops assign `areaIds`; category drops convert the same record to the canonical destination type. IDs and record content/general relationships are retained; Task conversion without a date receives the established today-date default.
+- **Persistence:** all capture and classification mutations use the existing `change()`/`persist()` path and its local-first cloud queue. No duplicate database or alternate persistence path.
+- **Verification:** all eight inline scripts and the service worker passed Node syntax checks; manifest JSON and both CSS blocks parsed. Model tests covered legacy Inbox status, completedAt-based open state, validation, fresh Inbox appearance defaults, Task date defaults and stable-ID conversion. Headless Chromium interaction tests with an in-memory localStorage shim covered capture properties and Scheduled/Deadline distinction, direct creation of all four canonical types, global Quick Capture, complete/reopen, keyboard selector/title caret behavior, 390px layout without horizontal overflow, mouse area drop and category conversion with notes/rich-document/dates/relatedIds/ID/no-duplicate checks, plus a simulated touch-pointer long-press that opens the mobile destination drawer, completes an area drop and closes the drawer. Browser tests did not register the service worker or access a deployed origin. Live Arianet, offline/reconnect sync, physical Android/iOS touch and deployed PWA update behavior remain unverified.
 
 ### v1.21.2 — Batch 12 complete
 
@@ -2589,16 +2618,9 @@ This release consolidates the editor work and follow-up fixes, navigation refine
 - General motion, Animated icons enablement and OS reduced-motion continue to gate effects. Deletion animation is excluded from profile scaling.
 - No workspace model/schema, icon catalog, backup, cloud payload, reminder, sound, font or external-service behavior changed. Static/synthetic checks were recorded; interactive browser rendering, live PWA, Arianet and physical-device behavior remained unverified.
 
-### v1.20.1 — Universal icon interaction animations
-
-- Reworked the v1.20.0 semantic effects into a reusable SVG-part animation layer. All 65 bundled icon shapes receive restrained one-shot interaction effects; selected familiar shapes have more focused part movement.
-- Sidebar navigation animates destination icons; opening a record and opening/changing its icon picker animates the icon resolved by `itemIcon()`, including record overrides. The animation layer never selects or persists an icon.
-- Preserved type-level defaults, per-record `iconAppearance`, colors, hidden state, Remove icon, Use type default and checkbox visibility. Completion/reopen effects became shorter/smoother; deletion animation stayed unchanged.
-- No workspace schema/model, cloud payload, storage key, sound asset/controller, font asset or external dependency changed. Syntax/source/synthetic checks were recorded; live browser/PWA, Arianet and physical-device rendering remained unverified.
-
 ### Earlier milestones — condensed
 
-- **v1.20.0:** expanded bundled SVG icon set to 65, introduced presentation-only semantic icon motion and an independent default-on animated-icons preference, and added locally bundled Inter/Life Sans font choices.
+- **v1.20.1–v1.20.0:** refined semantic SVG interaction animations across the bundled icon set, preserved type/per-record icon appearance settings and checkbox behavior, and introduced the 65-icon catalog, device-local animated-icon preference and bundled Inter/Life Sans font choices.
 - **v1.19.0–v1.19.1:** introduced the time-aware welcome message and refined it into a Dashboard visibility preference with configurable reappearance, typing and user-gesture-gated jingle behavior.
 - **v1.18.0:** added nested toggle blocks, registry-driven slash commands, find/replace and structured RTL/LTR list direction in `RichDocument`.
 - **v1.17.0–v1.15.0:** expanded the native rich editor with tables, code blocks, interactive document blocks, safe links and foundational formatting while retaining structured JSON and native `contenteditable`.
@@ -2625,7 +2647,7 @@ The source package establishes what is actually implemented. `AGENTS.md` establi
 1. Read `AGENTS.md`, `README.md` and this entire Project Guide before planning or editing.
 2. Inspect the newest repository ZIP and actual source files. Confirm `LIFE_APP_VERSION`, service-worker `APP_VERSION`, repository file layout and any differences from this guide.
 3. Identify the exact commissioned batch/scope. Roadmap approval is not implementation authorization. If the user commissioned Batch N, read the complete Batch N specification, acceptance tests and dependency notes—not only its title or the README summary.
-4. Check whether any requested behavior already exists. Distinguish delivered functionality, known limitations, regression checks, active roadmap items and deferred investigations. Do not recreate delivered Batch 12 behavior or pull deferred ideas into scope.
+4. Check whether any requested behavior already exists. Distinguish delivered functionality, known limitations, regression checks, active roadmap items and deferred investigations. Do not recreate delivered Batch 12 or Batch 13 behavior or pull deferred ideas into scope.
 5. Trace the existing source implementation and data path before proposing changes. For persistent behavior, inspect validation, defaulting, save/load, export/restore, Arianet merge/tombstones and old-client compatibility.
 6. Identify model/migration, sync, reminder, editor, responsive-layout, security and external-provider risks before coding. For a high-risk data change, provide a migration and rollback plan.
 7. If the user asks for planning/approval first, present an implementation plan and wait. Otherwise implement only the commissioned scope; do not use a batch commission as permission for unrelated cleanup or framework changes.
@@ -2636,4 +2658,4 @@ The source package establishes what is actually implemented. `AGENTS.md` establi
 
 ### Handoff prompt
 
-> We are continuing development of the existing Life — Personal Workspace PWA. Read `AGENTS.md`, `README.md` and `docs/PROJECT_GUIDE.md` completely, then inspect the newest full repository source. Confirm the actual app and service-worker versions and report any difference from the guide. Treat source code as the authority for current implementation, `AGENTS.md` as the permanent engineering rules, and the Project Guide as the authority for product intent, architecture, known limitations and detailed roadmap. The current baseline is v1.21.2; Batch 12 is delivered; Batch 13 is next but is not commissioned until I explicitly request it. When I commission a batch, read its full specification, acceptance tests, dependencies and cross-batch rules. Do not implement other roadmap items, deferred ideas or unrelated refactors. Preserve the vanilla single-file PWA, canonical record model, local-first persistence, schema-v1 compatibility and optional Arianet sync unless I explicitly approve a change. Before changing persistent data, inspect validation, backups, merge/tombstones and older-client behavior. Test the commissioned scope, report exactly what was and was not tested, update the concise README and detailed Project Guide, retain detailed release notes for the latest five shipped releases, and condense older release entries to 2–4 line milestones while preserving permanent technical knowledge. Update `AGENTS.md` only when permanent engineering rules change. Never include private workspace data or credentials in the repository or handoff package.
+> We are continuing development of the existing Life — Personal Workspace PWA. Read `AGENTS.md`, `README.md` and `docs/PROJECT_GUIDE.md` completely, then inspect the newest full repository source. Confirm the actual app and service-worker versions and report any difference from the guide. Treat source code as the authority for current implementation, `AGENTS.md` as the permanent engineering rules, and the Project Guide as the authority for product intent, architecture, known limitations and detailed roadmap. The current baseline is v1.22.0; Batch 13 is delivered; Batch 14 is next but is not commissioned until I explicitly request it. When I commission a batch, read its full specification, acceptance tests, dependencies and cross-batch rules. Do not implement other roadmap items, deferred ideas or unrelated refactors. Preserve the vanilla single-file PWA, canonical record model, local-first persistence, schema-v1 compatibility and optional Arianet sync unless I explicitly approve a change. Before changing persistent data, inspect validation, backups, merge/tombstones and older-client behavior. Test the commissioned scope, report exactly what was and was not tested, update the concise README and detailed Project Guide, retain detailed release notes for the latest five shipped releases, and condense older release entries to 2–4 line milestones while preserving permanent technical knowledge. Update `AGENTS.md` only when permanent engineering rules change. Never include private workspace data or credentials in the repository or handoff package.
