@@ -1,42 +1,46 @@
-# Life --- Project Guide & AI Handoff
+# Life — Project Guide & AI Handoff
 
-> **Living project document.** Give this file, `AGENTS.md`, and the
-> latest complete application ZIP to a new AI agent to resume
-> development. Update this document and `README.md` after each release;
-> update `AGENTS.md` when permanent engineering rules change. This
-> file's release history is the project's detailed changelog.
+> **Single source of detailed project knowledge.** This is the authoritative living guide for product intent, architecture, data behavior, implementation constraints, the complete agent-ready roadmap, regression expectations and release history. `README.md` is intentionally a short repository landing page; it is not a second copy of this guide.
 
-  ---------------------------------------------------------------------
-  Field                              Current verified position
-  ---------------------------------- ----------------------------------
-  Application                        Life --- Personal Workspace
+**Documentation updated:** 28 December 2026  
+**Application baseline:** v1.21.2  
+**Implementation status:** Batch 12 delivered; Batch 13 is next but is not commissioned merely because the roadmap is approved.
 
-  Application version                **1.21.2**
+## 1. Current project state
 
-  Documentation baseline             Initial consolidated guide for
-                                     v1.6.0
+| Field | Current verified position |
+|---|---|
+| Application | Life — Personal Workspace |
+| Application version | **1.21.2** |
+| Source baseline | Supplied repository snapshot dated 27 December 2026; `LIFE_APP_VERSION` and service-worker `APP_VERSION` both read `1.21.2` |
+| App type | Static, vanilla HTML/CSS/JavaScript Progressive Web App (PWA) |
+| Main source | `index.html` (embedded HTML, CSS and JavaScript) |
+| PWA worker | `service-worker.js` |
+| Hosting | One GitHub Pages repository; manual commit/upload workflow |
+| Cloud backend | Optional Arianet Auth + REST synchronization |
+| Workspace schema | Version 1 |
+| Runtime dependencies | No JavaScript package manager, build step, framework or external script/CDN in the supplied source snapshot |
+| Next roadmap batch | Batch 13 — Inbox and capture workflow (not yet commissioned) |
 
-  App type                           Static, vanilla
-                                     HTML/CSS/JavaScript PWA
+**Scope of this documentation update:** documentation only. No application feature, workspace schema, storage key, cloud protocol, source code or permanent `AGENTS.md` rule has been changed. Roadmap approval is not permission to implement every listed batch.
 
-  Main entry/source                  `index.html`
+## Documentation structure and maintenance policy
 
-  PWA worker                         `service-worker.js`
+Keep one authoritative detailed guide and one concise README:
 
-  Hosting workflow                   One existing GitHub Pages
-                                     repository; manual uploads/commits
+- **`docs/PROJECT_GUIDE.md`:** current project state, source architecture, canonical data model, persistence and synchronization behavior, permanent engineering guardrails, implemented capabilities, known limitations, the full roadmap with implementation-ready agent instructions, dependencies, regression checklist, release history and handoff procedure.
+- **`README.md`:** GitHub landing page. It should answer what Life is, what is currently implemented, how the repository is structured, how to deploy/use it, where the detailed guide and agent rules are, and what the next roadmap batch is. It may summarize roadmap phases and the current release; it must not reproduce detailed batch specifications or a per-release chronicle.
+- **`AGENTS.md`:** concise permanent coding and release rules. Update it only when a lasting engineering rule or architecture constraint changes. Do not copy the full roadmap or release history into it.
 
-  Cloud backend                      Optional Arianet BaaS
+### Five-release detail rule
 
-  Workspace schema                   Version 1
+Keep full release notes for the **five newest shipped application releases** in this guide. When a sixth release is added, condense the oldest of those five entries into a **2–4 line historical milestone** and add the new release as a full entry. The README keeps only the latest release summary, not the five-entry history.
 
-  Runtime dependencies               No external JavaScript package/CDN
-                                     in current release
-  ---------------------------------------------------------------------
+This is a rule about release-specific narrative, not a limit on technical memory. Move enduring facts—data migrations, compatibility rules, merge semantics, architectural choices, known constraints and test requirements—into the permanent sections of this guide before condensing a release entry. Never discard a technical rule merely because its originating release is now older than five releases.
 
-------------------------------------------------------------------------
+---
 
-## 1. Read this first
+## 2. Read this first
 
 Life is an existing personal life-management application. Continue it
 incrementally; do not rebuild it, split it into a framework, or replace
@@ -69,7 +73,7 @@ The user wants:
 Do not include personal workspace data, credentials, API tokens,
 passwords or private backups in this repository or handoff.
 
-## 2. Product overview
+## 3. Product overview
 
 Life organizes a person's responsibilities and plans into a shared
 workspace:
@@ -98,9 +102,9 @@ Core product principle: comprehensive coverage, simple operation.
 Records should be canonical and linked; don't duplicate records to make
 them appear in multiple views.
 
-## 3. Repository layout and actual source architecture
+## 4. Repository layout and actual source architecture
 
-The current v1.20.3 repository retains this structure:
+The current v1.21.2 repository retains this structure:
 
 ``` text
 repository-root/
@@ -114,6 +118,7 @@ repository-root/
 ├── docs/
 │   └── PROJECT_GUIDE.md       # This living project/handoff document
 ├── fonts/                     # Bundled offline WOFF2 UI fonts and license texts
+├── sounds/                    # Bundled interface sound WAV assets
 └── icons/
     ├── icon-180.png
     ├── icon-192.png
@@ -128,9 +133,9 @@ desktop packages are present. The current `index.html` is both the
 maintainable application source and the deployed page; there is no build
 step.
 
-### 3.1 Main code regions in `index.html`
+### 4.1 Main code regions in `index.html`
 
-Approximate source organization in the current v1.20.3 file (line
+Approximate source organization in the current v1.21.2 file (line
 numbers can change):
 
   ---------------------------------------------------------------------
@@ -140,7 +145,7 @@ numbers can change):
                                      forms, layout and responsive
                                      styles
 
-  `LIFE_APP_VERSION` marker          Current app version (`1.20.0`)
+  `LIFE_APP_VERSION` marker          Current app version (`1.21.2`)
 
   `Model` IIFE                       Workspace defaults, validation,
                                      local/desktop persistence, record
@@ -247,7 +252,7 @@ reorders the visible panel slots without resizing panels. The dashboard
 Life Overview, Manage Life Areas list and sidebar all render life areas
 from the same canonical ordered `db.areas` array.
 
-### 3.2 Important internal modules
+### 4.2 Important internal modules
 
 -   **`Model`**: central data rules and storage. Treat this as the
     canonical workspace model. It validates flexible `parentId`
@@ -282,7 +287,7 @@ as part of a feature release. A deliberate modularization proposal would
 need to explain deployment, offline, and backward-compatibility effects
 and receive user approval.
 
-### 3.3 Appearance preferences (v1.7.0)
+### 4.3 Appearance preferences (v1.7.0)
 
 The application now supports manually selected Light and Dark themes
 plus accent-color customization. These are presentation preferences, not
@@ -312,7 +317,7 @@ the Appearance panel in Settings & backup. CSS design tokens define the
 theme palettes; no framework, library, server, database migration or
 service integration is required.
 
-### 3.4 Motion system (v1.7.1; timing refined in v1.7.1.1 and profiles added in v1.7.1.2; semantic SVG interactions added in v1.20.0, generalized in v1.20.1 and given expression controls in v1.20.2; settings hotfix in v1.20.3)
+### 4.4 Motion system (v1.7.1; timing refined in v1.7.1.1 and profiles added in v1.7.1.2; semantic SVG interactions added in v1.20.0, generalized in v1.20.1 and given expression controls in v1.20.2; settings hotfix in v1.20.3 and v1.20.4)
 
 The application now has a shared, application-level motion layer rather
 than one-off animations attached to individual records. It consists of:
@@ -390,7 +395,7 @@ build step, database migration or cloud change is introduced. In v1.20.0
 `IconMotion` is a presentation-only layer: it consumes the SVG resolved
 by `itemIcon()` and does not write icon choices or colors.
 
-### 3.5 Interface sound system (v1.7.3)
+### 4.5 Interface sound system (v1.7.3)
 
 The interface sound layer is centralized in the single application
 script and exposed as `globalThis.LIFE_SOUND`. New interactions should
@@ -468,9 +473,9 @@ existing registry. The seven separately uploaded COMSE files were
 supplied by the user; their independent license status was not
 established and should also be checked before public redistribution.
 
-## 4. Workspace data model
+## 5. Workspace data model
 
-### 4.1 Top-level workspace
+### 5.1 Top-level workspace
 
 `Model.fresh()` creates a version-1 workspace. Its main properties are:
 
@@ -499,7 +504,7 @@ order is used. It removes invalid/duplicate order entries and appends
 any newly created areas or known panels that are missing. Do not change
 the workspace version or storage key without an explicit migration plan.
 
-### 4.2 Life areas
+### 5.2 Life areas
 
 Life areas are stored in `areas`, not separately in the navigation. Each
 has an ID, name, emoji, description, status, review interval/timestamps
@@ -546,7 +551,7 @@ It is included in the existing settings timestamp selection during cloud
 merge, allowing the most recently synchronized area order to win across
 devices.
 
-### 4.3 Items and relationships
+### 5.3 Items and relationships
 
 The workspace validator still recognizes these stored item type names:
 
@@ -587,7 +592,7 @@ and rich documents.
 -   Views derive context from these relationships; they should not
     create duplicate copies of records.
 
-### 4.4 Record dates and recurrence --- v1.10.3
+### 5.4 Record dates and recurrence --- v1.10.3
 
 The canonical scheduling field is the optional `dates` array on an item.
 Each entry has this shape:
@@ -653,7 +658,7 @@ The separate Recurring activities type is no longer offered for new
 records; legacy `recurring` records are preserved and normalized from
 `nextDate` / `time` into date entries when they use calendar recurrence.
 
-### 4.5 Rich documents
+### 5.5 Rich documents
 
 Records may contain `document: { schemaVersion: 1, content: ... }`. The
 content is a normalized document tree. The adapter supports paragraphs,
@@ -680,7 +685,7 @@ Image attachments and embedded media are not implemented. Do not assume
 they exist because the stored format is inspired by ProseMirror/Tiptap
 concepts.
 
-### 4.6 Unified list creation, filters and completion (v1.8.0)
+### 5.6 Unified list creation, filters and completion (v1.8.0)
 
 The global Tasks, Projects, Goals and Info Vault pages use the same
 inline quick-add bar beneath the page heading. The redundant top-right
@@ -716,7 +721,7 @@ interaction. Calendar's New task action creates a task with the selected
 calendar date as Scheduled work. Existing legacy calendar-event records
 are retained and continue to appear in the calendar.
 
-### 4.7 Property controls, priority, repeat and links (v1.8.4)
+### 5.7 Property controls, priority, repeat and links (v1.8.4)
 
 The item editor's property strip is generated by the shared
 `documentPropertyChips()` and `documentPropertyChip()` functions. It
@@ -763,7 +768,7 @@ its date and appends history on that record; it does not create a second
 record. Reminder definitions remain attached to the record and continue
 to resolve against the updated due date.
 
-### 4.8 Calendar views and live clock (v1.9.0--v1.9.1)
+### 5.8 Calendar views and live clock (v1.9.0--v1.9.1)
 
 The right sidebar's mini calendar is month-navigable using independent
 previous/next controls. Its displayed month is held in UI state
@@ -804,7 +809,7 @@ records that have reminder definitions, but it does not dispatch
 reminders itself. No workspace schema, local-storage key, Arianet table,
 merge behavior or reminder-delivery logic changes in v1.9.0.
 
-### 4.9 Record-editor save hotfix --- v1.10.4
+### 5.9 Record-editor save hotfix --- v1.10.4
 
 The v1.10.3 unified-date editor exposed JavaScript declaration errors in
 both `formRecord()` and `saveRecordDraft()`. Each function declared its
@@ -839,7 +844,7 @@ Successful local saves continue to queue cloud synchronization through
 the existing path; the existing behavior that pauses cloud sync while
 the editor is open is unchanged.
 
-### 4.10 Hierarchical records and nested subtasks --- v1.11.0
+### 5.10 Hierarchical records and nested subtasks --- v1.11.0
 
 The workspace now supports optional parent-child relationships on
 canonical records through the additive `parentId` field. Workspace
@@ -915,7 +920,7 @@ Arianet record merge. No Arianet table, RLS policy, SQL function, Web
 Push dispatcher, workspace schema-version migration or new runtime
 dependency is required.
 
-### 4.11 Collapsible subtasks and unified automatic progress --- v1.11.1
+### 5.11 Collapsible subtasks and unified automatic progress --- v1.11.1
 
 Task-tree presentation and progress were refined without changing the
 `parentId` hierarchy or workspace schema:
@@ -965,7 +970,7 @@ Task-tree presentation and progress were refined without changing the
 No new workspace fields, local-storage keys, schema migration, Arianet
 backend change, Web Push change or runtime dependency is introduced.
 
-### 4.12 Universal item creation and flexible mixed-type hierarchy --- v1.12.0
+### 5.12 Universal item creation and flexible mixed-type hierarchy --- v1.12.0
 
 The v1.11.0/v1.11.1 hierarchy was initially constrained to Goal →
 Project → Task → nested Task. v1.12.0 removes that type restriction
@@ -1036,17 +1041,18 @@ function, Web Push dispatcher, reminder format, storage key, migration
 or runtime dependency changed. `LIFE_APP_VERSION` and service-worker
 `APP_VERSION` are both 1.12.0.
 
-### 4.13 Safe deletion, Undo and unified sorting --- v1.13.0
+### 5.13 Safe deletion, Undo and unified sorting --- v1.13.0
 
-**Permanent record deletion** remains a confirmed operation. Before the
-deletion mutation, Life captures an in-memory snapshot containing the
-canonical record, its original `db.items` index, and the previous
-`parentId` / `relatedIds` values of every record whose direct parent or
-relationship link will be changed. The existing delete behavior is
-preserved: direct children are promoted to the grandparent when the
+**Current v1.21.2 behavior:** choosing Delete still performs permanent
+record deletion after confirmation. Before the deletion mutation, Life
+captures an in-memory snapshot containing the canonical record, its
+original `db.items` index, and the previous `parentId` / `relatedIds`
+values of every record whose direct parent or relationship link will be
+changed. Direct children are promoted to the grandparent when the
 relationship is valid, or become standalone; the deleted ID is removed
 from other records' `relatedIds`; deeper descendants remain attached to
-their direct parents. No cascade deletion is introduced.
+their direct parents. No cascade deletion is introduced. This is the
+existing shipped behavior, not the planned Trash lifecycle.
 
 After a successful local save, a toast exposes **Undo** for five
 seconds. Multiple pending deletions are handled newest-first (LIFO),
@@ -1099,7 +1105,7 @@ Workspace schema remains version 1. No storage key, Arianet table, SQL
 function, Cron, webhook, Edge Function, Web Push dispatcher, reminder
 format or runtime dependency changed.
 
-### 4.14 Item viewing, full-screen and per-type appearance --- v1.14.0
+### 5.14 Item viewing, full-screen and per-type appearance --- v1.14.0
 
 The record editor now has two explicit modes tracked in
 `editorContext.mode`:
@@ -1174,7 +1180,7 @@ workspace schema-version bump, new storage key, Arianet backend/Web Push
 change, reminder behavior change or runtime dependency was introduced in
 v1.14.0.
 
-### 4.15 Contextual per-record icon customization --- v1.14.1
+### 5.15 Contextual per-record icon customization --- v1.14.1
 
 v1.14.1 redesigns the v1.14.0 item appearance experience to match the
 intended interaction: customize the icon on the item itself, rather than
@@ -1264,9 +1270,9 @@ open/search/selection/color/remove/reset/outside-click/Escape behavior;
 save/reopen persistence; and responsive layout. Live Arianet
 synchronization and physical PC/phone verification remain outstanding.
 
-## 5. Local persistence, backups and offline operation
+## 6. Local persistence, backups and offline operation
 
-### 5.1 Browser storage
+### 6.1 Browser storage
 
 In normal browser/PWA mode, `Model.load()` and `Model.save()` use
 `localStorage`.
@@ -1290,7 +1296,7 @@ a backup before releases that touch storage, data validation, cloud
 synchronization, relationships or imports. A restore replaces the
 current local workspace after confirmation; it is not a merge tool.
 
-### 5.2 Legacy desktop compatibility
+### 6.2 Legacy desktop compatibility
 
 `Model.load()` and `Model.save()` have a conditional branch when
 `globalThis.LIFE_DESKTOP_TOKEN` exists, using a local `/api/state`
@@ -1302,7 +1308,7 @@ compatibility hooks, not as a complete supported desktop package. Do not
 tell the user that the current PWA repository contains or installs the
 Windows background agent.
 
-### 5.3 Service worker
+### 6.3 Service worker
 
 `service-worker.js` caches the application shell and icons separately
 from optional sound assets. It does not cache workspace JSON or cloud
@@ -1324,7 +1330,7 @@ the waiting worker and reloading.
 Offline use depends on the cached app shell and browser local storage.
 Cloud synchronization naturally waits until a connection is available.
 
-## 6. Arianet cloud synchronization --- v1.6.1
+## 7. Arianet cloud synchronization --- v1.6.1
 
 Cloud sync is optional. The application saves locally first, then
 synchronizes the workspace to one private Arianet row for the
@@ -1332,7 +1338,7 @@ authenticated user. The user has tested PC-to-phone and phone-to-PC
 synchronization and reported that updates appeared within a few seconds
 in their tests.
 
-### 6.1 Arianet project configuration
+### 7.1 Arianet project configuration
 
 The v1.6.1 source uses this project endpoint:
 
@@ -1360,7 +1366,7 @@ browser's local storage.
 code.** The Publishable/Anon key is intended for client-side use; Row
 Level Security is the protection boundary.
 
-### 6.2 Database table and RLS
+### 7.2 Database table and RLS
 
 The expected table is `public.life_workspaces` with these columns,
 matching the user's Arianet table setup:
@@ -1399,7 +1405,7 @@ The app queries the row by the signed-in user's `user_id`, inserts with
 `updated_at`. If the actual Arianet schema or policy is changed, update
 this guide and test the client permissions before deploying.
 
-### 6.3 Local cloud settings
+### 7.3 Local cloud settings
 
 The app stores per-browser configuration/session/sync state in local
 storage using these keys:
@@ -1413,7 +1419,7 @@ profile. Configure each device separately. The sync state tracks the
 user ID, last successful sync time, last local change time and last
 remote row timestamp.
 
-### 6.4 Sync triggers and timing
+### 7.4 Sync triggers and timing
 
 Current source behavior:
 
@@ -1430,7 +1436,7 @@ periodic cross-device check is 30 seconds; do not promise a strict
 few-second or real-time maximum without verifying the current code and
 live behavior.
 
-### 6.5 Merge and conflict behavior
+### 7.5 Merge and conflict behavior
 
 The current sync implementation:
 
@@ -1459,7 +1465,7 @@ devices before sync, the latest record timestamp wins. There is no
 per-field conflict UI or revision history. Keep that limitation in mind
 when changing merge logic.
 
-### 6.6 Failure handling and inactivity
+### 7.6 Failure handling and inactivity
 
 Local saves continue if Arianet is unreachable. The sync status changes
 to a paused/error state and later startup, foreground, online, periodic
@@ -1476,7 +1482,7 @@ inactivity/wake documentation and consider a simple retry that respects
 `Retry-After`; avoid artificial requests unless the provider confirms
 they count as activity and permit them.
 
-### 6.7 Storage and future attachments
+### 7.7 Storage and future attachments
 
 Arianet Storage is **not integrated** in v1.6.1. There is no image/PDF
 upload, attachment picker, bucket policy, file reference model or upload
@@ -1492,7 +1498,7 @@ small adapter so another provider can replace it later without
 redesigning tasks/projects. Do not add attachments until explicitly
 requested.
 
-## 7. Reminders, alarms and notifications
+## 8. Reminders, alarms and notifications
 
 Reminder definitions are attached to records and remain separate from
 scheduling dates. Supported reminder targets include:
@@ -1545,7 +1551,7 @@ second-accurate. Register every PC/phone/browser installation
 separately. On iPhone/iPad, Web Push may require Life to be installed to
 the Home Screen and a compatible OS/browser version.
 
-### 7.1 Server-side Web Push integration --- v1.10.0
+### 8.1 Server-side Web Push integration --- v1.10.0
 
 The Web Push path is additive and does not change `workspace_data`, its
 schema version, or the existing browser alarm:
@@ -1616,7 +1622,7 @@ may show a bell on records with reminder definitions, but actual alarm
 delivery, acknowledgement, system notification behavior and reminder
 history remain owned by the existing reminder subsystem.
 
-## 8. PWA deployment and manual update workflow
+## 9. PWA deployment and manual update workflow
 
 The user intentionally uses one main GitHub repository and updates it
 manually. Do not create separate test/production repositories unless
@@ -1667,7 +1673,7 @@ the referenced asset in the exact case-sensitive `sounds/` path and
 include it in the deployment package. A documentation-only change does
 not require an app version bump or service-worker cache change.
 
-## 9. Testing and release checklist
+## 10. Testing and release checklist
 
 There is no configured automated test suite or build pipeline in the
 current repository. Do not claim a browser/device test has passed unless
@@ -1770,7 +1776,7 @@ Separate:
 -   Live Arianet tests (require actual credentials/network).
 -   Real PC/phone tests (require the user's devices).
 
-## 10. Security and privacy rules
+## 11. Security and privacy rules
 
 -   Never commit the user's personal workspace export or backup.
 -   Never include passwords, access tokens, refresh tokens, Service Keys
@@ -1784,7 +1790,7 @@ Separate:
 -   Treat `localStorage` as browser-local application data, not
     encrypted storage. Keep dependencies and origin scripts trustworthy.
 
-## 11. Architectural decisions and guardrails
+## 12. Architectural decisions and guardrails
 
 1.  **One PWA:** desktop and mobile share the same application and URL.
 2.  **Single-file app retained:** the current app remains vanilla
@@ -1805,11 +1811,11 @@ Separate:
 9.  **Optional server-side Web Push:** registered PWA installations
     receive server-dispatched reminders through Arianet; the existing
     page-based reminder engine remains intact.
-10. **Documentation stays lean:** this file remains the only living
-    technical project guide and contains the release history. Update
-    `README.md` alongside every release so its version and capability
-    summary stay current. Do not create a new set of docs for every
-    update.
+10. **Documentation stays lean:** `docs/PROJECT_GUIDE.md` is the single
+    detailed technical/product handoff and owns the complete roadmap and
+    release history. `README.md` is a concise GitHub landing page with a
+    compact roadmap pointer and current-release summary. Do not duplicate
+    the detailed roadmap or release chronicle in the README.
 11. **Flexible optional item hierarchy:** use `parentId` for any
     parent-child relationship among Goal, Project, Task and Reference
     (displayed as Info Vault in the type menu); keep `relatedIds` for
@@ -1818,8 +1824,13 @@ Separate:
     Inbox/legacy; warn before a type change that invalidates structural
     relationships.
 
-## 12. Known limitations at v1.14.1
+## 13. Known limitations at v1.21.2
 
+-   The v1.21.2 Delete action is still permanent after confirmation, with
+a five-second in-memory Undo window; it does not yet move records into
+a time-limited Trash. Batch 14 specifies the future soft-delete,
+retention, Restore and indefinite Archive behavior. Do not describe
+Trash retention as implemented until that batch ships.
 -   The current Arianet `dispatch_due_life_reminders()` SQL function
     still reads the compatibility `due` / `scheduled` mirrors and is not
     yet `dates[]` / `dateId` aware. It supports the first deadline and
@@ -1913,1959 +1924,716 @@ Separate:
     very dense same-time clusters can still occupy a large portion of
     the fixed-height timeline.
 
-## 13. Product direction, roadmap and future plans
-
-### 13.1 Product direction and guiding principles
-
-The user's confirmed direction is a **balanced personal workspace with a
-productivity-first foundation and a long-term ambition to become a
-central life hub**. Life is for private personal use. There are no
-current plans to make it public, operate it as a multi-user SaaS
-product, or support other users.
-
-The product's primary purpose is to reduce friction and the need to
-switch among separate applications. It should help the user stay on top
-of responsibilities, plan and execute work, remember important
-information, store useful knowledge, and gradually manage more areas of
-personal life from one reliable place.
-
-Prioritize: 1. **Convenience and usability:** frequent actions should be
-quick, discoverable and consistent. 2. **Functionality and
-reliability:** correct behavior, data preservation and offline
-dependability outrank decorative polish. 3. **Personal organization and
-memory:** Life should become a trusted place to capture, retrieve,
-connect and review information. 4. **Coherent user experience:** visual
-quality, animation and sound should make the application pleasant, but
-must support utility. 5. **Gradual expansion:** add capabilities in
-coherent stages without creating an unmaintainable collection of
-unrelated widgets.
-
-Continue the existing local-first, single-user product. Do not introduce
-multi-user roles, public sharing, accounts for other people or SaaS
-infrastructure unless the user explicitly changes direction. Prefer
-browser-native capabilities and bundled resources. External providers
-require investigation of availability from the user's environment,
-privacy, cost, authentication, CORS, rate limits and offline fallback
-before selection.
-
-### 13.2 Roadmap status and commissioning rules
-
-This roadmap is the approved planning baseline following the user's
-reprioritization approval. It is **not blanket authorization to
-implement every batch**. The user must explicitly commission a batch or
-a clearly scoped part before development begins. Do not automatically
-start the next batch merely because it appears first.
-
-The current source is **v1.21.2**. Batches 1–12 are delivered. Batch 13 is next. The earlier roadmap is superseded. Music is now Batch 27, a low-priority optional feature.
-
-The order is a recommended priority sequence, not a promise that every
-future feature will be built. Closely related work may be grouped into
-one release when it reduces integration overhead without making testing
-unwieldy. Do not combine unrelated high-risk model changes, external
-integrations and major UI subsystems merely to reduce release count.
-
-### 13.3 Existing roadmap --- completed work
-
-  -----------------------------------------------------------------------
-  Batch                   Scope                   Status
-  ----------------------- ----------------------- -----------------------
-  **1 --- Quick fixes**   Fix same-time Live      **Completed ---
-                          Clock overlap; restore  v1.10.1**
-                          mobile Task Delete      
-                          action.                 
-
-  **2 --- Manual          Drag-and-drop ordering  **Completed ---
-  arrangement**           for Life Areas and      v1.10.2**
-                          dashboard panels.       
-                          Dashboard resizing      
-                          deferred.               
-
-  **3 --- Date/time       Unified Dates entries   **Completed ---
-  experience**            and deadline flags;     v1.10.3; hotfix
-                          desktop time choices    v1.10.4**
-                          and no-specific-time    
-                          option.                 
-
-  **4 --- Hierarchical    Goal/Project/Task       **Completed ---
-  architecture**          hierarchy, unlimited    v1.11.0, v1.11.1,
-                          nested subtasks,        v1.12.0; hotfix
-                          independent completion, v1.12.1**
-                          collapsible mixed-type  
-                          trees, automatic        
-                          progress, universal Add 
-                          item bar and any-to-any 
-                          nesting among supported 
-                          record types.           
-
-  **5 --- Safe deletion** Undo after permanent    **Completed ---
-                          record deletion;        v1.13.0**
-                          restore nested          
-                          hierarchy,              
-                          relationships and       
-                          original position;      
-                          warning sound before    
-                          destructive             
-                          confirmations.          
-
-  **6 --- Unified         Shared sorting for      **Completed ---
-  sorting**               Tasks, Projects, Goals  v1.13.0**
-                          and Info Vault, with    
-                          persistent per-type     
-                          preferences.            
-
-  **7 --- Item viewing    Existing items open     **Completed ---
-  experience**            read-only; explicit     v1.14.0**
-                          Edit path and           
-                          full-screen             
-                          viewing/writing; new    
-                          items open in edit      
-                          mode.                   
-
-  **8 --- Rich text       Links/formatting,       **Completed through
-  editor**                interactive lists,      v1.18.0; further
-                          quotes,                 extensions deferred**
-                          highlights/dividers,    
-                          tables/code blocks,     
-                          nested toggles,         
-                          slash-command           
-                          insertion, find/replace 
-                          and RTL list alignment. 
-                          Image/embedded-media    
-                          support remains         
-                          deferred.               
-
-  **9 --- Item            System-wide defaults    **Completed ---
-  appearance**            for Task, Project,      v1.14.0; UX redesign
-                          Goal, Reference and     v1.14.1**
-                          Inbox; per-record       
-                          icon/color overrides,   
-                          searchable picker,      
-                          preset/custom colors,   
-                          remove/reset and        
-                          optional checkbox       
-                          visibility.             
-
-  **10 --- Welcome        Time-aware greeting,    **Completed ---
-  experience**            configurable            v1.19.0; dashboard
-                          reappearance interval,  refinement v1.19.1**
-                          optional typing and     
-                          jingle via              
-                          `LIFE_SOUND`; greeting  
-                          replaces the old        
-                          Dashboard hero and      
-                          visibility is           
-                          controlled through      
-                          Dashboard               
-                          customization.          
-
-  **11 --- Visual and     Expanded SVG icon       **Completed ---
-  typography              catalogue, reusable     v1.20.0; refinements
-  refinements**           icon interactions,      v1.20.1--v1.20.3;
-                          smoother                settings hotfix v1.20.4
-                          completion/reopen,      verified by user**
-                          device-local            
-                          animated-icons          
-                          preference, three       
-                          expression profiles and 
-                          bundled offline font    
-                          choices.                
-  -----------------------------------------------------------------------
-
-### 13.4 Approved reprioritized roadmap
-
-#### P0 --- Essential corrections and usability
-
-##### Batch 12 --- Core usability and maintenance (delivered in v1.21.2)
-
-**Purpose:** remove everyday friction and fix regressions in existing
-workflows before adding major subsystems.
-
-**Document editor** - Fix manual scrollbar dragging with the left mouse
-button; mouse-wheel scrolling already works. - Preserve the clicked character and its screen position when entering edit mode. Keep bullet spacing even after deletion. - Make Clear formatting remove block formatting (H1/H2/H3
-and similar) as well as inline formatting and links. - Fix H3 increasing
-font size when applied repeatedly; inspect heading conversion and
-selection behavior. - Keep Properties accessible in read-only view. -
-Smooth the task completion animation, particularly its delayed final
-stage.
-
-**Navigation and interface** - Fix Android Back so it uses in-app
-navigation history before allowing the app to close. - Make clicking a
-Life Area in the sidebar independent of expanding/collapsing its nested
-navigation section. - Remove unnecessary subtitles throughout Life Areas
-and main sections. - Remove the Project sorting dropdown from Tasks
-overview after verifying it is redundant and not relied upon
-elsewhere. - Hide "Project progress: No tasks yet" when no applicable
-Tasks exist. - Rename visible "Reference" to "Note" and "Info Vault" to
-"Notes", retaining internal identifiers and stored type values. -
-Display the application version in the top corner of the sidebar Life
-identity/icon area.
-
-**Dashboard settings** - Move Dashboard customization controls into the
-main Settings destination. - Remove the separate Customize button from
-the Dashboard. - Preserve existing dashboard visibility and ordering
-preferences. - Fix the welcome message visibility bug: when enabled in
-Dashboard settings, it must appear when its configured interval is
-due. - Verify that hiding/showing the welcome area does not disturb the
-order or layout of other dashboard panels.
-
-**Acceptance expectations:** reproduce each reported issue on the
-current source before fixing it; verify desktop and Android behavior
-where applicable; confirm no preference/data loss and no regression to
-the v1.20.4 settings system.
-
-##### Batch 13 --- Inbox and capture workflow
-
-**Purpose:** make Inbox the fastest place to capture information and
-turn it into actionable records.
-
--   Reduce the number of clicks required to assign properties to an
-    Inbox item.
--   Make common property assignment available directly during Inbox
-    processing.
--   Allow Inbox items to be completed using the same per-item completion
-    enable/disable mechanism as other applicable records.
--   Ensure completion/reopening is consistent and does not create
-    duplicate records.
--   Preserve conversion/organization into existing Goals, Projects,
-    Tasks and Notes.
--   Keep capture lightweight: users should be able to capture first and
-    organize later.
-
-**Design direction:** capture quickly → assign properties easily →
-organize/link → complete or process. Do not turn Inbox into a
-complicated separate editor or duplicate the canonical record model.
-
-##### Batch 14 --- Item management and hierarchy
-
-**Purpose:** make completion, visibility, relationships and properties
-consistent at the individual-record level.
-
-**Individual completion** - Give each applicable individual record an
-independent completion-enabled setting. - Distinguish disabling
-completion from merely hiding the checkbox. - When completion is
-disabled, show neither a checkbox nor a Complete/Reopen action. -
-Disabled-completion items must not accidentally contribute to
-completed-item progress. - Preserve existing completion data safely and
-remain compatible with type-level checkbox preferences. - Apply the same
-mechanism to Inbox items where appropriate.
-
-**Hide completed** - Add a hide-completed preference across applicable
-Tasks, Projects, Goals, Notes, Life Area views and dashboard lists. -
-Hiding must never delete, archive, unlink or mutate a record. - Define
-sensible defaults and preserve the user's chosen visibility preference.
-
-**Hierarchy** - Display clickable child-item icons and names near the
-top of the parent document when children exist. - Allow detaching a
-child from its parent without deleting either record. - Preserve
-unrelated relationships, Life Area associations, record content and
-descendants. - Confirm progress calculations remain correct after
-detaching or reparenting.
-
-**Unified Properties popup** - Consolidate the existing separate
-property buttons into one organized Properties window. - Include Status,
-Priority, Dates/deadlines, Recurrence, Reminders, Links/relationships
-and the individual completion setting. - Reuse existing property logic
-and validation rather than duplicating business rules. - Keep the popup
-usable on mobile and keyboard accessible.
-
-**Risk:** model-sensitive. Inspect `Model.validate()`, relationship
-indexes, progress derivation, autosave and legacy defaults before
-changing persistent data.
-
-##### Batch 15 --- Recurrence and scheduling overhaul
-
-**Purpose:** make recurring work behave like dated occurrences while
-retaining one canonical recurring record.
-
-**Desired recurring Task lifecycle** 1. A recurring Task becomes visible
-when its occurrence is relevant. 2. Completing it marks that dated
-occurrence as completed. 3. The completed occurrence remains
-identifiable in history. 4. The next occurrence does not immediately
-appear as another active Task. 5. The next occurrence appears when its
-scheduled date approaches. 6. The system retains the recurrence
-definition without asking the user to recreate the Task.
-
-The current application advances the same canonical record using
-due/review dates. The proposed experience requires explicit occurrence
-history. Investigate and document the safest data model before
-implementation.
-
-Prefer one canonical recurring Task plus dated occurrence
-records/history rather than permanently duplicating a new Task for every
-recurrence. Define: - Completed occurrence history and stable
-identity. - Next occurrence date and recurrence calculation. - When
-upcoming occurrences become visible. - Whether missed occurrences remain
-incomplete, can be skipped or are marked missed. - Rescheduling and skip
-behavior. - Timezone and date-only semantics. - Reminder and Calendar
-integration. - Migration/default behavior for existing recurring
-records. - Export/restore and Arianet merge compatibility.
-
-**Custom weekly recurrence** - In addition to existing daily, weekly and
-monthly recurrence, allow any combination of weekdays. - Provide a clear
-seven-day selector. - Example: Saturday, Sunday, Wednesday and Friday
-selected; other days unselected. - Calculate the next matching date
-correctly across week/month/year boundaries and timezone changes. -
-Preserve all existing recurrence definitions and legacy defaults.
-
-**Dependency:** this batch must precede Batch 20 (Habit tracker). The
-habit tracker requires reliable dated occurrence history.
-
-##### Batch 16 --- Life Area organization and review
-
-**Purpose:** make Life Areas easier to browse, sort and review.
-
-**Views** - Switch between grid and list views. - Persist the selected
-view. - Use responsive layouts appropriate to desktop and mobile.
-
-**Sorting/filtering** - Preserve manual/original ordering. - Add useful
-options such as alphabetical, recently updated and
-attention/activity-based sorting where meaningful. - Add relevant
-filters without duplicating existing global item sorting. - Keep current
-order recoverable.
-
-**Appearance** - Allow optional individual Life Area background
-colors. - Preserve existing icons and colors. - Keep visual
-differentiation restrained and readable.
-
-**Review system** - Restore or redesign Life Area review indicators. -
-When a meaningful item within an area changes, mark that area's review
-as due/outstanding. - Show attention in the Dashboard where useful. -
-Reviewing an area records the review date and clears its outstanding
-state. - Do not reset review state for trivial interactions such as
-opening an item. - Define what constitutes a meaningful update and avoid
-noisy counters.
-
-#### P1 --- Core productivity and workspace organization
-
-##### Batch 17 --- Navigation, dashboard and workspace customization
-
-**Sidebar** - Toggle individual sections and Life Areas on/off. -
-Reorder visible sections where appropriate. - Restore defaults. -
-Persist preferences. - Preserve each Life Area's independent expansion
-state.
-
-**Navigation** - Add Back and Forward controls. - Track the user's
-navigation path step by step. - Preserve relevant page context, selected
-record and filters where feasible. - Integrate browser History
-API/popstate so Android Back navigates within Life before exiting. -
-Avoid duplicate or stale history entries from ordinary renders.
-
-**Third-party app launcher** - Provide a lightweight shortcut launcher
-for external websites/apps. - Each shortcut has a name, icon and URL. -
-Support common portals/services (for example university portal, email,
-Drive or calendar). - Open externally using normal browser navigation;
-do not embed the target website. - Do not store credentials.
-
-**Dashboard customization** - Improve panel visibility and ordering. -
-Add optional preset dashboard appearances, including seasonal/holiday
-styles. - Keep functional customization ahead of decorative themes. -
-Keep the welcome message integrated with the normal dashboard
-visibility/reappearance behavior.
-
-##### Batch 18 --- Work and University workspace
-
-**Purpose:** provide a dedicated structure for education and
-professional responsibilities by leveraging existing Life records rather
-than creating a parallel item system.
-
-Proposed University Life Area template: - University is a Life Area. -
-Subjects can be represented by Projects or Goals. - Assignments and
-exams are Tasks with due dates/reminders. - Professors, course details
-and reference material are Notes. - Lecture notes are rich documents
-attached to Notes or relevant records. - Study plans are Projects with
-nested Tasks.
-
-Potential subject information: subject name, professor, course code,
-term/semester, assignments, exams, lecture notes, study projects and
-important dates.
-
-Investigate whether optional custom properties are required for
-professor names, course codes, grading details or semester metadata. Do
-not introduce a new core item type just to accommodate university
-organization. Make the template editable and reusable for work projects,
-clients and other professional responsibilities.
-
-##### Batch 19 --- Productivity tools
-
-**Pomodoro/focus timer** - Configurable work sessions, short breaks and
-long breaks. - Countdown, pause, resume and reset. - Optional completion
-notification/sound. - Accessible from Dashboard and/or sidebar. -
-User-toggleable visibility. - Continues accurately through navigation
-and browser background-tab throttling; use timestamps rather than
-assuming interval callbacks fire on time. - Optionally associate a focus
-session with an existing Task. - Keep timer state independent of
-reminder alarm scheduling.
-
-**Eisenhower Matrix** - Four quadrants: urgent/important, not
-urgent/important, urgent/not important, neither. - Add/link existing
-canonical records rather than creating duplicate Tasks. - Move records
-between quadrants. - Persist quadrant assignments. - Link directly to
-original records. - Optional Dashboard/sidebar panel. - Define behavior
-when an item is deleted, archived or completed.
-
-##### Batch 20 --- Habit tracker
-
-**Purpose:** make recurring personal behaviors visible and easy to track
-without creating duplicate Tasks.
-
--   Create habits with a name and icon.
--   Link a habit to an existing repeating Task (for example, "Go to
-    gym").
--   Show prominent Dashboard checkboxes.
--   Provide weekly, monthly and yearly views.
--   Show dated completion history, consistency and useful progress
-    indicators.
--   Support multiple habits and optional Dashboard visibility.
--   Preserve historical completion when a recurrence definition changes.
-
-**Critical architecture rule:** a habit is not another Task. The linked
-Task remains canonical; the habit tracker displays its dated occurrence
-history and completion status. Do not create a second independently
-completable Task or conflicting completion state.
-
-**Dependency:** Batch 15 recurrence/occurrence history must be designed
-and implemented first.
-
-##### Batch 21 --- Personal tracker builder and mood diary
-
-**Custom trackers** - Let the user create trackers for measurable values
-such as weight, expenses, body measurements, savings, reading time,
-water intake or exercise duration. - Custom name, icon/color and unit. -
-Manually add dated values. - View and edit historical entries. -
-Automatically update a line graph when entries change. - Delete
-individual entries with appropriate confirmation. - Provide useful
-weekly/monthly/yearly time ranges. - Make each tracker optionally
-accessible from Dashboard/sidebar.
-
-Use native SVG or another lightweight browser-native chart approach
-where practical. Define numeric/date validation and units. Do not misuse
-Tasks to store measurements.
-
-**Mood diary** - Daily emoji mood selector. - Optional written notes. -
-Historical calendar/list view. - Useful mood trends over time. -
-Optional dedicated Dashboard panel. - Keep mood entries independent from
-Tasks and numeric tracker measurements.
-
-##### Batch 22 --- Personal statistics and insights
-
-**Purpose:** show useful information that helps the user understand and
-improve personal organization.
-
-Potential metrics: - App visits and visit frequency. - Most/least
-interacted-with records. - Most/least visited Life Areas. - Completed
-Tasks and habits. - Daily/weekly/monthly productivity summaries. -
-Activity by Life Area. - Task completion trends. - Personal tracker
-trends.
-
-Prioritize actionable insights (for example, Life Areas that have been
-neglected) over vanity metrics (for example, raw click counts). Derive
-data from canonical records wherever possible. Define any event
-collection, retention and privacy behavior before adding tracking. Keep
-analytics private and local-first.
-
-**Dependencies:** use Batch 20 habit history and Batch 21 tracker data
-where applicable; do not build a competing history/event store.
-
-##### Batch 23 --- Document and personal workspace customization
-
-**Document appearance** - Preset page backgrounds. - Optional header
-image/style. - Larger document icon. - Optional background colors. -
-Preserve readable contrast and accessibility. - Preserve the existing
-`RichDocument` schema and content.
-
-**Formatting interaction** - Offer a switch between the existing
-word-processor-style toolbar and a slash/command-oriented formatting
-interaction. - Both interaction modes must invoke the same existing
-`RichDocument` commands and produce the same document structure. -
-Preserve existing slash commands and keyboard behavior.
-
-**Profile** - Personal profile panel in Settings. - Display name. -
-Optional profile picture and other user-controlled personal
-information. - Keep profile information private and local-first unless a
-specific sync requirement is approved.
-
-**Visual presets** - Optional dashboard styles and seasonal
-appearances. - Do not let cosmetic settings override readability,
-accessibility or core productivity.
-
-#### P2/P3 --- External integrations and optional expansion
-
-##### Batch 24 --- Weather integration
-
--   Choose a city.
--   Display current/recent weather in a toggleable Dashboard widget.
--   Configurable temperature units and refresh behavior.
--   Show last-updated timestamp.
--   Provide loading, error and offline states.
--   Prefer a documented weather API over scraping arbitrary weather
-    websites.
--   Investigate provider accessibility, CORS, authentication, rate
-    limits, privacy and cost before selection.
--   Do not embed API secrets in static client code.
-
-##### Batch 25 --- Automatic calendar integration
-
--   Investigate and implement a carefully scoped calendar provider
-    connection.
--   Google Calendar is a candidate, not a fixed provider decision.
--   Begin with a clearly defined one-way import or export direction
-    before two-way synchronization.
--   Design OAuth and token handling securely.
--   Handle duplicates, timezones, conflicts, offline edits and deletion
-    semantics.
--   Integrate with Life's existing canonical records and calendar
-    projections.
--   Do not create uncontrolled duplicate events.
--   Never put provider secrets in the static GitHub Pages client;
-    determine whether a secure backend is required.
-
-##### Batch 26 --- Farsi localization
-
--   Establish proper localization infrastructure and Persian
-    translations.
--   Complete RTL behavior across navigation, dialogs, forms, editor,
-    menus, icons and mixed-direction text.
--   Bundle an appropriate Persian font for offline use.
--   Localize numbers and dates.
--   Test search, sorting, input cursor behavior and mixed
-    Persian/English content.
--   Persian calendar support may be scoped as a separate stage.
--   Existing paragraph/list RTL support is not equivalent to full
-    application localization.
-
-##### Batch 27 --- Embedded personal music player
-
-**Low priority and optional.** This feature was deliberately moved from
-the former Batch 12 position because productivity, recurrence and
-organization improvements are more important.
-
-Proposed functionality: - Import user-provided local audio files. -
-Rotating vinyl-disc interface and album artwork. - Playlist
-creation/management. - Play/pause, next/previous, track selection,
-looping and volume. - Minimized and expanded modes. - Persistent
-playback during in-app navigation. - Offline playback. - Optional
-Dashboard/sidebar access.
-
-Use IndexedDB or an appropriate binary-storage strategy. Define storage
-limits, backup/restore behavior and whether music files sync between
-devices before implementation. Keep playback independent from
-`LIFE_SOUND` and reminder alarms. Respect autoplay/user-gesture
-restrictions. Do not allow the player to interfere with reminder
-delivery or alarms.
-
-### 13.5 Bug-fix backlog and regression checks
-
-These are reported issues to reproduce and verify against the current
-source before changing code. Group related fixes into a maintenance
-release when commissioned.
-
--   Verify native scrollbar dragging in normal and full-screen modes.
--   Clicking text to edit must preserve the character and reading position.
--   Clear formatting must remove H1/H2/H3 and other applicable
-    formatting, not only links/inline marks.
--   Repeated H3 application can unexpectedly increase font size.
--   Android Back should navigate within Life before exiting; coordinate
-    with Batch 17.
--   Rename visible "Reference" to "Note" and "Info Vault" to "Notes"
-    while preserving internal identifiers and stored values.
--   Verify reported RTL bullet/numbered-list behavior. v1.18.0 notes
-    record an RTL/LTR list fix; reproduce on the current build before
-    assuming it is absent.
--   Hide "Project progress: No tasks yet" when a Project has no
-    applicable Tasks.
--   Remove the Project sorting dropdown from Tasks overview if source
-    inspection confirms it is unnecessary.
--   Properties must be accessible without editing text.
--   Smooth the task completion animation's delayed final stage.
--   Sidebar click on a Life Area must not also toggle its nested section
-    unintentionally.
--   Remove unnecessary Life Area/section subtitles.
--   Show the current app version in the sidebar Life identity/icon area.
--   Dashboard Customize controls move to Settings; remove the Dashboard
-    button while preserving preferences.
--   Fix the welcome message visibility bug and test
-    visibility/reappearance persistence.
-
-### 13.6 Deferred ideas --- recorded, not scheduled
-
-The user explicitly wants these preserved for future consideration but
-**not included in the active implementation sequence**. Do not implement
-them or treat them as committed roadmap work without a new explicit
-request.
-
--   **Whiteboard-style knowledge canvas (AFFiNE/Miro-like):** an
-    infinite canvas with movable cards, connected arrows, pan/zoom and
-    links to Life records. This is a substantial independent interaction
-    subsystem. If revisited, prefer nodes linked to canonical Life
-    records rather than duplicate content.
--   **Embedded websites/web applications:** technically constrained by
-    iframe restrictions, authentication/cookie behavior, cross-origin
-    policies and mobile compatibility. Reconsider only for a clear use
-    case; never bypass website security controls.
--   **Multiple simultaneous document windows / split workspace:**
-    requires independent editor state, dirty-draft handling, autosave
-    and conflict prevention. Not planned; reconsider only if a simpler
-    tabbed workflow becomes a clear need.
-
-These are distinct from the planned document/profile customization in
-Batch 23 and must not be pulled into it by implication.
-
-### 13.7 Cross-batch dependencies and implementation guidance
-
--   Complete and validate Batch 13 before building systems that depend
-    on item completion, visibility or hierarchy behavior.
--   Establish Batch 14 navigation foundations before adding many
-    optional dashboard/sidebar destinations and persistent tools.
--   Batch 15 recurrence semantics and dated occurrence history must
-    precede Batch 20 habit tracking.
--   Design Batch 21 tracker/mood structures before deriving analytics in
-    Batch 22; avoid a competing event/history system.
--   Treat timer, trackers and music as independent subsystems integrated
-    into the existing application shell. Do not force them into
-    Goal/Project/Task/Reference types.
--   For every new persistent field/data structure, assess
-    `Model.fresh()`, `Model.validate()`, local persistence, JSON
-    export/restore, Arianet synchronization/merge, legacy defaults and
-    older-client compatibility. Preserve workspace schema v1 unless a
-    migration is demonstrably necessary, explicitly designed and
-    approved.
--   For local media (music, profile pictures, document images), use
-    storage designed for binary data such as IndexedDB; do not put large
-    blobs in `localStorage` or casually embed them in synchronized
-    workspace JSON. Specify backup/restore and cross-device expectations
-    first.
--   Keep new dashboard/sidebar panels optional and user-toggleable where
-    requested. Do not clutter the default workspace.
--   External services require investigation of availability from the
-    user's environment, privacy, authentication, CORS, rate limits,
-    cost, security and offline fallback. Never embed API secrets in the
-    static GitHub Pages client.
--   Reuse native browser APIs and existing shared `LIFE_SOUND`,
-    `LIFE_MOTION`, `Model`, `RichDocument`, rendering and persistence
-    patterns where appropriate. No framework migration or architectural
-    rewrite is implied.
--   Group related changes into testable releases. Do not bundle
-    unrelated high-risk model changes, external integrations and major
-    UI subsystems simply to reduce release count.
--   Every release must clearly distinguish automated/synthetic tests
-    from real-browser, deployed-PWA, live Arianet and physical-device
-    tests. Never claim a test was run if it was not.
-
-### 13.8 Separate infrastructure candidates
-
-These remain candidates, not approved work: 1. Improve Arianet
-wake/retry behavior, including respectful `Retry-After` handling, only
-after verifying current provider behavior. 2. Add optional private file
-attachments using Arianet Storage (images/PDFs), with file metadata
-references and upload/download progress. 3. Consider Arianet Realtime or
-another lightweight sync improvement only if the existing polling model
-proves inadequate and the service is accessible to the user. 4. Add
-focused automated regression checks only where they materially reduce
-risk; avoid a large tooling migration for its own sake.
-
-**Web Push remains complete and should stay untouched.** Do not rebuild
-its SQL Cron, dispatcher, webhook, Function or VAPID setup as part of
-unrelated product work. Only make an app-side compatibility change if a
-future feature demonstrably requires it and the user approves that
-scope.
-
-### 13.9 Next-step commissioning
-
-Batch 13 is next and requires a separate request.
-
-## 14. Release history
-
-## v1.21.2 — Batch 12 complete
-
-This release combines the v1.21.0 editor work, two follow-up editor fixes, navigation and Dashboard settings. Next candidate is Batch 13 (Inbox and capture), pending a separate request.
-
-- **Documents.** Native scrolling replaces the custom drag track in both window sizes. Clicking a line records its character offset and vertical position before rebuilding the editor. The sticky toolbar moves out of the way if it covers that line. Empty bullet deletion keeps neighboring rows together. View-mode Properties can update metadata while the text stays read-only. The first date is editable there. Use the full editor for multiple dates, reminders and repeats. The earlier heading toggle and Clear commands remain available. Completion checkmarks now draw through the end of the animation.
-- **Navigation.** Browser Back steps through full screen, the dialog or mobile drawer, then visited pages. The editor checks pending changes before closing. At the initial page the browser or OS handles Back. The Life Area name opens the page and the chevron alone expands it. The sidebar shows the release number. Main section headings omit subtitles. Tasks retains area filtering and shared sorting. Projects without tasks omit empty progress. Note and Notes are display names for the existing `reference` type.
-- **Dashboard.** Settings & backup → Dashboard controls visibility and panel order. Drag a grip or use its arrow keys. The greeting stays above capture whenever enabled. Appearance controls how often typing and the jingle replay. Hiding the greeting removes its space. Reordering other panels preserves hidden positions. No workspace schema, storage key, sync protocol or audio asset changes.
-- **Verification.** Node syntax checks covered all eight inline scripts and the service worker. Synthetic tests with simulated DOM, history and storage covered Settings rendering, welcome timing, panel order, section navigation, property saves, project progress, caret offset compensation in both modes, empty list deletion and preference round trips. These checks do not measure actual browser layout. Browser startup was unavailable. Physical Android, installed PWA updates and live Arianet were not tested.
-- **Device checks.** Drag the scrollbar in both modes, scroll by wheel, click midway through a wrapped or bold sentence and type. Check the character and screen position. Remove a middle bullet, save and reopen. Check Android Back with a document, drawer and multiple pages. Change panel order, toggle Welcome, reload and verify that appearance, sound and icon settings persist.
-
-
-
-## v1.20.4 --- Settings rendering hotfix (user-confirmed)
-
--   Fixed the Appearance settings renderer's incorrect animated-icon
-    state variable references, which caused the Appearance section to
-    throw during construction and become unavailable under the v1.20.3
-    per-section error isolation.
--   Corrected the animated-icon expression preview caption selector so
-    its description updates when the selected profile changes.
--   Restored access to the existing Appearance controls without
-    intentionally resetting or migrating existing preferences: themes,
-    accents, fonts, general motion, animated icons, interface
-    sounds/volume and welcome preferences.
--   Preserved the existing path-scoped preference keys, workspace schema
-    v1, Arianet synchronization, reminder alarms, sound assets and item
-    icon customization.
--   Added/retained the three animated SVG expression profiles: Subtle
-    (v1.20.1 baseline), Normal (approximately 1.3× movement and 1.25×
-    duration) and Expressive (approximately 1.5× movement and 1.5×
-    duration). Legacy preference objects without an expression continue
-    to resolve to Subtle.
--   The user reported testing and verifying the v1.20.4 hotfix.
-    Automated validation was reported for JavaScript, service worker,
-    settings renderer, expression profiles, preference-key preservation,
-    HTML/CSS/manifest and ZIP integrity. Actual device localStorage
-    contents and deployed PWA behavior were not independently inspected
-    in this documentation update.
--   No workspace schema migration or external dependency was introduced.
-
-This history is reconstructed from the available source archives,
-release notes and project conversation. Where a feature detail is not
-preserved, do not invent it. The current documented application baseline
-is v1.21.2; consult the release history below and inspect the supplied
-current source package before implementation.
-
-  ---------------------------------------------------------------------------
-  Version                         Recorded changes
-  ------------------------------- -------------------------------------------
-  **v1.1.3**                      Added the legacy Windows background
-                                  notification agent, per-user startup
-                                  scheduling and related controls. This
-                                  belongs to the earlier desktop package, not
-                                  the current GitHub Pages ZIP.
-
-  **v1.2.0**                      Introduced life-area hierarchy and emoji
-                                  customization; per-area
-                                  Goals/Projects/Tasks/Info Vault views; safe
-                                  area deletion/reassignment; canonical area
-                                  records and contextual navigation.
-
-  **v1.2.1**                      Moved Recurring activities into a tab in
-                                  Tasks; retired standalone
-                                  Responsibilities/Commitments and Reviews UI
-                                  while preserving legacy data; introduced
-                                  temporary pinned-area behavior.
-
-  **v1.2.2**                      Removed pin/unpin and made the sidebar
-                                  render every area from canonical
-                                  `db.areas`; preserved expansion preferences
-                                  and legacy data compatibility.
-
-  **v1.2.3**                      Fixed sidebar life-area visibility/shrink
-                                  behavior on short or scaled viewports;
-                                  improved legacy Windows
-                                  launcher/background-agent version and path
-                                  checks.
-
-  **v1.3.0**                      Added the universal rich-document editor
-                                  with structured JSON, basic formatting,
-                                  headings, lists, undo/redo and autosave.
-                                  Implemented with native `contenteditable`,
-                                  not the Tiptap package.
-
-  **v1.3.1**                      Added quick item-property chips and
-                                  contextual popovers for type, status,
-                                  dates, task priority and reminders while
-                                  retaining the document editor.
-
-  **v1.4.0**                      Established the installable mobile PWA
-                                  foundation using the same app; added
-                                  versioned service-worker shell caching and
-                                  safe update prompting.
-
-  **v1.4.1**                      Added task repeat schedules
-                                  (daily/weekly/monthly/custom), moved
-                                  Recurring activities into the task filter
-                                  row, and improved root/subpath PWA asset,
-                                  cache and browser-storage isolation.
-
-  **v1.5.0**                      Added browser alarm dialog for due
-                                  reminders, repeating tone until OK
-                                  acknowledgement, reminder history and
-                                  best-effort system notifications.
-                                  Closed-browser delivery remained out of
-                                  scope.
-
-  **v1.5.1**                      Newly created tasks without an explicit
-                                  date receive today's local date as
-                                  Scheduled work; explicit dates and existing
-                                  tasks remain unchanged.
-
-  **v1.5.2**                      Redesigned Life Area overview into four
-                                  collapsible pillars and enabled direct
-                                  status changes from the overview.
-
-  **v1.5.2.1**                    Hotfix removed pillar descriptions, Mark
-                                  reviewed UI and linked-record total while
-                                  preserving underlying records/metadata.
-
-  **v1.5.2.2**                    Fixed malformed HTML attribute that broke
-                                  the Life Area layout; stabilized
-                                  four-column placement, fixed-height
-                                  expanded panels and responsive column
-                                  behavior.
-
-  **v1.6.0**                      Added optional Arianet email/password
-                                  authentication and local-first cross-device
-                                  workspace sync through
-                                  `public.life_workspaces.workspace_data`
-                                  JSONB. Added sync merge/deletion tracking
-                                  and per-device cloud setup.
-
-  **Documentation foundation**    Added this consolidated project guide and
-                                  permanent AI instructions. No application
-                                  behavior or workspace data changed.
-
-  **v1.6.1**                      Rearranged sidebar navigation: moved Manage
-                                  life areas beside the My Life Areas
-                                  heading, added a persisted whole-list
-                                  collapse control, and consolidated
-                                  notification settings, scheduled reminders,
-                                  alert history and legacy background-agent
-                                  controls inside Settings & backup.
-                                  Preserved individual area expansion and all
-                                  reminder behavior. Verified with
-                                  JavaScript/CSS/manifest checks and
-                                  synthetic browser tests at desktop and
-                                  mobile viewport sizes; actual PC/phone
-                                  deployment remains user verification.
-
-  **v1.7.0**                      Added manually selectable Light and Dark
-                                  themes and customizable accent colors
-                                  (Forest, Ocean, Teal, Violet, Amber, Rose
-                                  and custom). Appearance preferences are
-                                  stored separately per device/browser and
-                                  are excluded from workspace data, exports
-                                  and Arianet synchronization. No database or
-                                  workspace-schema migration; no external
-                                  dependencies. Sounds and general UI
-                                  animations remain deferred to later
-                                  releases.
-
-  **v1.7.1**                      Established a foundational motion system
-                                  using shared CSS timing/easing tokens and a
-                                  small JavaScript `Motion` controller. Added
-                                  subtle shared control/card/panel
-                                  transitions, page navigation, modal and
-                                  sidebar/context-panel transitions, toast
-                                  and record feedback, and animated
-                                  collapsible regions. Added a device-local
-                                  animation on/off preference in Appearance;
-                                  operating-system reduced-motion takes
-                                  priority. The existing reminder alarm
-                                  dialog/scheduling and sound behavior remain
-                                  separate. No workspace/schema or Arianet
-                                  changes and no external dependencies.
-
-  **v1.7.1.1**                    Motion refinement patch based on the user's
-                                  PC and mobile testing feedback. Increased
-                                  centralized fast/standard/slow durations
-                                  from 120/180/240ms to 170/260/350ms
-                                  (approximately 40--45% longer), replaced
-                                  abrupt easing with smoother balanced
-                                  curves, reduced travel distances and
-                                  check-control press scale, migrated
-                                  remaining 150ms sidebar/property-chip
-                                  transitions to shared tokens, and added
-                                  temporary compositor hints only to actively
-                                  animated elements. Preserved the
-                                  device-local motion toggle, reduced-motion
-                                  behavior, reminder alarm pulse, themes,
-                                  accent preferences, workspace data and
-                                  Arianet sync. No new dependencies or
-                                  database changes.
-
-  **v1.7.1.2**                    Added three device-local animation speed
-                                  profiles in Settings → Appearance: Fast
-                                  preserves v1.7.1.1 timings (170/260/350ms),
-                                  Standard uses 210/325/400ms, and Slow uses
-                                  255/390/450ms. The selection is stored
-                                  alongside the existing animation enabled
-                                  preference, loaded before first paint, and
-                                  remains separate from workspace data and
-                                  Arianet sync. Existing saved
-                                  `{enabled: boolean}` preferences migrate
-                                  automatically to Fast. Reduced-motion
-                                  accessibility behavior remains
-                                  authoritative. No changes to the reminder
-                                  alarm, workspace schema, cloud integration
-                                  or external dependencies.
-
-  **v1.7.2**                      Added the centralized `LIFE_SOUND`
-                                  interface-audio controller with semantic
-                                  event/category fallbacks; bundled the
-                                  user's seven named WAV assets; reviewed the
-                                  Persona 3 Reload archive but excluded its
-                                  unlicensed game-derived files from the
-                                  public deployment, mapping uncovered UI
-                                  categories to the seven supplied sounds;
-                                  added a device-local enable/disable setting
-                                  in Appearance; integrated feedback for
-                                  navigation, tabs, dialogs, toggles, item
-                                  creation/saving/completion/reopening and
-                                  destructive warnings; added a separate
-                                  optional service-worker sound cache. The
-                                  existing reminder alarm controller and its
-                                  setting remain independent. No workspace
-                                  schema, Arianet, cloud or external
-                                  dependency changes. Custom uploads,
-                                  sound-pack selection and volume controls
-                                  intentionally excluded. The seven supplied
-                                  COMSE files also have unverified license
-                                  status; verify rights before public
-                                  redistribution.
-
-  **v1.7.2.1**                    Fixed the v1.7.2 sound playback failure:
-                                  the controller now requests the exact seven
-                                  COMSE filenames present in the user's
-                                  GitHub `/sounds/` folder instead of the
-                                  normalized aliases used in the initial
-                                  patch. The URL builder percent-encodes
-                                  special filename characters such as `&` and
-                                  `,`. Bumped the app and service-worker
-                                  versions to force a fresh cached
-                                  application shell. No workspace schema,
-                                  reminder-alarm or Arianet changes.
-
-  **v1.7.3**                      Reassigned navigation, tab and
-                                  modal-transition feedback to the same
-                                  `COMSE_00.defalut_click_&_navigation.wav`
-                                  asset used for ordinary clicks; the
-                                  mislabeled `COMSE_03.speedy_transition.wav`
-                                  file remains bundled but is no longer
-                                  played. Added a 0--125% master volume
-                                  slider in Settings → Appearance → Interface
-                                  sounds, with 100% preserving existing
-                                  per-sound levels and a modest 125% boost.
-                                  The enabled state and volume share the
-                                  existing path-scoped device-local sound
-                                  preference; legacy `{enabled: boolean}`
-                                  settings default to 100% without losing the
-                                  enabled choice. The volume is applied to
-                                  both Web Audio and HTML Audio fallback
-                                  playback. Bumped the app and service-worker
-                                  versions to 1.7.3; retained the separate
-                                  `sounds-v1` cache because audio assets
-                                  themselves did not change. No workspace
-                                  schema, Arianet, cloud or reminder-alarm
-                                  changes and no external dependencies.
-
-  **v1.7.4**                      Added independent per-life-area visibility
-                                  controls for Goals, Projects, Tasks, Info
-                                  Vault, and Events & milestones in the Edit
-                                  life area modal. Disabled sections are
-                                  removed from that area's overview and
-                                  relevant sidebar shortcuts, while their
-                                  records remain intact and available from
-                                  global views/search. New areas default to
-                                  all sections enabled; `Model.validate()`
-                                  safely supplies the same defaults when
-                                  loading existing v1 workspace data or older
-                                  JSON backups, so no workspace-version
-                                  migration is required. The overview grid
-                                  adapts to the enabled pillar count, and
-                                  stale/direct links to disabled subpages
-                                  return to the area overview. Section
-                                  choices are stored on canonical area
-                                  records and use the existing
-                                  local-first/Arianet synchronization path.
-                                  The initial-sync fresh-workspace check also
-                                  treats customized section maps as real
-                                  local changes, preventing an empty but
-                                  customized workspace from being mistaken
-                                  for untouched defaults. No new
-                                  dependencies; reminder, sound, motion, and
-                                  workspace schema-version behavior remain
-                                  unchanged.
-
-  **v1.8.0**                      Unified the four main sections (Tasks,
-                                  Projects, Goals and Info Vault) with inline
-                                  quick-add bars and consistent filter-tab
-                                  layouts; removed the redundant top-right
-                                  create buttons from those pages. Removed
-                                  Inbox, Waiting, Someday and Recurring
-                                  activities from the task filter row. Added
-                                  project/goal/reference completion
-                                  checkboxes with type icons beside each
-                                  checkbox; projects and goals restore their
-                                  previous status when reopened, and
-                                  references now support `completed`.
-                                  Replaced the nested item-type native select
-                                  with a direct choice list. New Calendar
-                                  entries create scheduled tasks. Calendar
-                                  event, recurring activity,
-                                  interest/possibility and milestone types
-                                  are no longer offered for new records;
-                                  existing records are retained and not
-                                  automatically converted or deleted.
-                                  Life-area editing now presents four visible
-                                  section switches; the old `events`
-                                  preference remains in stored area data for
-                                  compatibility. No workspace schema-version
-                                  migration or new runtime dependency;
-                                  `APP_VERSION` and `LIFE_APP_VERSION` were
-                                  bumped together to 1.8.0. Development
-                                  checks passed: all eight inline scripts and
-                                  the service worker passed `node --check`;
-                                  the manifest parsed; synthetic Model
-                                  validation, legacy-record preservation,
-                                  reference completion, shared filter logic,
-                                  row checkbox/icon markup and quick-add
-                                  markup tests passed. A headless Chromium
-                                  smoke test could not be completed in this
-                                  environment, so live browser, deployed PC
-                                  and phone verification remain outstanding.
-
-  **v1.8.1**                      Redesigned the shared item-property
-                                  controls so descriptors sit above separate,
-                                  consistently sized selection buttons; the
-                                  responsive grid prevents long values from
-                                  pushing controls off-screen and applies
-                                  across record types. Added Priority and
-                                  Repeat properties to Tasks, Projects, Goals
-                                  and References. Projects and Goals repeat
-                                  from their due/target date; References now
-                                  have a Review date used as their repeat
-                                  anchor. The existing
-                                  daily/weekly/monthly/custom recurrence
-                                  engine advances the same record on
-                                  completion and records the completed
-                                  occurrence in history; Projects/Goals
-                                  return to their previous non-completed
-                                  status, References return to `open`, and
-                                  Tasks retain their existing `not_started`
-                                  behavior. Extended Model validation and
-                                  completion handling to the three additional
-                                  record types. Workspace schema remains
-                                  version 1; no new dependencies, database
-                                  migration or cloud-sync architecture
-                                  changes. Bumped the app and service-worker
-                                  versions to 1.8.1 for the application-shell
-                                  update.
-
-  **v1.8.2**                      Reworked the record editor property strip
-                                  into one compact horizontal row with seven
-                                  consistent columns and smaller controls,
-                                  including narrow-screen sizing. Replaced
-                                  the nested native selects inside Status and
-                                  Priority popovers with direct choice
-                                  buttons, eliminating the extra dropdown
-                                  interaction. Removed the More / Properties
-                                  control and added a dedicated Links popover
-                                  for editing life-area (`areaIds`) and
-                                  record (`relatedIds`) relationships. Moved
-                                  Needs attention into the Status control as
-                                  a toggle backed by the existing `flag`
-                                  field, preserving attention-engine behavior
-                                  without adding a status enum or changing
-                                  workspace data. Kept Project/Goal outcome
-                                  and manual-progress fields available inline
-                                  and moved legacy recurring-activity
-                                  configuration into its Repeat control. No
-                                  workspace schema migration, new runtime
-                                  dependency, or cloud-sync change. Bumped
-                                  `LIFE_APP_VERSION` and service-worker
-                                  `APP_VERSION` together to 1.8.2 for the
-                                  application-shell update.
-
-  **v1.8.4**                      Corrected the record-editor property strip
-                                  after feedback that the v1.8.2 controls
-                                  were too small: replaced seven equal-width
-                                  columns with content-sized controls,
-                                  restored selected-value typography to 13px
-                                  and muted descriptors to 10px, and set a
-                                  compact 34px minimum control height.
-                                  Desktop retains one horizontal row; narrow
-                                  screens use a readable two-column layout
-                                  instead of shrinking text. Fixed sidebar
-                                  scroll loss caused by `render()` replacing
-                                  the complete `#app` shell: the last
-                                  manually selected `.sidebar.scrollTop` is
-                                  tracked and restored on the replacement
-                                  sidebar, including navigation, settings
-                                  changes and collapse/expand. The saved
-                                  value is not overwritten when a collapsed
-                                  or temporarily shorter sidebar clamps its
-                                  actual scroll position. No workspace
-                                  schema, localStorage key, Arianet merge
-                                  behavior, reminder scheduling, record
-                                  relationships or runtime dependencies
-                                  changed. Updated `AGENTS.md` to make the
-                                  agreed README-and-Project-Guide update
-                                  cadence explicit. Bumped `LIFE_APP_VERSION`
-                                  and service-worker `APP_VERSION` together
-                                  to 1.8.4 for the application-shell update.
-
-  **v1.9.0**                      Added a shared live twelve-hour timeline to
-                                  the right sidebar and Calendar's Today
-                                  view, with a stationary NOW marker and
-                                  smoothly advancing time/event positions.
-                                  The window spans six hours before and after
-                                  local system time; timed entries across
-                                  date boundaries are supported, while
-                                  date-only entries are not assigned invented
-                                  times. Moved Today beside Month/Week/Agenda
-                                  and made it open the live view. Added
-                                  independent previous/next month navigation
-                                  to the right-sidebar mini calendar;
-                                  selecting a date continues to open it in
-                                  main Calendar Agenda. Kept the existing
-                                  ReminderEngine/browserReminderTick path
-                                  unchanged, so reminders remain independent
-                                  of timeline visibility. No workspace
-                                  schema, local-storage key, Arianet data
-                                  format, merge behavior or runtime
-                                  dependency changes. Bumped
-                                  `LIFE_APP_VERSION` and service-worker
-                                  `APP_VERSION` together to 1.9.0.
-                                  Development checks: inline JavaScript
-                                  syntax, service-worker syntax, manifest/CSS
-                                  validation, synthetic timeline
-                                  range/date-boundary tests, mini-calendar
-                                  state/action checks and ZIP integrity. Real
-                                  browser and device verification remain
-                                  user-side checks.
-
-  **v1.9.1**                      Fixed the mobile right-sidebar live clock
-                                  being hidden by the main navigation's
-                                  mobile `.sidebar { display: none; }` rule.
-                                  The sidebar clock section and timeline
-                                  track now use a dedicated
-                                  `live-clock-sidebar` class, while the
-                                  existing `data-live-kind="sidebar"` refresh
-                                  identifier is preserved. Updated the app
-                                  and service-worker versions together to
-                                  1.9.1 to refresh the application shell. No
-                                  workspace schema, data, calendar logic,
-                                  reminder delivery, or Arianet behavior
-                                  changed. Development checks covered
-                                  JavaScript syntax, CSS parsing, class
-                                  separation, version alignment and ZIP
-                                  integrity; actual phone/desktop visual
-                                  verification remains a user-side check.
-  ---------------------------------------------------------------------------
-
-| **v1.10.0** \| Added per-device Web Push registration in Settings &
-  backup → Reminders & alerts, using the existing Arianet authenticated
-  REST client and subscription-table RLS. Added service-worker `push`
-  handling to display server-sent notifications while Life is closed;
-  existing notification-click routing opens Life and the associated
-  item. Embedded only the VAPID public key in the PWA; private
-  VAPID/webhook/service-role credentials remain server-side. Preserved
-  local-first workspace storage, workspace schema version 1, cloud merge
-  behavior and the existing in-page alarm. Development checks covered
-  inline JavaScript syntax, service-worker syntax, manifest JSON,
-  version alignment, push payload handling and ZIP integrity. Actual
-  subscription creation, Arianet push delivery and PC/phone
-  closed-browser behavior require live user-side verification. \|
-| **v1.10.1** \| Fixed Live Clock overlap for entries with identical
-  timestamps by vertically stacking individual cards around their shared
-  time position; each card remains independently clickable and stacks
-  are clamped within the timeline track. Restored the Delete action in
-  the mobile item-editor footer while keeping Archive hidden on narrow
-  screens. Updated `LIFE_APP_VERSION` and service-worker `APP_VERSION`
-  together to 1.10.1. No workspace schema/data migration, localStorage
-  key, Arianet synchronization, Web Push pipeline, reminder engine or
-  runtime dependency changes. Development checks covered JavaScript
-  syntax, version alignment, synthetic same-time layout and
-  edge-clamping cases, mobile delete-action markup/CSS, manifest parsing
-  and ZIP integrity; actual phone/desktop visual verification remains a
-  user-side check. \|
-| **v1.10.2** \| Added one shared pointer-based drag-and-drop controller
-  for manual life-area ordering in the sidebar, Manage Life Areas list
-  and dashboard Life Overview, plus dashboard-panel ordering. Mouse and
-  touch dragging are supported; keyboard arrow keys move the focused
-  item. The canonical life-area array is kept in sync with optional
-  `settings.areaOrder`, while dashboard panel order uses optional
-  `settings.zoneOrder`; older v1 workspaces safely derive defaults
-  without a migration. The existing cloud settings timestamp merge
-  synchronizes these preferences, with the most recently updated
-  settings order winning during concurrent changes. Existing dashboard
-  visibility controls remain unchanged; resizing is not included. Bumped
-  `LIFE_APP_VERSION` and service-worker `APP_VERSION` together to
-  1.10.2. No workspace schema-version change, Arianet backend change or
-  new runtime dependency. Development checks covered all inline
-  JavaScript syntax, service-worker syntax, manifest/CSS parsing,
-  synthetic legacy/default ordering normalization, area-order cloud
-  merge selection, dashboard visible-slot order preservation and ZIP
-  integrity; actual touch/mouse visual behavior and cross-device live
-  sync remain user-side checks. \|
-| **v1.10.3** \| Replaced separate due/deadline/scheduled date controls
-  with a unified Dates property editor and canonical per-record
-  `dates[]` entries (`id`, local `date`, optional local `time`,
-  `deadline`). Records remain single canonical items; distinct date/time
-  entries project to Calendar, Agenda, Today/Upcoming and Live Clock,
-  while exact duplicates merge and a completed item removes all its
-  active projections. Added five-minute time choices plus a
-  no-specific-time option, preserving existing non-five-minute values.
-  The validator lazily normalizes legacy `due`, `dueTime`, `scheduled`,
-  `nextDate` and `time` fields, and compatibility mirrors keep the
-  existing workspace schema at version 1. Deadline attention now uses
-  explicitly flagged date entries. Repeat rules point to one selected
-  `dateId` and advance only that date on completion. The client-side
-  ReminderEngine (browser/PWA and desktop alarm integration) resolves
-  `dateId` while retaining `due`/`scheduled` anchor values for existing
-  server compatibility. The existing Arianet SQL dispatcher is not yet
-  multi-date aware: closed-browser Web Push remains compatible with the
-  first mirrored deadline and first ordinary date per record until the
-  dispatcher SQL is updated and tested. No database table migration,
-  workspace schema-version bump or new runtime dependency. Development
-  checks covered inline JavaScript syntax, model
-  migration/deduplication/calendar/repeat tests, reminder date
-  resolution, service-worker syntax, CSS/manifest parsing and ZIP
-  integrity; actual visual/mobile and multi-device/Web Push verification
-  remain user-side checks. \|
-| **v1.10.4** \| Hotfixed the unified-date record editor's save failure:
-  both `formRecord()` and `saveRecordDraft()` now declare their
-  reassigned record drafts with `let` rather than `const`, allowing
-  `Model.syncLegacyDateFields()` to complete. This restores
-  property-chip refresh, debounced local autosave, Save & close,
-  close-button/Escape handling and the existing post-modal cloud-sync
-  queue. Removing a Task's default scheduled date now persists as
-  `dates: []` with legacy `due`, `dueTime` and `scheduled` mirrors
-  cleared; explicit empty date arrays remain empty through validation,
-  while newly created Tasks retain their existing today-date default. No
-  workspace schema/storage-key/Arianet backend/merge/reminder changes or
-  new dependencies. Development checks used synthetic headless Chromium
-  tests with the complete `index.html` and a test-only local-storage
-  shim. They reproduced the original TypeError, then verified date
-  removal/chip refresh, autosave, immediate Save & close before the
-  debounce fires, close-button and Escape flows, persisted empty dates
-  after reopening/validation, row metadata without a date, desktop
-  timed-deadline creation, mobile date removal, and the normal
-  cloud-queue triggers (`push` and `after-modal`). JavaScript syntax,
-  manifest parsing, service-worker syntax, version alignment and ZIP
-  integrity were also checked. The cloud queue was stubbed to verify
-  invocation; no live Arianet round-trip or real-device delivery was
-  performed. \|
-
-| **v1.13.1** \| Hotfixed deletion-warning audio integration using the
-  user-supplied `COMSE_02.before_deletion_negative_warning_popup.wav` at
-  `sounds/COMSE_02.before_deletion_negative_warning_popup.wav`. The
-  supplied asset was verified as mono 44.1 kHz PCM16 WAV, 0.424 seconds;
-  its packaged SHA-256 matches the uploaded file. The warning URL now
-  carries `?v=1.13.1`, and the service worker's independent on-demand
-  sound cache was rotated from `sounds-v1` to `sounds-v2`, invalidating
-  potentially stale same-filename responses. The centralized
-  `LIFE_SOUND` controller remains authoritative and respects the
-  device-local sound enable/volume settings; the warning gain was raised
-  from 0.43 to 0.62, currentTime is only reset after media metadata is
-  available, and load/play errors are logged rather than silently
-  replaced with a generic click. Permanent record deletion and workspace
-  reset now use non-blocking in-app confirmation dialogs; Life Area
-  deletion already used one. All three play the warning when the
-  confirmation opens, allowing the sound to load/play before
-  confirmation instead of relying on a blocking native
-  `window.confirm()`. Archive and backup restore remain excluded. No
-  workspace schema, localStorage key, Arianet backend,
-  SQL/Cron/webhook/Function, Web Push, reminder logic or runtime
-  dependency changed. Updated `LIFE_APP_VERSION` and service-worker
-  `APP_VERSION` together to 1.13.1. Static validation covered all eight
-  inline JavaScript blocks, service-worker syntax, CSS/manifest parsing,
-  exact uploaded-vs-packaged WAV hash, sound URL/version/cache
-  alignment, event-to-asset mapping and destructive-flow ordering. The
-  browser execution environment blocked local HTTP navigation, so
-  interactive playback and deployed PWA cache verification remain
-  outstanding; verify the sound on the deployed installation with
-  Interface sounds enabled. \|
-| **v1.13.2** \| Fixed the deletion-warning playback path after the
-  v1.13.1 hotfix still failed in the user's deployed app. Source
-  inspection identified that `item.delete.warning` was the only event
-  forced through a standalone HTMLAudio element; all other effects used
-  Web Audio. `Sound.unlock()` resumes `AudioContext` but did not
-  explicitly unlock the separate HTMLAudio player, and the previous VM
-  test mocked `Audio.play()` rather than exercising a browser media
-  pipeline. Removed the warning-specific HTMLAudio branch; the warning
-  now loads through `fetch`, decodes through `decodeAudioData`, and
-  plays through `AudioBufferSourceNode` and the existing per-sound gain,
-  with the same `AudioContext` user-gesture unlock as other effects.
-  `prepare()` now preloads all six registered sounds. HTMLAudio remains
-  a fallback when Web Audio is unavailable or cannot load/decode/start
-  the asset, and fallback is for the same sound rather than a generic
-  click. Preserved sound enable/volume settings and the warning call
-  sites for permanent record, Life Area and workspace-reset
-  confirmation; Archive and backup restore remain excluded. Bumped the
-  asset URL to `?v=1.13.2`, service-worker cache namespace to
-  `sounds-v3`, and app/service-worker versions to 1.13.2. The exact
-  user-supplied WAV remains bundled and SHA-256 verified. No workspace
-  schema, storage key, Arianet, Web Push, reminder logic or runtime
-  dependency changed. Tests: all eight inline JS blocks, service worker,
-  CSS and manifest parsed; event mapping, warning call sites, asset
-  path/hash and cache/version alignment checked. A real Chromium test
-  with the actual WAV bytes exercised a real AudioContext resume,
-  decodeAudioData and AudioBufferSourceNode start from a user click. The
-  browser harness blocks local HTTP/file navigation, so full
-  app/service-worker integration and audible physical-device playback
-  remain outstanding. \|
-| **v1.14.0** \| Combined Batch 7 (Item viewing experience) and Batch 9
-  (Item appearance) at the user's request; Batch 8 remains the next
-  planned update and will be developed in stages. Existing records now
-  open in a read-only document view with a static property summary and
-  rendered structured content. Clicking the title or description/content
-  area enters edit mode and focuses the corresponding field; an explicit
-  Edit button is also available. New records open directly in edit mode.
-  View mode avoids constructing editable property
-  controls/title/contenteditable and returns early from
-  `saveRecordDraft()` / `flushDocumentSave()` so it cannot invoke the
-  form parser on missing controls. Existing edit mode retains the
-  original property chips, structured RichDocument adapter, autosave,
-  Save & close and cloud queue. Added a Full screen control to the
-  record dialog; it expands the dialog to the app viewport without the
-  browser Fullscreen API, retains state while switching view/edit in the
-  same session, and Escape exits full-screen before normal dialog close.
-  Added workspace-level `settings.itemAppearance` for all stored item
-  types, including preserved legacy types. The settings panel lets each
-  type choose from the built-in SVG icon set, use the theme color or a
-  custom six-digit hex color, and reset defaults. Shared `itemIcon()`
-  now renders customized icons in item rows, editor identity, global
-  navigation, life-area subsection navigation/pillars, quick-add type
-  menus, empty states and type selectors. Completable types can hide
-  their list checkbox; a distinct Complete/Reopen row action and the
-  view-mode Mark complete/Reopen action remain available, using the
-  existing completion status/timestamp/repeat/progress behavior.
-  Inbox/Recurring/Interest do not expose irrelevant completion-checkbox
-  settings. `Model.fresh()` and `Model.validate()` add and normalize
-  optional `settings.itemAppearance`; older schema-v1 workspaces/backups
-  receive safe defaults. Settings use existing workspace persistence,
-  JSON backup and Arianet synchronization. No schema-version bump,
-  storage-key change, Arianet backend/Web Push/reminder change or new
-  runtime dependency. Updated `LIFE_APP_VERSION` and service-worker
-  `APP_VERSION` together to 1.14.0; `sounds-v3` remains unchanged
-  because no audio asset changed. Tests: all eight inline JavaScript
-  blocks passed Node syntax checks; service-worker syntax passed; CSS
-  and manifest parsed; ZIP integrity checked. A synthetic headless
-  Chromium interaction fixture using `page.set_content`, a test-only
-  base-URL rewrite and localStorage shim verified existing-record view
-  mode, title/content click-to-edit, explicit Edit from both the record
-  view and item hierarchy detail, new-record edit mode, Save & close
-  persistence of title and structured document, explicit close,
-  full-screen toggle and Escape, full-screen state preservation while
-  entering edit mode, per-type icon shape/color,
-  theme-color/custom-color switch, checkbox hiding, alternate
-  Complete/Reopen actions in rows and view mode, completion status
-  transitions, `Model.load()` settings persistence, legacy schema-v1
-  validation defaults, icon-path coverage, and no horizontal overflow at
-  390px including the mobile full-screen editor. No browser runtime
-  errors were observed. The browser test did not register the service
-  worker or connect to live Arianet; deployed PWA, live sync and
-  physical PC/phone verification remain outstanding. \|
-| **v1.14.1** \| Redesigned Batch 9 appearance UX. Settings now expose
-  system-wide defaults for Task, Project, Goal, Reference and Item box
-  only; legacy types remain data-compatible but disappear from the
-  settings panel. Added a clickable icon control beside each record
-  title in view and edit modes. The searchable contextual picker covers
-  all 55 bundled SVG symbols, preset colors, a custom color input,
-  Remove icon and Use type default. Per-record `iconAppearance`
-  overrides take precedence over type defaults and are sanitized by
-  `Model.validate()`; optional fields are stored on the canonical record
-  and therefore travel through JSON backups and existing Arianet record
-  sync. Hidden icons omit the row icon wrapper so titles shift left
-  without a blank slot; an Add icon action in the kicker allows
-  restoring a removed/default-hidden icon. Existing type-level checkbox
-  visibility and Complete/Reopen actions remain unchanged. Workspace
-  schema stays v1; no backend, storage-key, reminder, Web Push, sound or
-  dependency changes. `LIFE_APP_VERSION` and service-worker
-  `APP_VERSION` updated together to 1.14.1. Tests: all eight inline
-  scripts, service worker, CSS, manifest and ZIP integrity; Chromium
-  tests for picker, search, preset/custom/default colors, remove/reset,
-  record/default precedence, validation, backup compatibility,
-  persistence and responsive behavior. Live Arianet and physical-device
-  verification remain outstanding. \|
-
-## 15. How a new AI agent should resume work
-
-Upload or provide:
-
-1.  The latest complete repository ZIP (or access to the current
-    repository contents).
-2.  This `docs/PROJECT_GUIDE.md`.
-3.  `AGENTS.md`.
-
-Then use this handoff prompt:
-
-> We are continuing development of the existing Life personal workspace.
-> Read `AGENTS.md`, `README.md` and `docs/PROJECT_GUIDE.md` first, then
-> inspect the complete latest source package. Treat the source as
-> authoritative for implementation and this Project Guide as the record
-> of product intent and decisions. Confirm the actual app version and
-> identify differences from the guide. Read Section 13 in full: the
-> current release is v1.21.2. Batch 12 is complete. Batch 13 is next. Batch 10 --- Welcome experience is complete in
-> v1.19.0, refined in v1.19.1. Batch 11 --- Visual and typography
-> refinements --- was delivered in v1.20.0 and refined through v1.20.4;
-> the user confirmed the v1.20.4 settings hotfix. Batch 27 --- Embedded
-> personal music player --- is low priority and optional. Roadmap
-> approval is not implementation commissioning; wait for an explicit
-> request before changing code. Do not rebuild the app. Summarize
-> architecture, universal item creation and flexible hierarchy,
-> persistence, Arianet sync, reminder behavior, known limitations and
-> safe update workflow. For releases, test, disclose test limitations,
-> update README and this Project Guide (including release history), and
-> preserve permanent AGENTS.md rules unless they change.
-
-The agent should not request the entire old chat export unless a
-historical detail is genuinely missing. The chat export is supplementary
-evidence; this guide plus the latest source should be sufficient for
-normal continuation. \| **v1.11.0** \| Added optional `parentId`
-hierarchy links for Goal → Project → Task → nested Task subtasks while
-retaining schema version 1 and the existing canonical `db.items`
-records. Goal details list Projects; Project details list Tasks and
-calculate automatic progress from all non-archived descendant Tasks,
-including nested subtasks; Task rows show an inline `+ Add subtask`
-composer that supports further nesting and independent completion.
-Contextual Add actions create the appropriate child type, life-area
-context follows parent relationships, and legacy Task → single-Project
-`relatedIds` links are promoted to `parentId` without deleting the
-original link. Invalid/self/cyclic parent links are safely detached;
-deleting a parent preserves and promotes direct children when valid
-rather than cascading deletion. Project desired-outcome/manual-progress
-editing is removed while legacy stored values are retained; Goal fields
-remain unchanged. Inline-created subtasks start without an automatic
-date; normal Tasks retain their today-date default. No Arianet
-schema/backend/Web Push change, workspace schema-version migration or
-new runtime dependency. Development checks covered all eight inline
-JavaScript syntax blocks, service-worker syntax, manifest JSON, CSS
-parsing, synthetic Model hierarchy/migration/cycle/context/progress
-tests, and a 5,000-task hierarchy traversal test. Headless Chromium DOM
-interaction tests used a test-only base-URL and local-storage shim to
-verify nested subtask creation, third-level nesting, independent
-completion, legacy project-task migration, automatic Project progress,
-contextual Add actions and no horizontal overflow at a mobile viewport.
-The service worker was not registered in that test; deployed browser,
-physical PC/phone, live Arianet sync and real-device visual verification
-remain outstanding. \| \| **v1.11.1** \| Refined the v1.11.0 hierarchy
-UI: task rows now show a compact collapse/expand control only when they
-have visible Task children, including nested subtasks; collapsing a node
-hides its entire descendant subtree. Removed always-visible
-`+ Add subtask` controls from task lists and moved child creation into
-the Task editor, where the composer is shown on demand, remains open and
-clears after successful additions, and supports Enter/Escape without
-nesting another HTML form inside the editor form. Removed Goal Desired
-outcome and Manual progress fields from the editor and detail view.
-Goal, Project and Task-with-subtasks progress now shares one automatic
-calculation based on active non-archived descendant Tasks, including
-nested subtasks; progress is displayed in applicable rows, details and
-editors. Legacy Goal `outcome` and `progress` values are retained in
-stored data and backups but are no longer displayed or used. The
-collapse state is temporary in-memory UI state and resets after reload.
-Workspace schema remains version 1; no new parent fields, storage keys,
-Arianet/Web Push changes, database migration or runtime dependency.
-Development checks covered all eight inline JavaScript syntax blocks,
-service-worker syntax, synthetic Chromium UI interactions for
-collapsible parent/nested task trees, hidden list-level Add actions,
-editor-only child creation, rapid multiple entry, Enter/Escape,
-protection against discarding an unfinished subtask draft, Save & close,
-Goal/Project/Task progress recalculation, preservation of legacy Goal
-fields, and a synthetic 5,000-additional-descendant progress-index test.
-No page runtime errors occurred in the test fixture; the 390px mobile
-viewport also showed no horizontal overflow in the Task or Goal editor.
-Live Arianet synchronization, deployed service-worker behavior and
-physical PC/phone verification remain outstanding. \| \| **v1.12.0** \|
-Replaced type-specific quick-add actions with a universal Add item bar
-and contextual type menu offering Goal, Project, Task and Reference
-(displayed as Info Vault in the type menu). The bar is available on Life
-Area overview/subsection pages, global Goals/Projects/Tasks/Info Vault
-pages, individual item hierarchy pages and the record editor; the old
-single-type top-right Life Area Add action is removed. Generalized
-optional `parentId` relationships so any of Goal, Project, Task and
-Reference (displayed as Info Vault in the type menu) can contain any
-other, including Goal → Goal and Project → Project, at unlimited depth.
-Inbox and legacy types remain outside the hierarchy picker. Contextual
-child creation inherits life-area IDs from the parent/ancestor chain;
-area-level creation uses the current area's ID. Item detail pages and
-type-specific views now render mixed-type descendants with collapse
-controls for every parent that has children. Existing bottom-up progress
-calculation counts descendant Tasks through mixed-type branches. Task →
-Task quick-add preserves the prior no-default-date behavior; other newly
-created Tasks keep the normal today-date default. The editor quick-add
-is a non-form control group; unfinished typed titles block
-close/save/navigation until a type is selected or the field is cleared.
-`Model.canParent()` now accepts any pair from the four hierarchy types;
-invalid/self/cyclic links are still safely detached. Workspace schema
-remains version 1; no Arianet backend, Web Push, merge format,
-local-storage key, database migration or runtime dependency changes.
-Updated `LIFE_APP_VERSION` and service-worker `APP_VERSION` together to
-1.12.0. Development checks covered all eight inline JavaScript blocks,
-service-worker syntax, CSS parsing, contextual creation on
-area/global/item/editor surfaces, Goal → Task, Goal → Project, Goal →
-Goal, Project → Project, Task → Reference, Reference → Task and Task →
-Task relationships, life-area inheritance, progress across mixed
-branches, Model validation/cycle rejection, Save & close, pending-draft
-protection, menu keyboard behavior, collapse/expand, mobile menu bounds
-at 390px, no horizontal overflow and zero browser runtime errors in the
-synthetic Chromium fixture. Live Arianet sync, deployed service-worker
-behavior and physical PC/phone verification remain outstanding. \| \|
-**v1.12.1** \| Fixed the record-editor CSS stacking conflict between the
-universal Add item bar and the item-property strip. The quick-add
-container no longer creates a higher stacking context than the property
-bar, so Status, Dates, Priority, Repeat, Reminder and Links popovers
-remain visible above it. The quick-add type menu keeps its own elevated
-stacking level when opened. This is a presentation-only hotfix: no
-creation behavior, hierarchy rules, workspace data, schema,
-local-storage key, Arianet sync, Web Push or runtime dependencies
-changed. Updated `LIFE_APP_VERSION` and service-worker `APP_VERSION`
-together to 1.12.1. Static JavaScript/CSS checks, ZIP integrity and a
-Chromium CSS stacking-context fixture passed; live backend, deployed PWA
-and physical-device testing remain outstanding. \| \| **v1.13.0** \|
-Combined Batch 5 Safe deletion and Batch 6 Unified sorting. Permanent
-record deletion now captures an in-memory five-second Undo snapshot with
-the same record ID and original array position, affected direct-child
-`parentId` values, and related-record links. Undo restores those fields,
-stamps fresh `updatedAt` values and clears the existing cloud deletion
-tombstone through `cloudTrackLocalChange()`, then uses the existing
-cloud queue. Multiple pending deletes are undone newest-first; the
-window does not survive reload, and archive / life-area delete /
-workspace reset are not undoable. Pending snapshots are cleared before
-reset or backup restore. Added one sorting comparator and UI control for
-global type pages, Life Area sections/subsections and individual item
-child lists, with Original order, updated/created date, title, deadline,
-scheduled date, priority and completion modes. Per-type preferences are
-stored in `settings.sortOrders` and validated with backward-compatible
-defaults; settings use existing cloud synchronization. The
-deletion-warning sound now precedes permanent record delete, life-area
-delete and workspace-reset confirmations; archive and backup restore are
-excluded. No schema-version, localStorage key, Arianet backend,
-SQL/Cron/webhook/Function, Web Push, reminder or runtime dependency
-changes. Updated `LIFE_APP_VERSION` and service-worker `APP_VERSION`
-together to 1.13.0. All eight inline JavaScript blocks and the service
-worker passed Node syntax checks; CSS parsing passed; Node VM tests
-covered Model sort defaults/sanitization,
-title/created/deadline/priority/completion ordering, original order,
-record snapshot/undo of nested parent links and relatedIds, tombstone
-clearing, fresh restored timestamps and the 5,000ms expiry value.
-Destructive-action sound wiring was statically checked. Browser
-interaction tests could not run because the execution environment
-blocked local/file browser navigation; live Arianet sync, deployed PWA
-and physical-device verification remain outstanding. \|
-
-### 4.16 Rich text editor Stage 1 --- v1.15.0
-
-v1.15.0 begins Batch 8 using the existing `RichDocument` structured JSON
-adapter and native `contenteditable`; no external editor framework or
-new runtime dependency was introduced. Inline mark
-normalization/rendering now supports strikethrough, inline code,
-highlight and safe hyperlinks. Paragraph and heading nodes can
-optionally preserve `dir: rtl|ltr`. The toolbar adds these formatting
-actions, link insertion/editing/removal, active states, RTL/LTR controls
-and retains existing headings/lists/undo/redo. Selection is captured
-before toolbar interaction and restored before commands. Keyboard
-shortcuts: Ctrl/Cmd+B, I, U, K and Ctrl/Cmd+Shift+X. Copy/paste uses an
-allowlisted formatting sanitizer; link protocols are restricted to http,
-https and mailto. Unsupported markup, arbitrary styles, scripts and
-embedded media are not preserved. Existing document schema version
-remains unchanged; optional marks/attrs are backward-compatible and old
-content normalizes as before.
-
-**Known limits:** formatting relies on browser `contenteditable` and
-`execCommand` for common operations; inline code/highlight use simple
-wrapper insertion and require a text selection. Hyperlink editing uses a
-small URL prompt. RTL/LTR applies to the current paragraph/heading, not
-a document-wide setting. No image, media, table, checklist, code-block
-or toggle-block support is included in this stage. Live Arianet sync and
-deployed PWA behavior require user verification.
-
-Tests: all eight inline JS blocks pass Node syntax checks;
-service-worker syntax passes; app and service-worker versions both set
-to 1.15.0. Full interactive browser/device and live-cloud tests remain
-outstanding.
-
-| **v1.15.0** \| Batch 8 Stage 1. Extended RichDocument inline marks for
-  strikethrough, inline code, highlight and safe hyperlinks; added
-  hyperlink insert/edit/remove, toolbar active states, selection
-  preservation, keyboard shortcuts, sanitized copy/paste and
-  paragraph-level RTL/LTR. Kept native contenteditable and existing
-  structured JSON adapter; no new dependencies or schema-version bump.
-  Eight inline scripts and service worker pass Node syntax checks.
-  Browser interaction, physical device, deployed PWA and live Arianet
-  verification remain outstanding. \|
-
-## v1.15.1 --- Editor hotfix
-
-Inline code and highlight toggle on selected text. Mixed selections gain
-the format once. Selecting part of a formatted passage leaves the
-surrounding text formatted. Click a link to open it in edit or view
-mode. Drag to select its text for editing. Links now retain separate
-destinations through document conversion. Check any links that were
-already saved with incorrect addresses in v1.15.0.
-
-Node syntax checks passed for the inline scripts and service worker.
-Synthetic DOM tests covered 20 toggles per format, nested partial
-removal, adjacent URLs, and simulated link opening. Live browser
-navigation, mobile and cloud sync remain unverified. Next planned work
-remains Batch 8 Stage 2.
-
-## v1.16.0 --- Interactive document blocks
-
-Select paragraphs or place the cursor on a line and choose a checklist,
-bullet list, numbered list or quote. Enter continues a list. Enter on an
-empty row moves out one level. Tab and Shift+Tab or the two toolbar
-arrows indent and outdent rows. Indenting needs a previous sibling. The
-divider inserts a horizontal rule.
-
-Checkboxes work in view and edit modes and on the item detail page.
-Parent and child checks are independent. Checking a row does not
-complete the record. Editing uses existing autosave. Viewing uses a
-separate document update that checks for stale content, updates the
-record timestamp and persists locally without reading form controls. A
-pending view-mode checkbox save can sync to Arianet with the dialog
-still open. Offline changes use the existing retry flow. Concurrent
-changes follow the existing record-level timestamp merge.
-
-The document adapter supports checkList with checked listItem entries
-and horizontalRule alongside existing blockquote and list nodes. No
-database migration or new dependencies. Update every client before
-editing these blocks because older editors may discard them. Back up the
-workspace first. Overlay the release files on the existing deployment
-and retain the other PWA assets.
-
-Synthetic tests passed for nested row movement, mixed lists, quote and
-divider conversion, nested view-mode check and uncheck, local saves,
-stale document rejection, failed save handling and mocked Arianet
-pushes. JavaScript syntax checks passed. Browser interaction, physical
-devices and live Arianet remain unverified. Next planned work was Batch
-8 Stage 3, pending approval.
-
-## v1.16.1 --- Hierarchy and hyperlink hotfix
-
-The hierarchy page omits rich descriptions and legacy notes. Open the
-item viewer or editor to read the description and tick checkboxes.
-Existing documents stay intact.
-
-Select linked text and press Link again to remove just the link.
-Ctrl/Cmd+K edits its destination. Clear removes links and inline
-formatting from selected text.
-
-Synthetic checks passed for 100,000-character descriptions, hyperlink
-insertion, editing, full and partial unlinking, custom formatting
-removal, nested lists and mocked checklist sync. Browser layout, native
-formatting commands and live Arianet were not tested. No schema change.
-Batch 8 Stage 3 remains pending approval.
-
-## v1.17.0 --- Tables and code blocks
-
--   Table inserts a 2 × 2 grid. Click a cell to use + Row, − Row, + Col,
-    − Col or Header. New rows and columns are inserted below or to the
-    right of that cell. Tab and Shift+Tab move between cells, exiting
-    into a paragraph at either end. Header toggles the first row.
-    Removing a populated row or column asks for confirmation. Removing
-    the last row or column removes the table after confirmation.
--   Table limits are 100 rows and 20 columns. Cells support plain text
-    and basic inline formatting. Pasting inside a cell uses plain text.
-    Merged cells, formulas, spreadsheet functionality and nested tables
-    are excluded.
--   Code block inserts a separate monospaced text editor with an
-    optional language label. Click the language label in edit mode to
-    change it. Copy works in both view and edit modes. Tab inserts two
-    spaces in the code editor. Blocks preserve plain text, whitespace
-    and language through save and reopen. No syntax highlighting library
-    or external dependencies.
--   The structured document adapter adds table/tableRow/tableCell and
-    codeBlock nodes without changing the existing workspace schema or
-    cloud protocol. Upgrade all clients before editing these new blocks,
-    since older editors may discard unsupported nodes. Keep a backup and
-    use the standard deployment overlay.
--   Synthetic tests passed for the table adapter, row/column operations,
-    header toggling, Tab navigation, code escaping, code copy payload
-    and previous link/checklist regressions. All eight inline scripts
-    and the service worker passed syntax checks. HTML parse and ZIP
-    integrity passed. Actual browser interactions, clipboard
-    permissions, physical devices and live Arianet were not tested.
-
-Next: further Batch 8 features only after user approval. Toggle lists
-and embedded media are outside this release.
-
-## v1.20.3 --- Settings navigation hotfix
-
-The Settings page previously assembled all sections as one render
-expression. An exception in any one section could prevent the entire
-Settings destination from rendering, even when navigation and other
-application subsystems remained healthy. v1.20.3 adds per-section render
-isolation for Appearance, default item appearance, Data & privacy, Cloud
-synchronization, Reminders & alerts, Attention preferences, Dashboard
-and Archived records. A failing section now logs the underlying
-exception and displays a contained fallback while the remaining Settings
-sections remain accessible.
-
-The post-render `IconMotion.afterRender()` call is also guarded. A
-failure in optional SVG animation processing is logged and cannot abort
-the render/navigation lifecycle. The animation system remains
-presentation-only. This hotfix does not change workspace data, local or
-cloud storage keys, synchronization, reminders, icon definitions or user
-preferences. `LIFE_APP_VERSION` and service-worker `APP_VERSION` are
-both 1.20.3, forcing the installed PWA to fetch the corrected
-application shell.
-
-Validation: JavaScript syntax for all inline scripts, service-worker
-syntax, HTML structure, CSS parsing, manifest JSON and ZIP integrity
-checked. Browser interaction could not be run because Chromium
-navigation was blocked by the execution environment
-(`ERR_BLOCKED_BY_ADMINISTRATOR`). Live Arianet, deployed PWA and
-physical-device behavior remain unverified.
-
-## v1.20.2 --- Animated icon expression controls (Batch 11 refinement)
-
--   Added device-local **Subtle**, **Normal** and **Expressive**
-    animated-icon profiles in Settings → Appearance. Subtle is the
-    v1.20.1 baseline; Normal uses approximately 1.3× movement and 1.25×
-    duration; Expressive uses approximately 1.5× movement and 1.5×
-    duration. The profile adjusts SVG transform amplitudes, part
-    staggering and animation durations through the shared `IconMotion`
-    controller.
--   The selector includes a preview icon and Replay action. Profile
-    selection persists in the existing
-    `life.animated-icons.v1@<base-path>` JSON preference next to
-    `enabled`. Older preference objects containing only
-    `{enabled: boolean}` remain valid and resolve to Subtle.
--   The existing general motion speed still establishes the baseline
-    timing for each icon animation. `LIFE_MOTION`, the Animated icons
-    enable switch and `prefers-reduced-motion` continue to gate effects.
-    The deletion animation is deliberately excluded from profile scaling
-    and remains unchanged.
--   No workspace model/schema, icon catalog, icon customization, backup,
-    cloud payload, reminder, sound, font or service integration changes.
--   Validation: all eight inline JavaScript blocks and
-    `service-worker.js` pass Node syntax checks; `manifest.webmanifest`
-    parses as JSON; embedded CSS parses without stylesheet errors; HTML
-    parses with the available HTML parser; the 65 icon identifiers
-    remain present; the deletion keyframe remains byte-for-byte
-    unchanged. A focused synthetic controller test verifies legacy
-    preference fallback to Subtle, all three profile timing/amplitude
-    values, preference persistence, the general motion gate and
-    exclusion of deletion from expression variables. Chromium was
-    present but its headless launch hung in this environment, so
-    interactive browser rendering, live PWA update behavior, live
-    Arianet sync and physical-device rendering remain unverified.
-
-## v1.20.1 --- Universal icon interaction animations (Batch 11 refinement)
-
--   Reworked the v1.20.0 semantic icon effects around a reusable
-    SVG-part animation layer. The renderer separates existing SVG path
-    subpaths into individual `<path>` elements without changing their
-    geometry or icon identifiers. All 65 bundled icon shapes now receive
-    a restrained, one-shot interaction effect; selected familiar shapes
-    also receive focused element-level motion (folder flap/paper
-    movement, task check flicker, goal target-centre hit, calendar-page
-    movement, Dashboard tile reveal, Inbox tray lift and Settings gear
-    turn).
--   Sidebar navigation now animates the destination icon for Dashboard,
-    Inbox, Calendar, Goals, Projects, Tasks, Info Vault and Settings.
-    This replaces the previous Projects-only flip and the
-    Dashboard/Calendar deadline-icon substitutions.
--   Opening a record and opening/changing its icon picker animates the
-    icon currently resolved by `itemIcon()`, including any per-record
-    icon override. The animation layer never chooses or persists an
-    icon. Type-level defaults, per-record `iconAppearance`, six-digit
-    colors, `hidden: true`, Remove icon, Use type default and
-    `showCheckbox` remain unchanged.
--   Completion/reopen effects are now shorter and smoother, with the
-    check path animated directly rather than combining a delayed long
-    dash animation with a pronounced scale bounce. The deletion
-    animation is intentionally unchanged from v1.20.0.
--   No workspace schema, model validator, data shape, cloud payload,
-    storage key, sound asset/controller, font asset or external
-    dependency changed. `LIFE_MOTION` and `prefers-reduced-motion` still
-    gate the independent default-on Animated icons preference.
--   Validation: all inline JavaScript blocks and `service-worker.js`
-    pass Node syntax checks; manifest JSON, HTML structure, embedded CSS
-    and ZIP integrity pass. Synthetic checks verify all icon identifiers
-    remain present, path segmentation retains the exact original path
-    data, all sidebar destinations are queued, reduced-motion gating
-    remains, deletion class/keyframes remain unchanged and the actual
-    Model icon defaults/overrides/colors/hidden/checkbox data round-trip
-    unchanged. Live browser rendering, deployed PWA updates, live
-    Arianet sync and physical-device rendering remain unverified.
-
-## v1.20.0 --- Animated SVG icons and typography (Batch 11)
-
--   Expanded the existing bundled SVG icon catalogue from 55 to 65
-    entries. All previous icon names and path definitions remain
-    available; the 10 additions are `trash`, `archive`, `restore`,
-    `alert`, `calendarAlert`, `calendarClock`, `save`, `checkCircle`,
-    `folder` and `bookmarkCheck`.
--   Added the `IconMotion` controller, exposed as
-    `globalThis.LIFE_ICON_MOTION`. It provides short, one-shot effects
-    for completion/reopen, project opening/navigation, deadline
-    attention and explicit confirmation/destructive actions. Effects are
-    queued or triggered by deliberate user actions; routine render
-    cycles do not animate icons and no `MutationObserver` is used.
--   **Icon customization compatibility is a release invariant.**
-    Workspace `settings.itemAppearance` remains the existing type-level
-    defaults structure for `task`, `project`, `goal`, `reference` and
-    `inbox`. Each canonical item retains the existing optional
-    `iconAppearance: { icon?, color?, hidden? }` shape.
-    `Model.validate()`, `itemIcon()` precedence, the searchable picker,
-    system default selections, per-record overrides, preset/custom
-    colors, Remove icon, Use type default, hidden-icon wrapper omission
-    and completion-checkbox visibility are not replaced by the animation
-    controller. The resolved icon is selected first; only then can a
-    transient CSS class animate its SVG. Turning Animated icons off
-    leaves the chosen icon static. No icon preference is migrated or
-    erased.
--   Animated icons are enabled by default on new and existing
-    installations. The independent path-scoped device-local key is
-    `life.animated-icons.v1@<base-path>`; it is not workspace data,
-    exported JSON or Arianet sync data. The controller requires the
-    existing `LIFE_MOTION` system to allow motion and always respects
-    `prefers-reduced-motion`. The general motion preference remains
-    independently configurable.
--   Added Interface font options System default, Inter and Life Sans.
-    Existing appearance preferences without a `font` field resolve to
-    System default. Inter and Life Sans are locally bundled WOFF2
-    subsets; license texts and font notes are in `fonts/`. The assets
-    are listed in the service-worker app shell for offline
-    installation/use. No CDN, third-party runtime package or build step
-    was added.
--   Updated `LIFE_APP_VERSION` and service-worker `APP_VERSION` together
-    to 1.20.0. Workspace schema remains v1. No change was made to
-    `settings.itemAppearance`, record `iconAppearance`, backup JSON
-    layout, Arianet payload/merge behavior, reminders, Web Push,
-    reminder alarm audio, `LIFE_SOUND` or the sound cache namespace.
--   Validation: all eight inline JavaScript blocks and the service
-    worker pass `node --check`; the manifest parses as JSON; the HTML
-    parses with BeautifulSoup/lxml; both embedded stylesheets parse with
-    `tinycss2`; all 65 icon identifiers resolve to SVG path data; all
-    five one-shot animation classes are present; all four bundled WOFF2
-    files parse with `fontTools` and their local URLs exist in the
-    service-worker app shell; and the application/service-worker version
-    markers match. Synthetic tests using the actual `Model.fresh()` /
-    `Model.validate()` implementation confirm that all five type-level
-    icon defaults, record-level icon/color/hidden overrides and
-    type-level colors/checkbox settings survive unchanged, while invalid
-    optional values are sanitized. Static/source checks also confirm the
-    independent default-on animation preference, reduced-motion guards
-    and preservation of the original icon resolver. Live browser
-    interaction, GitHub Pages/service-worker update behavior, live
-    Arianet sync and physical-device rendering were not exercised and
-    remain deployment checks.
-
-## v1.19.1 --- Welcome dashboard refinement (Batch 10 follow-up)
-
--   Replaced the Dashboard's former date / "Your workspace" / slogan
-    hero with the time-aware welcome message. The old date/title/slogan
-    block is no longer rendered on the Dashboard.
--   Added "Welcome message" to Dashboard → Customize. It is a normal
-    dashboard visibility preference (`settings.zones.welcome`), enabled
-    by default for existing and new workspaces through the existing
-    settings-default merge. Hiding it removes the welcome area while
-    keeping Customize accessible; the remaining dashboard panels retain
-    their existing `zoneOrder` and render naturally without gaps.
--   Removed the welcome card's Dismiss button. Users show/hide the area
-    through Dashboard → Customize, alongside other dashboard sections.
-    Removed the duplicate visibility toggle from Settings → Appearance;
-    that page retains interval, typing and jingle preferences.
--   Welcome initialization now waits until workspace settings are
-    loaded, so a hidden welcome area does not trigger an opening jingle.
-    Hiding the area cancels any pending welcome gesture handler;
-    re-enabling it only starts a greeting if the configured reappearance
-    interval is due. The jingle still waits for a real user gesture and
-    uses the existing interface-sound path. Reminder delivery/alarm code
-    is unchanged.
--   No workspace schema migration, new data model, external dependency,
-    audio asset or cloud payload change. Existing workspace data
-    defaults `zones.welcome` to true when the setting is absent. If the
-    previous device-local Appearance preference explicitly disabled the
-    welcome, that preference is migrated once to
-    `settings.zones.welcome = false` so the user's prior choice is
-    preserved. Dashboard panel ordering and `zoneOrder` are unchanged.
--   Version markers updated together to **1.19.1** in `LIFE_APP_VERSION`
-    and the service worker cache namespace.
--   Validation: JavaScript syntax, service-worker syntax, manifest JSON,
-    HTML structure, CSS parsing and ZIP integrity checked. Functional
-    tests cover welcome visibility, Customize persistence, panel order
-    preservation, no dismiss control, reappearance cadence, jingle
-    gesture gating and cancellation when hidden. Real browser/PWA and
-    physical-device verification remain separate deployment checks.
-
-## v1.19.0 --- Welcome experience (Batch 10)
-
--   Added a time-aware welcome card at the top of the Dashboard. It uses
-    local device time to select Good morning (05:00--11:59), Good
-    afternoon (12:00--16:59), Good evening (17:00--21:59), or Welcome
-    back (22:00--04:59), with a short matching message. The card is
-    dismissible and does not block navigation or task access.
--   The welcome appears on first use and then no more frequently than
-    the configured interval. The default is once every 24 hours;
-    Settings → Appearance offers 6 hours, 12 hours, 24 hours, 48 hours
-    or 7 days. The last-shown timestamp and preferences use a
-    path-scoped device-local `life.welcome.v1` key; they are not stored
-    in the workspace, exported JSON, or Arianet sync.
--   Added independent device-local controls for enabling the welcome,
-    selecting its reappearance interval, enabling/disabling typing
-    animation and enabling/disabling the opening jingle. The typing
-    effect reveals the message at a restrained pace and respects
-    `LIFE_MOTION` and the operating-system reduced-motion preference.
--   Routed the welcome jingle through the existing `LIFE_SOUND`
-    controller using the bundled `COMSE_11.light_jingle.wav` asset and
-    semantic event `app.welcome`. Playback is requested only after the
-    first pointer or keyboard interaction, so opening/reloading the PWA
-    does not attempt autoplay. The controller's existing global sound
-    enabled/volume preferences remain authoritative. If the welcome is
-    dismissed or disabled, its pending jingle is cancelled. No separate
-    audio player or sound asset was added.
--   Kept ReminderEngine, browser alarms, NotificationDelivery, Web Push
-    and reminder alarm audio unchanged. The welcome jingle uses the
-    interface-sound path and does not call the alarm stop/start
-    functions.
--   Added Welcome experience controls to Settings → Appearance. No
-    workspace schema, workspace storage key, JSON backup shape, Arianet
-    payload, cloud backend, service-worker sound cache namespace or
-    runtime dependency changed. Updated `LIFE_APP_VERSION` and
-    service-worker `APP_VERSION` together to 1.19.0.
--   Validation: all eight inline JavaScript blocks passed
-    `node --check`; service-worker syntax passed; manifest JSON and CSS
-    parsed; ZIP integrity passed. A Chromium synthetic-DOM suite
-    verified the time-aware greeting, all four local-time buckets,
-    typing completion, default 24-hour suppression, dismissal, custom
-    6-hour reappearance, settings persistence, disabling the feature,
-    reduced-motion immediate rendering, mobile layout without horizontal
-    overflow and no browser runtime errors. A separate Chromium Web
-    Audio test used the exact bundled WAV bytes and verified that a
-    buffer source starts through the central `LIFE_SOUND` path after a
-    user gesture. The execution environment blocked normal navigation to
-    its local HTTP server (`ERR_BLOCKED_BY_ADMINISTRATOR`), so browser
-    tests used a synthetic DOM fixture with a test-only localStorage
-    shim and base-URL substitution. Deployed PWA update behavior, live
-    Arianet sync, physical-device behavior and audible confirmation on a
-    real device remain outstanding.
-
-## v1.18.0 --- Toggle blocks, slash commands and find/replace
-
--   Added a normalized `toggle` node to the existing `RichDocument`
-    adapter. It stores `attrs.title`, `attrs.open` and recursively
-    normalized `content`; toggle content can contain any supported
-    block, including nested toggles. Nesting is bounded by the adapter's
-    existing depth and node-budget guards. View mode renders native
-    expandable/collapsible `<details>` blocks; edit mode uses the same
-    native contenteditable surface and existing autosave path. Toggle
-    open/closed state is persisted in edit mode.
--   Added an extensible `documentBlockRegistry` for slash-command
-    insertion. Typing `/` on an empty paragraph opens the menu; the
-    toolbar also exposes the menu. Definitions provide an ID, label,
-    hint and DOM factory. `registerDocumentBlock()` validates and adds
-    future definitions. Current entries include paragraphs, H1--H3,
-    bullet/numbered/check lists, quote, divider, toggle, table and code
-    block. Existing dedicated toolbar commands are retained.
--   Added a Find and Replace panel with Find next, optional case
-    matching and Replace all. Replace-all walks normalized structured
-    content and updates inline text, toggle headings and code-block
-    source while retaining marks and document structure. It currently
-    matches within individual text runs; a search phrase split across
-    separate differently formatted runs is not a single match.
--   Fixed RTL/LTR direction for bullet, numbered and checklist lists by
-    preserving direction on list nodes and applying logical marker-side
-    padding/alignment. Paragraph/heading direction remains supported.
--   Kept workspace schema version 1 and document schemaVersion 1. No
-    storage key, cloud table, merge protocol, backend, external
-    dependency or migration changed. New block nodes may be discarded by
-    older app clients that edit and save the same document; upgrade all
-    devices before editing toggle-containing documents and keep a
-    backup.
--   Static checks: eight inline JavaScript blocks passed Node syntax
-    checks; service-worker syntax passed; manifest JSON parsed; source
-    ZIP integrity passed. A headless Chromium DOM fixture was attempted
-    but the available Chromium process did not complete, so no browser
-    interaction result is claimed. Live Arianet, deployed PWA,
-    clipboard, responsive/mobile and physical PC/phone tests remain
-    outstanding.
-
-**Roadmap:** See Section 13 for the approved reprioritized
-personal-workspace roadmap. The next proposed batch is Batch 13 --- Inbox and capture; it is not commissioned until the user
-explicitly requests implementation. Batch 27 --- Embedded personal music
-player --- is low priority and optional. Whiteboard canvas, embedded
-websites and multiple simultaneous document windows remain deferred and
-unscheduled.
+## 14. Active roadmap and agent-ready implementation specifications
+
+The roadmap below is the complete agreed product plan as of v1.21.2. Every batch is written so an AI agent receiving only the current source package, `AGENTS.md`, this guide and a commission for a specific batch can understand the requested outcome without asking the user to restate the feature. The source code remains authoritative for current implementation details; these specifications define the intended product behavior where a feature does not yet exist.
+
+**Commissioning rule:** approval of this roadmap means the plan is approved, not that implementation is authorized. Implement only the batch or explicit scope the user commissions. If a requested behavior conflicts with the source's actual data model, stop before destructive changes, explain the conflict and propose a migration-safe resolution. Do not silently broaden the scope.
+
+### Priority map
+
+| Priority | Batches | Focus |
+|---|---:|---|
+| P0 — Core workflow and correctness | 13–16 | Inbox capture, item properties/hierarchy/trash, recurrence/calendar correctness, Life Area organization |
+| P1 — Workspace and productivity | 17–23 | Navigation/Dashboard, contextual templates, focus tools, habits, trackers/mood, insights, document/profile customization |
+| P2/P3 — Integrations and optional expansion | 24–27 | Weather, external calendar, Farsi localization, personal music player |
+
+### Batch 13 — Inbox and capture workflow
+
+**Purpose:** make capturing and classifying information fast enough that the user can add something without first opening a full record editor, while ensuring every captured object remains one canonical Life record.
+
+**Required behavior**
+
+1. **Inline type choice with Inbox as the default.** Add a type selector to the Inbox capture flow. It starts on `Inbox`; the user can choose one of the currently supported canonical item types before saving (Goal, Project, Task, Reference/Note, or Inbox where the UI permits returning to an unclassified capture). Use the current canonical type identifiers—do not introduce new types just for the selector. The visible label may follow the current Note/Notes terminology while the stored identifier remains `reference`.
+2. **Creation follows the selected type.** When the user submits, create exactly one canonical record of the selected type. A selected Task must appear in Tasks, a selected Project in Projects, and so on; it must not first create an Inbox record and then leave a duplicate when converted. If the application offers post-creation type conversion, it must preserve the same record ID, content and safe relationships.
+3. **Fast property assignment.** Make common Inbox processing properties reachable from the capture row or a compact inline expansion without opening the full document editor. At minimum, design the capture flow to assign a Life Area and the most frequently used properties already supported by the model (for example priority and date). Do not invent new property semantics; reuse existing model validation and property handlers. A full editor remains available for complex changes.
+4. **Keyboard operation.** The type selector must support Up/Down arrow navigation, Enter to choose/submit according to the control's established pattern, Escape to close/cancel, and visible focus. Keyboard handling must not steal arrows from text entry while the title field is being edited. Retain standard browser accessibility behavior.
+5. **Drag-and-drop classification.** Allow an Inbox record to be dropped onto a Life Area or one of its visible type/category destinations. Dropping onto a Life Area assigns that area's canonical ID in `areaIds`. Dropping onto a type-specific category performs a validated move/conversion to that canonical type and assigns the destination Life Area when the destination is area-scoped. Reuse the same record ID; never duplicate the item. If a move would invalidate `parentId` or other structural relationships, preserve valid relationships and surface a clear outcome instead of silently dropping links.
+6. **Completion compatibility.** Inbox records must be completable/reopenable through the same shared completion rules used by other records. Batch 14 will add the per-record completion-enabled switch and must extend this behavior without creating a second Inbox-only completion mechanism.
+7. **Persistence and sync.** Keep the existing local-first write path. Inspect the current `M.make('inbox', title)`, `change()`, `persist()` and Arianet queue before modifying it; these are known current patterns, not permission to bypass the current source. A capture must be saved locally before network sync is attempted.
+
+**Interaction details**
+
+- Preserve a low-friction title-first capture path. Optional fields must not turn every capture into a mandatory multi-step form.
+- Provide clear visual feedback for the selected type and destination during drag-over/drop.
+- On an invalid drop, leave the record unchanged and explain why; never remove it from Inbox before the destination mutation succeeds.
+- Do not change global Inbox sorting, the canonical record model, legacy type preservation or the universal Add item hierarchy rules outside the commissioned requirements.
+
+**Acceptance tests**
+
+- Capture a default Inbox item and verify it remains in Inbox after reload.
+- Create one item as each supported type and verify it appears once in the correct global list and Life Area projection.
+- Assign a Life Area and common properties during capture, reload, export and restore, and verify them.
+- Use only the keyboard to change type and submit; verify title text is not corrupted by arrow handling.
+- Drag an Inbox item to a Life Area and to a type-specific destination; verify stable ID, no duplicate, correct `areaIds`/type, intact content and safe relationship behavior.
+- Complete and reopen an Inbox item; verify there is one record and sync sees the same canonical mutation.
+- Test offline capture, reconnect, and verify the record syncs without duplication.
+
+### Batch 14 — Item management, properties, hierarchy, Archive and Trash
+
+**Purpose:** give each record predictable completion controls, organize all properties in one place, make hierarchy manageable, and separate intentional long-term archiving from time-limited deletion.
+
+#### A. Per-record completion availability
+
+- Add an individual completion-enabled setting for each applicable record. It controls whether the record can enter completed state at all; it is not the same as hiding a checkbox.
+- When completion is disabled, hide the checkbox **and** hide every Complete/Reopen action for that record, including row menus, detail views, editor controls and keyboard shortcuts. Do not leave a second path that can change its completion state.
+- A disabled-completion record must not be counted as completed or contribute to completion progress. Preserve any historical `completedAt`/completion value when disabling the control unless a deliberate, documented migration is needed; the UI must not silently erase history.
+- Keep the existing type-level `showCheckbox` setting separate. That setting controls whether the checkbox is drawn; it must not secretly disable completion or remove an explicit Complete/Reopen action. The new per-record switch is the authority for whether completion actions exist.
+- Add the same behavior to Inbox items. Provide safe defaults for existing records so existing completion behavior is unchanged unless the user explicitly disables it.
+
+#### B. Hide completed records
+
+- Add a Hide completed preference to all applicable views: global Tasks/Projects/Goals/Notes, Life Area sections, item child lists and Dashboard panels where completion status is shown.
+- Hiding completed is a view filter only. It must not change status, archive, delete, unlink, reparent or mutate `updatedAt` as if the record itself had been edited.
+- Make the control discoverable and persistent. If preferences are per-view or per-type, use stable keys and document the scope; do not create separate inconsistent filter implementations.
+- Completed records remain accessible through an explicit show-completed view/filter and the Archive rules below; do not confuse Hide completed with Archive.
+
+#### C. Unified Properties window
+
+Replace scattered property buttons/popovers with one organized Properties surface. It must be usable in read-only record view without entering text-edit mode, must work when the document itself is not open, and must not use stale editor context.
+
+Organize the window into clear tabs or categories:
+
+1. **Status:** active/completed state where completion is enabled; archive/trash status shown as read-only state when relevant.
+2. **Priority:** existing priority values and model validation.
+3. **Dates and deadlines:** all existing date entries, date type, date-only versus timed value, duration where applicable, and compatibility mirrors.
+4. **Recurrence:** current repeat definition and weekly-day options once Batch 15 is present.
+5. **Reminders:** reminder definitions and existing reminder delivery controls; a reminder timestamp must never be presented as a due date or Calendar event.
+6. **Relationships:** parent, children, Life Areas and general related records, shown in separate categorized groups rather than one undifferentiated list.
+7. **Completion:** the individual completion-enabled switch, distinct from checkbox visibility.
+
+Use existing model/service methods for every property. Switching tabs must not lose unsaved changes. On mobile, the surface must fit the viewport and remain scrollable. Keyboard focus, Escape behavior and accessible labels must be maintained. If the record was deleted, archived or otherwise became unavailable while the popup is open, close or refresh the context safely rather than writing to a stale object.
+
+#### D. Hierarchy and relationships
+
+- At the top of a parent record's document/detail view, show clickable child-record icons and names when children exist. Clicking opens the canonical child record.
+- Show sub-items inside the parent record, with collapse/expand controls. Provide Collapse all and Expand all for long trees; preserve sensible temporary UI state and avoid rendering every deep descendant as a flat unstructured list.
+- Support detaching a child from its structural parent without deleting either record. Detach only `parentId`; preserve `relatedIds`, `areaIds`, content, dates, reminders and descendants.
+- Support drag-and-drop linking/reparenting of existing records. Validate eligible types, self-links and cycles with the existing `Model` rules. Invalid moves must be rejected before mutating data. Keep `parentId` for one structural parent and `relatedIds` for general cross-links; do not use one as a substitute for the other.
+- Progress calculations must be recomputed after attach, detach or reparent. No child should be lost or cascade-deleted.
+
+#### E. Archive versus Trash — required product semantics
+
+Archive and Trash are different destinations and must not be represented as two labels for the same state.
+
+**Archive (indefinite retention):**
+
+- A user may deliberately choose **Archive** for an item they want to keep but remove from active workflows.
+- An archived item remains stored indefinitely until the user explicitly chooses another action. There is no automatic archive expiry and no automatic permanent deletion of archived items.
+- Archived records are excluded from ordinary active lists, Dashboard attention, due/review queues and active reminder presentation as appropriate to the existing archive behavior, but remain searchable/browsable from the Archive interface.
+- Provide Restore/Unarchive to return the item to its prior active context where possible. Preserve its canonical ID, document, dates, links, hierarchy, area associations and completion history.
+
+**Trash (time-limited deletion):**
+
+- Choosing **Delete** moves the item into a dedicated Trash/Deleted area. It does not immediately erase the record.
+- Record the deletion timestamp and enough minimal metadata to restore the item to its prior context. Display the deletion date and remaining retention time (or scheduled permanent-deletion date) in Trash.
+- The Trash retention period is configurable in Settings. Use **30 days as the initial default** unless the user explicitly chooses another period. Offer a small, understandable set of retention choices rather than an arbitrary numeric field unless the existing Settings design makes numeric input clearly preferable. Store the selected duration persistently and document its scope (workspace-wide, synchronized setting unless the source's current device-local settings model requires otherwise).
+- A record in Trash may be **Restored** or **Archived** manually before expiry. Restore removes its trash state and returns it to the original active location, Life Area and valid hierarchy position. Archive removes its trash state and places it in indefinite Archive.
+- If the user does neither, the item is **permanently deleted automatically** when its retention period expires. The application must not keep a permanent content record of every deleted item.
+- Apply expiry on app startup and whenever the app returns to the foreground; while open, a periodic maintenance check may run. Do not rely on an interval firing while the browser/PWA is closed. Compare timestamps, not a count of timer callbacks. Expiry must run before expired records can reappear in ordinary views or sync as active items.
+- A retention-setting change must have deterministic behavior. If the user shortens retention below an item's current age, show the effect before saving and do not silently purge data at the moment of an unrelated preference edit. Once confirmed, process newly expired trash records on the next maintenance pass.
+- An item that was archived and is later deleted enters Trash with enough metadata that Restore can return it to Archive rather than incorrectly returning it to an active list. Deleting an archived record must not cause it to bypass Trash.
+- Provide a clear empty-Trash/purge action only with an explicit destructive confirmation if implemented; it must not be confused with Archive. Do not make bulk permanent deletion the default path.
+
+**Data integrity, hierarchy and synchronization for Archive/Trash:**
+
+- Reuse the canonical record and existing archive/tombstone infrastructure where safe; do not create a second full copy of each record in a parallel archive database.
+- Preserve children and unrelated relationships. Moving a parent to Trash or Archive must not cascade-delete descendants. If the current hierarchy model requires direct-child promotion to keep active children navigable, retain the original parent-link snapshot so a valid restore can reconstruct the prior tree; do not overwrite subsequent user reparenting choices.
+- Preserve the current five-second in-memory Undo affordance as an immediate recovery from a mistaken Delete, but adapt it to undo the move to Trash. The record must then remain in Trash until restored/archived or retention expires. Undo snapshots remain temporary and are not themselves long-term deleted-record storage.
+- Permanent expiry removes the record content and associated record-specific payload. Keep only the minimum sync tombstone metadata needed to prevent an offline device from resurrecting the item under the existing Arianet merge model. Do not retain full deleted objects indefinitely. Inspect `_sync.deletedItems`/related merge behavior and document any tombstone retention limitation before implementation; a safe no-resurrection strategy takes precedence over aggressively deleting a tiny tombstone immediately.
+- Sync Archive/Trash state and restore operations consistently across devices. A stale offline copy must not resurrect a record after the user deletes it or restore it after an explicit Archive/Trash transition. Do not claim cross-device purge correctness until merge tests cover online/offline ordering.
+- Existing backups must continue to restore. Add migration/default logic for old archived/deleted states without silently discarding records. If a prior deletion timestamp does not exist, migrate conservatively (do not immediately purge legacy records); explain the chosen migration timestamp in the release note.
+
+#### F. Interface location
+
+- Provide dedicated Archive and Trash interfaces outside the old Settings list of deleted/archived records. Remove the redundant old deleted-record list from Settings once the new destinations are available.
+- Archive and Trash should each show useful counts, empty states, search/filter where justified, and clear actions (Restore/Unarchive; Restore/Archive in Trash). Keep the two interfaces visually and semantically distinct.
+- Keep active record lists free of archived and trashed records. Calendar, Dashboard attention, task counts, hierarchy and search must apply consistent rules.
+
+**Acceptance tests**
+
+- Disable completion on an individual record and verify all checkboxes and Complete/Reopen actions disappear in every surface; verify progress excludes it. Re-enable and verify history remains intact.
+- Hide completed items and verify they are only filtered from view; show them again without any data change.
+- Edit every Properties category in read-only view and verify the correct canonical record is saved; test stale/deleted record context and mobile/keyboard operation.
+- Attach, detach and reparent nested records; reject self/cycle links; verify child records, unrelated relationships and calculated progress.
+- Archive an item and verify it remains after 30+ days of simulated time, is absent from active queues and can be restored.
+- Delete an active item; verify it enters Trash, displays expiry, can be restored or archived, and is not immediately erased.
+- Delete an archived item; restore it and verify it returns to Archive.
+- Simulate expiry and verify un-restored/unarchived content is permanently purged while minimum sync tombstone behavior prevents resurrection.
+- Test parent deletion, child preservation, Undo, backup/restore and multi-device merge ordering.
+- Verify Settings no longer contains the old deleted-record list and the new Archive/Trash destinations are independently accessible.
+
+### Batch 15 — Recurrence, scheduling and Calendar correctness
+
+**Purpose:** make recurring work represent dated occurrences, improve weekly scheduling and fix date/reminder/duration semantics without duplicating canonical Tasks.
+
+#### A. Recurrence definition and occurrences
+
+- Preserve one canonical recurring record and its recurrence definition. Do not create an unbounded series of duplicate Task records to represent repetitions.
+- Add stable occurrence identity/history linked to the canonical record. At minimum, each occurrence needs its stable ID, local scheduled/due date (and time when present), completion state, completion timestamp, and any skip/reschedule outcome needed by the UI.
+- Completing the current occurrence completes that occurrence only. The completion must not cause a second active copy of the same Task to appear immediately. The recurrence definition remains available and the next occurrence is calculated from it.
+- Keep completed occurrences visible in the record's history and in any relevant habit/calendar history. Editing the recurrence pattern must not rewrite or erase past occurrences.
+- Display the next occurrence only when it enters a defined upcoming window. Use a **7-day upcoming window as the initial default**; make the window a single clear setting if configurability is useful. A completed occurrence must not display a duplicate active row during the gap before the next one becomes relevant.
+- A missed occurrence must not be silently marked complete or skipped. Keep it visible as overdue until the user completes, skips or reschedules it. Skipping must be an explicit action and must preserve a history entry. Rescheduling must update the occurrence without silently rewriting the recurrence rule.
+- Define the behavior for edits made while an occurrence is active, when due dates are changed, and when the user changes recurrence frequency. Existing history remains immutable except for an explicit edit action.
+
+#### B. Recurrence patterns and dates
+
+- Preserve existing daily, weekly and monthly recurrence behavior and legacy defaults.
+- Add a custom weekly selector with seven independently selectable weekdays. Any non-empty combination is valid (for example Saturday, Sunday, Wednesday and Friday). Do not force a single weekday or a Monday–Friday preset.
+- Calculate the next matching local calendar date correctly across week, month and year boundaries. Store enough information to distinguish a date-only occurrence from a timed occurrence. Do not create off-by-one dates during daylight-saving or timezone changes.
+- If no weekday is selected, prevent saving and explain the requirement. Editing an old weekly pattern must not silently rewrite its recurrence definition.
+- Establish clear semantics for timezone changes: date-only entries stay on their intended local calendar date; timed entries preserve the chosen instant or the explicitly selected local wall time according to the existing canonical date model. Document the adopted behavior and test it.
+
+#### C. Reminders, Calendar and duration
+
+- A reminder is a notification instruction, not an event or deadline. A reminder timestamp must never be rendered as a Calendar event date or used to determine overdue status.
+- Map reminder delivery to the correct occurrence where supported. Completing/skipping/rescheduling one occurrence must not leave reminders firing for the completed or superseded occurrence.
+- Fix recurring reminders that remain active or trigger repeatedly after the occurrence is complete. Test browser alarms, NotificationDelivery and Web Push compatibility without casually changing the existing delivery infrastructure.
+- Add an item duration value for timed/scheduled work. Define whether it is minutes or an end timestamp in the data model and validate positive, bounded values. Use it to calculate the visual end of the item in Live Clock and applicable Calendar views; do not treat a reminder time as the start/end.
+- Date-only records must remain date-only and must not be assigned a fabricated time. Preserve current Live Clock behavior for records without an explicit valid time.
+- Add the requested continuous but restrained deadline-attention animation only to genuinely active overdue/due-soon records. Respect `LIFE_MOTION` and `prefers-reduced-motion`; avoid high-frequency layout work, battery-draining loops and motion in hidden/offscreen rows.
+
+#### D. Migration and compatibility
+
+- Design the occurrence model before implementation. Inspect `Model.fresh()`, `Model.validate()`, date normalization, old `due`/`scheduled` mirrors, `dates[]`, `ReminderEngine`, Calendar projections, local persistence, JSON export/restore and Arianet merging.
+- Existing repeating records must migrate with a safe initial occurrence; do not fabricate completed history that cannot be proven from the current data.
+- Preserve schema v1 unless a migration is demonstrably needed. If new fields fit the existing optional-field pattern, define defaults and legacy fallback. If schema migration is needed, plan backup, validation, rollback and older-client compatibility before coding.
+- Ensure the occurrence history survives export/restore and merges deterministically across devices. Stable occurrence IDs are mandatory to avoid duplicate history rows after synchronization.
+
+**Acceptance tests**
+
+- Complete a recurring Task and verify only that occurrence becomes completed; no duplicate active copy appears immediately.
+- Advance simulated time into and out of the upcoming window; verify next occurrence visibility is stable.
+- Complete, skip, miss and reschedule occurrences; verify each history entry and reminder state.
+- Change recurrence rules and weekdays; verify previous occurrence history is unchanged.
+- Test every weekday combination edge case, month/year boundary and timezone/date-only boundary.
+- Verify reminder dates never create Calendar events and completed occurrence reminders stop.
+- Verify duration in Live Clock/Calendar without changing the true due date.
+- Export/restore, sync two devices in different edit orders and confirm no occurrence duplicates or resurrection.
+- Test continuous attention motion with animation disabled and OS reduced motion enabled.
+
+**Dependency:** Batch 15 must be completed before Batch 20 Habit Tracker.
+
+### Batch 16 — Life Area organization and review
+
+**Purpose:** make Life Areas easier to browse and review while keeping their canonical data and global item organization consistent.
+
+**Views and layout**
+
+- Add a Grid/List switch to Life Area browsing. Grid cards should favor quick scanning; list rows should support denser browsing and longer names. Both views must use the same canonical area records and lead to the same area detail page.
+- Persist the chosen mode. Prefer a workspace-wide default plus per-area override only if the interface needs genuinely different layouts; do not create redundant preference values.
+- Improve hover/focus and scroll behavior so browsing cards or long lists is practical on desktop and mobile. Hover-only controls must have an equivalent touch and keyboard path.
+
+**Sorting and filtering**
+
+- Add useful Life Area sorting/filtering such as original order, alphabetical, recently updated and review/attention state where meaningful.
+- Keep original order recoverable and use the existing shared sorting conventions. Do not create a second independent item sorter or silently mutate `db.areas` when the user chooses a calculated sort.
+- Filters must not detach an area or hide its records from global item views. Empty states must distinguish “no records” from “all records filtered out.”
+
+**Appearance**
+
+- Allow a user-selected background color for each Life Area. Use validated color values, readable contrast and theme-aware text/controls. Do not store arbitrary CSS or HTML from a color field.
+- Keep per-area background changes presentation-only and preserve them through backup and Arianet sync only if they are workspace preferences in the existing model.
+
+**Review workflow**
+
+- Show a clear review indicator/counter for areas that need attention. Meaningful changes to the area's records (creation, content/property update, move, archive/restore or relationship change) should mark the area as needing review again. Merely opening the area, changing a display filter or scrolling must not.
+- Provide an explicit Mark reviewed action and persist review timestamp/state. If an area belongs in Dashboard attention, remove it only after the review action is completed.
+- Show an indicator when an area contains hidden categories/sections, so content is not silently “missing” just because a type subsection is toggled off.
+- Keep review events keyed by canonical Life Area ID; do not create duplicate area records or rely on list position.
+
+**Acceptance tests**
+
+- Switch Grid/List, reload and verify preference persistence across desktop/mobile widths.
+- Sort/filter, restore original order and verify global views are unchanged.
+- Change area backgrounds and verify contrast, theme interaction, backup and sync.
+- Modify an area's meaningful content and verify review attention returns; view-only actions do not reset it.
+- Mark reviewed and verify Dashboard counter updates.
+- Hide a category containing records and verify the area shows a hidden-content indicator; restore visibility and verify records remain intact.
+
+### Batch 17 — Navigation, sidebar and Dashboard customization
+
+**Purpose:** make the workspace shell configurable without breaking route history, active record context or the Dashboard's core attention workflow.
+
+#### A. Sidebar configuration
+
+- Let the user show/hide individual global sidebar sections and individual Life Areas.
+- Allow reordering of visible sections and areas where it is meaningful. Preserve each Life Area's independent expansion state and the overall Life Area tree collapsed/expanded state.
+- Provide Restore defaults. Restoring defaults resets only navigation visibility/order; it must not delete, reorder or modify canonical records.
+- Persist preferences using the current settings/device-preference conventions and preserve cloud merge behavior for workspace preferences.
+- Provide accessible reorder controls (keyboard as well as drag); never make drag the only way to configure navigation.
+
+#### B. Back/Forward navigation
+
+- Add explicit Back and Forward controls where they fit the shell and integrate with the browser History API/popstate.
+- Record meaningful navigation transitions: destination, selected record, relevant Life Area, filter/sort and editor context where safe. Do not push a new history entry for every render, tab switch or UI-only state update.
+- Restore the relevant page and context on Back/Forward. Avoid duplicate/stale entries when returning to the same destination or when a record was deleted/archived after a history entry was created.
+- Browser/Android Back should close transient UI in the established order (for example full-screen editor, dialog/drawer) before navigating to the previous page; at the root with no in-app history, allow the browser/OS to handle Back.
+- Preserve pending editor draft/save guards. Navigation must not silently discard unsaved content.
+
+#### C. External app/website shortcut launcher
+
+- Let the user add, edit, reorder and remove shortcuts with a display name, icon and URL.
+- Open a shortcut using ordinary external navigation (new tab/window only where the user agent permits). Do not iframe/embed target websites, proxy them or bypass their authentication/CORS/security restrictions.
+- Do not store passwords, cookies or credentials. Validate and allow only intentional safe URL schemes (normally `https:` and, when explicitly needed, `http:` or `mailto:`); reject script/data URLs.
+- Shortcuts are links, not integrated providers. Do not claim Life can read external service content.
+
+#### D. Dashboard panels and layout
+
+- Add a Recents panel with a short, bounded list of recently opened canonical records. Store only record IDs and local access timestamps in a bounded device-local history (for example the most recent 20 records); do not copy record content into the recents store. Remove or skip records that no longer exist, are in Trash or are otherwise unavailable. Clicking opens the original record.
+- Improve panel layout so visible panels expand naturally to use available space when other panels are hidden. Avoid fixed empty holes caused by hidden panels. Preserve user ordering; do not resize or reorder panels automatically in a way that overwrites the user's saved order.
+- Add optional preset Dashboard appearances, including seasonal/holiday looks. Functional visibility/layout customization takes precedence over decoration. Themes must not impair contrast or readability.
+- Keep the existing welcome message behavior (visibility, reappearance cadence, typing and jingle) independent of panel order. Do not regress the v1.19.0/v1.19.1 behavior.
+
+#### E. Dashboard Attention destinations
+
+The Attention area must have four distinct destinations, each with a count and a click-through list:
+
+1. **Unclassified Inbox:** records still in Inbox awaiting classification/processing.
+2. **Life Areas to review:** areas whose persisted review state indicates review is due.
+3. **Tasks without a date/time:** active Tasks that have no meaningful canonical deadline or scheduled date/time. A reminder timestamp alone does not count as a Task date/time.
+4. **Overdue:** any active, incomplete, completion-enabled record with an explicit due/deadline date earlier than the current local date/time. This category includes applicable Tasks and other completable record types; it excludes completed records, records with completion disabled, archived records, Trash records, reminder timestamps and ordinary future scheduled start times. For a date-only deadline, mark overdue once the local calendar date has passed; for a timed deadline, compare the actual due instant. If a record has several deadlines, list it once and show the earliest currently overdue deadline.
+
+Each destination must lead to a filtered list, not just a number. Counts must use the same filters as the list to avoid mismatches. Completing, rescheduling, archiving or deleting an item must update the count immediately after persistence. Overdue items are not automatically completed, archived or deleted.
+
+#### F. Notification bell and Settings navigation
+
+- Convert the reminder bell into a dropdown/notification panel showing missed notifications, relevant alarm history and unread/new state based on the existing reminder history. It is a presentation surface over existing reminder data, not a second notification database.
+- Preserve acknowledgement/dismissal semantics and links to the related canonical records. Do not re-deliver already acknowledged notifications merely because the panel was opened.
+- Make Settings categories collapsible with their expanded/collapsed state persisted according to existing preference conventions. Keep navigation stable when a category contains an error.
+
+**Acceptance tests**
+
+- Hide/reorder sidebar sections and areas; restore defaults; verify no records or expansion state are lost.
+- Navigate through multiple pages, records, filters and overlays; test explicit controls, browser Back/Forward and Android Back; verify no duplicate history pushes and no draft loss.
+- Create/edit/remove an external shortcut and reject unsafe URL schemes.
+- Open records and verify Recents ordering, cap, reload behavior and removal of unavailable records.
+- Hide Dashboard panels and verify remaining panels fill layout without gaps while saved order and Welcome behavior remain intact.
+- Independently trigger each of the four Attention categories and verify counts, filters, date semantics and updates after completion/reschedule/archive/delete.
+- Verify notification bell history/acknowledgement and that reminders are not re-fired by viewing the panel.
+- Collapse/expand Settings categories and verify state persists.
+
+### Batch 18 — Contextual workspace templates and custom item terminology
+
+**Purpose:** adapt Life's labels and initial structure for contexts such as University and Work while using the same canonical record types, editor, relationships and storage model.
+
+**University template**
+
+- Allow a Life Area to use a University template. It may provide suggested structure and contextual labels such as Project → Course, Task → Assignment, Goal → Learning goal and Reference → Note/Lecture notes.
+- Subjects/courses should be represented by existing Projects or Goals; assignments, exams and study actions by existing Tasks; professors, course codes, lecture notes and reference material by existing Notes/References; study plans by Projects with nested Tasks.
+- Optional course metadata (for example professor, course code, semester/term) may be introduced as scoped optional metadata only if the current model can validate, export, sync and render it cleanly. Do not create a new Course or Assignment item type.
+
+**Work template**
+
+- Allow a Life Area to use a Work template with contextual terminology such as Project → Client project or engagement where useful, Task → Action item, Goal → Objective and Reference → Note/Resource.
+- Support professional groupings such as clients, projects, deliverables, meetings and reference material through existing Life Areas, Projects, Tasks and Notes.
+- Make templates editable/reusable; do not hard-code one user's specific employer, university or courses into the app.
+
+**Terminology rules**
+
+- Store canonical identifiers only (`goal`, `project`, `task`, `reference`, `inbox`). Contextual wording is a display-label map scoped to the selected Life Area/template.
+- Apply the same label consistently to the Add item menu, section headings, filters, search results, property panels, sorting labels, breadcrumbs and empty states.
+- Sorting, completion, relationships, sync and export continue to use canonical types. Mixed-type hierarchy remains supported by the existing `parentId` model.
+- Provide a clear way to return to standard labels without changing records. Existing untemplated Life Areas keep current terminology.
+
+**Acceptance tests**
+
+- Apply University and Work templates to separate Life Areas; verify only their display wording and optional template metadata change.
+- Create and nest canonical items within each template; verify stored types, filtering, progress, links, backup and sync are unchanged.
+- Switch a template off or edit its labels; verify no record conversion or data loss.
+
+### Batch 19 — Productivity tools: Pomodoro and Eisenhower Matrix
+
+**A. Pomodoro / focus timer**
+
+- Add a focus timer with configurable work-session duration, short break, long break and the number of work sessions before a long break. Provide Start, Pause, Resume, Skip where appropriate and Reset with clear current phase/countdown display.
+- Let users optionally enable completion sound and browser/in-app notification. Route interface feedback through `LIFE_SOUND`; do not reuse reminder alarm audio or mutate ReminderEngine schedules.
+- Allow an optional association with an existing canonical Task. The timer must not create a new Task just because a focus session starts.
+- Make the timer available from an optional Dashboard panel and/or sidebar destination. Visibility is user-configurable.
+- Keep timing accurate during navigation and background-tab throttling. Store a start/end timestamp or equivalent absolute deadline and derive remaining time from the clock; do not assume `setInterval` fired on schedule. Recompute when the tab becomes visible again. If persistence across reload is provided, restore the session from timestamps rather than restarting the full interval.
+- Define whether a session is paused or continues when Life closes; default to continuing elapsed wall-clock time if the end timestamp has passed, but do not claim alarms/notifications can fire after the browser is fully closed unless a supported platform mechanism is actually configured.
+
+**B. Eisenhower Matrix**
+
+- Provide four labeled quadrants: Urgent + Important, Not Urgent + Important, Urgent + Not Important, Neither Urgent nor Important.
+- Users can add/link existing canonical records to a quadrant and move records between quadrants. A matrix card is a projection/reference to the original record, never a cloned Task.
+- Define a single current quadrant per record unless a future request explicitly requires multiple matrix placements. Store the assignment against stable record ID using an optional record field or a single normalized assignment map; do not keep duplicate arrays that can disagree.
+- Clicking a card opens the original record. Removing it from the Matrix only clears its matrix assignment; it does not archive/delete the record.
+- Completed records may be hidden by default but must not be deleted from the underlying assignment/history. Archived/Trash records are excluded from the active matrix and must reappear appropriately if restored.
+- Provide responsive desktop/mobile layouts and keyboard/touch movement controls as alternatives to drag-and-drop.
+
+**Acceptance tests**
+
+- Run/pause/resume/reset through work and break cycles; background the tab and verify remaining time is correct after return.
+- Navigate between pages while a timer runs; verify it does not restart or create multiple timer loops.
+- Associate a session with an existing Task and verify no duplicate item is created.
+- Add/move/remove Matrix entries; verify one canonical record, persistence, correct quadrant and no deletion on removal.
+- Complete, archive, Trash and restore a record; verify its Matrix placement behaves as specified.
+
+### Batch 20 — Habit tracker
+
+**Dependency:** Batch 15 occurrence history must be implemented and stable before this batch begins.
+
+**Purpose:** give repeating personal behaviors a simple, visual check-in surface without creating a competing task or completion system.
+
+- A Habit is a presentation/configuration record linked to one existing recurring Task by stable Task ID. The Task remains the canonical object for recurrence, due dates, reminders and occurrence completion.
+- Require linking to an existing repeating Task. If a suitable Task does not exist, offer to create one through the normal Task flow and then link the Habit to it; never create a second independently completable Task.
+- Let the user set a Habit display name and icon. These labels/icons are Habit presentation metadata and do not overwrite the linked Task title or per-record item icon unless the user edits the Task itself.
+- Show large, easy-to-tap Dashboard checkboxes for the occurrence due today or currently relevant. A Habit check-in must call the same occurrence-completion operation used by the linked Task; it must not write a parallel boolean completion state.
+- Provide weekly, monthly and yearly views with dated completion history, consistency/streak information and meaningful progress. Use occurrence IDs from Batch 15 so edits to the recurrence definition do not rewrite historical completions.
+- Support multiple Habits, ordering and optional Dashboard/sidebar visibility. If the linked Task is archived or moved to Trash, explain or hide the Habit consistently; restoring the Task restores the link. Deleting a Habit configuration must not delete the Task.
+- Handle a recurrence definition changing, a Task being completed/skipped manually outside the Habit view, and sync from another device without creating duplicate habit check-ins.
+
+**Acceptance tests**
+
+- Link a Habit to a repeating Task and verify both surfaces show the same occurrence state.
+- Check in from Dashboard and from Task detail; verify one occurrence completion/history entry.
+- Change recurrence rules and confirm earlier history remains unchanged.
+- Test weekly/monthly/yearly summaries, multiple Habits, archive/Trash/restore and multi-device merge.
+
+### Batch 21 — Personal tracker builder and mood diary
+
+**A. Custom numeric trackers**
+
+- Let the user create custom trackers for measurements or periodic values such as weight, spending, body measurements, savings, reading time, water intake or exercise duration. These are examples, not pre-created fixed categories.
+- Each tracker has a name, icon, optional color, unit, numeric precision/validation, optional description and display order.
+- The user can add dated values, edit historical entries and delete an individual entry with confirmation. Each entry has a stable ID, local date/time semantics and numeric value. Allow multiple entries on one day unless a simple per-day constraint is explicitly chosen and documented; the UI must make same-day values distinguishable.
+- Draw an automatically updating line graph from the saved values. Changing, adding or deleting a value updates the graph immediately after persistence. Provide useful week/month/year/all-time ranges and clear empty/no-data states.
+- Display units consistently and do not combine incompatible units in one series. Validate numeric input and date boundaries. Avoid misleading interpolation or smoothing that implies data the user did not enter.
+- Provide optional Dashboard/sidebar access to each tracker. Tracker entries are not Tasks and must not appear as incomplete work.
+- Use a lightweight native SVG/canvas/browser chart implementation where practical; do not add a large framework solely for a basic line graph.
+
+**B. Mood diary**
+
+- Provide a daily mood entry with an emoji selector and optional free-text note. Keep one primary mood entry per local calendar day; editing that day updates the same entry rather than creating accidental duplicates. If multiple notes per day are later required, treat them as an explicit extension.
+- Provide calendar and chronological list/history views, plus simple trend summaries over time. Do not infer diagnoses or present mood data as medical conclusions.
+- Keep mood entries separate from Tasks, Habits and numeric trackers. Provide optional Dashboard visibility and clear empty/privacy states.
+
+**C. Data handling**
+
+- Define tracker and mood structures in the workspace model only after assessing schema-v1 optional-field compatibility, validation, export/restore, cloud merge and old-client behavior.
+- These records are private personal data. Keep them local-first and do not add analytics transmission or a new external storage provider. If synced through the user's existing Arianet workspace, preserve the current private single-user/RLS model.
+
+**Acceptance tests**
+
+- Create multiple trackers with different units, add/edit/delete readings and verify graphs/ranges/units.
+- Test decimal validation, date-only entries, multiple readings on a day and empty states.
+- Create/edit mood entries for multiple days; verify one entry per local day, notes, calendar/list navigation and trend rendering.
+- Export/restore and sync tracker/mood records; verify stable IDs and no duplicates.
+
+### Batch 22 — Personal statistics and insights
+
+**Dependency:** Batch 20 Habit history and Batch 21 tracker data must be available before insights that rely on them are implemented.
+
+**Purpose:** surface useful patterns about the user's organization and follow-through without turning Life into invasive analytics software.
+
+Potential insight categories:
+
+- App visit frequency and meaningful usage patterns.
+- Most/least recently interacted-with canonical records and Life Areas.
+- Completed Tasks and Habit occurrences over selected periods.
+- Daily/weekly/monthly productivity summaries.
+- Activity distribution by Life Area and changes in review/attention state.
+- Task completion trends and recurrence consistency.
+- Personal numeric tracker trends and mood history summaries where those features are enabled.
+
+**Implementation rules**
+
+- Prioritize actionable insights (for example, an area that has not been reviewed recently) over vanity counts (for example, raw click totals).
+- Derive measures from canonical records and the history structures created in Batches 15, 20 and 21 wherever possible. Do not create a competing full event log if timestamps and stable histories already answer the question.
+- For metrics that genuinely require interaction events, record the minimum event data needed, aggregate where possible, define retention and provide a clear way to disable or clear it. Keep metrics private and local-first unless the user explicitly requests cross-device sync.
+- Distinguish “not enough data” from zero activity. Explain the time window and metric definition. Avoid false precision and avoid ranking the user as “productive/unproductive.”
+- Make the Insights panel optional and ensure the application remains fully usable when it is disabled.
+
+**Acceptance tests**
+
+- Compare generated summaries with controlled sample records and occurrence/tracker histories.
+- Verify filters/time ranges, empty states and update behavior after completing, deleting, archiving or restoring records.
+- Clear/disable optional event data and verify the rest of the workspace is unaffected.
+- Confirm private data does not leave the browser except through the already-configured user-requested workspace sync.
+
+### Batch 23 — Rich document editor and personal workspace customization
+
+**Purpose:** expand the existing editor's command/formatting ergonomics and visual customization, then add a small personal profile surface. This batch extends the existing `RichDocument` adapter and native `contenteditable`; it is not a rewrite of the editor or a multi-window workspace project.
+
+#### A. Formatting interaction modes
+
+- Add a Settings option to switch between the existing word-processor-style toolbar and a slash/command-oriented formatting mode. Persist the preference using the existing appearance/settings convention.
+- Both modes must call the **same existing `RichDocument` commands**, normalize to the same structured document JSON and serialize through the same save/autosave path. They are alternate controls, not separate document formats.
+- Preserve the current toolbar mode as a complete usable option. Preserve all existing slash commands, `documentBlockRegistry`, `registerDocumentBlock()`, keyboard behavior, find/replace and block factories.
+- In command mode, the menu must open at the current caret/selection position, not at the top of the editor or viewport by default. Preserve and restore the selection before applying a command. Reposition the menu when near viewport edges so it remains visible, scrollable and usable on mobile.
+- Provide clear keyboard operation: typing `/` in the intended empty paragraph/context opens the menu; arrow keys move through options; Enter applies; Escape closes without modifying the document. Typing ordinary text or a slash in an unsupported context must not unexpectedly open a menu. Prevent duplicate menus and stale selection references.
+- Expand the command catalogue using the existing registry/factory pattern. Do not add one-off hard-coded command branches for every new block type.
+
+#### B. Text, title and table formatting
+
+- Support left, center and right text alignment for supported paragraph/heading blocks and table-cell content. Store alignment as validated structured attributes; preserve it through `RichDocument` normalization, HTML conversion, save/reopen, copy/paste where supported and RTL/LTR rendering.
+- Keep semantic direction separate from visual alignment. RTL paragraphs must not unexpectedly flip their text direction merely because a user chooses right/left alignment.
+- Allow document title presentation to be bold and/or italic and to use a selected title color. Keep the title text itself intact and searchable; store presentation attributes separately from the title string. Validate color values and maintain sufficient contrast in light/dark themes.
+- Add custom table styling, including safe background/accent/border colors and readable header/body contrast. Styling must not introduce arbitrary CSS or unsafe HTML into saved documents.
+- Make tables resizable through bounded column-width controls (and row sizing only if the current editor can support it reliably). Preserve rectangular tables. Continue to prohibit merged cells, formulas and nested tables; do not regress existing Tab navigation, copy behavior, clipboard escaping or code-block behavior.
+- Keep table resize handles accessible by keyboard/touch. On narrow screens, prevent the editor from forcing global horizontal page overflow; use contained table scrolling or responsive layout.
+
+#### C. Dividers and page appearance
+
+- Add divider thickness and shape/style choices (for example solid/dashed/dotted) through a small validated preset set. Store semantic divider attributes, not arbitrary CSS text. Ensure the divider remains readable in light/dark themes and export/restore.
+- Add preset document page backgrounds and optional background colors. Presets must preserve text contrast and have a neutral fallback if an old client does not understand a style.
+- Add optional document header image/style. User images must use binary-safe storage such as IndexedDB; do not place base64 blobs in `localStorage` or the workspace JSON. Decide whether images sync/backup before implementation; default to local-only assets unless a clear approved cross-device requirement exists.
+- Make the document icon more prominent/larger where requested while retaining the existing per-type defaults and per-record icon override precedence. Do not create a new icon settings model.
+- Keep visual choices presentation-only where possible and do not mutate the document's substantive text/content.
+
+#### D. User profile
+
+- Add a Personal profile section in Settings with a display name, optional profile picture and optional user-controlled profile details.
+- Keep profile data private and local-first by default. Do not sync profile picture/binary data through workspace JSON or Arianet unless the user explicitly approves the scope and the storage approach is designed.
+- Store profile images in IndexedDB or a suitable binary storage adapter with file-size/type validation, removal and backup policy. A profile without a picture must look complete.
+- Do not require the user to provide sensitive personal information; every field beyond display name is optional.
+
+#### E. Existing editor defects and regression scope
+
+Reproduce and verify these reported issues against the current source before making a fix:
+
+- Full-screen/editor scrollbar and scroll-position behavior, including the previously reported caret-position/character preservation issue.
+- Bullet/list spacing after deleting a list item or empty row.
+- Slash-menu caret anchoring, selection restoration, viewport-edge placement and missing/incorrect options.
+- Table editing, resizing, alignment, styling, keyboard navigation and mobile overflow.
+- Title formatting and title color across view/edit modes.
+- Divider rendering and page backgrounds in light/dark themes.
+- Save/autosave, view-only mode, explicit Edit, Save & close and Escape/full-screen behavior.
+
+The known v1.21.2 native scrolling and caret-preservation fixes are already delivered; treat them as regression checks rather than reimplementing them without evidence. Do not add simultaneous document windows or split editing under this batch.
+
+**Acceptance tests**
+
+- Switch formatting modes and verify every command produces identical normalized document JSON and survives save/reopen.
+- Invoke slash commands at multiple caret positions, near all viewport edges and on mobile; verify selection/character preservation and keyboard behavior.
+- Align paragraphs, headings and table cells in LTR/RTL; verify save/reopen, copy and theme changes.
+- Apply title bold/italic/color and table colors/resizing; verify readable contrast and rectangular table invariants.
+- Change divider style and page presets; verify rendering in both themes and on mobile.
+- Add/remove profile name/photo; verify local persistence and that no binary is inserted into localStorage or workspace JSON.
+- Run a full editor regression for view/edit mode, autosave, Save & close, Escape, full-screen, lists, tables, toggles, code blocks, links and find/replace.
+
+### Batch 24 — Weather integration
+
+**Purpose:** add a useful, optional current-weather panel without making Life depend on an unreliable or inaccessible external service.
+
+- Let the user choose a city/location explicitly; do not silently rely on a precise location lookup. Save the chosen city using the appropriate preference scope.
+- Add a toggleable Dashboard weather widget showing current conditions and a concise forecast only if the selected provider can reliably supply it.
+- Provide Celsius/Fahrenheit selection, visible last-updated time, loading/error/offline states, and a manual refresh path. Cache the last successful response with a clear stale-data label.
+- Select a documented API only after checking accessibility from the user's network/environment, CORS support, authentication requirements, rate limits, price/free-tier limits, privacy and terms. Do not scrape arbitrary weather websites.
+- Never embed a secret API key in the static GitHub Pages source. Prefer a provider that supports safe public client requests or explicitly propose the minimal secure backend required.
+- If offline or blocked, the widget must fail gracefully and must not block Dashboard startup or local workspace use.
+
+**Acceptance tests**
+
+- Select/change city and units; verify displayed location, units and persistence.
+- Test loading, success, stale cache, API error, rate limit, offline and unavailable-provider behavior.
+- Verify no secret appears in source, local logs, README or ZIP.
+
+### Batch 25 — Automatic calendar integration
+
+**Purpose:** connect Life's canonical dates to an external calendar without generating uncontrolled duplicates or exposing OAuth credentials.
+
+- Treat Google Calendar as a candidate, not a fixed provider decision. Compare available providers, account requirements and accessibility from the user's network before committing.
+- Begin with one clearly defined one-way flow (import or export) and make its direction explicit in the UI. Do not implement two-way sync until one-way identity, update and deletion behavior is proven.
+- Map only intended Life records/date types. Reminder delivery times must not become calendar events. Use stable external-event IDs and local mapping metadata to prevent duplicates.
+- Design OAuth/token handling securely. Do not put client secrets, refresh tokens or service secrets in static browser code or repository files. If a backend is necessary, explain the operational cost and keep it minimal.
+- Define conflict policy, timezone behavior, all-day/date-only behavior, recurrence mapping, offline changes, deletion/archive behavior, duplicate detection and retry handling before coding.
+- Integrate with the existing Calendar projections and canonical `dates[]`; do not create a second task/event engine.
+- Make connection status, last sync, errors and disconnect/revoke actions clear. Disconnect must not erase the user's original Life records.
+
+**Acceptance tests**
+
+- Verify one-way create/update/delete mapping, stable IDs and duplicate prevention.
+- Test date-only, timed, recurring and timezone-boundary events.
+- Test offline edits, retries, conflicts, disconnect/reconnect and token revocation.
+- Verify credentials are not exposed in static source or committed artifacts.
+
+### Batch 26 — Farsi localization
+
+**Purpose:** provide a complete Persian-language, RTL-capable application rather than merely flipping text direction in selected editor blocks.
+
+- Establish a localization layer for all user-visible strings. Do not scatter one-off Persian string conditions through render functions. Store translation keys and provide a fallback locale.
+- Add Persian translations for navigation, Dashboard, Inbox, Life Areas, item types/properties, dialogs, forms, Settings, editor commands, notifications, empty/error states and accessibility labels.
+- Make RTL a layout-level behavior across sidebar, navigation, drawers, menus, dialogs, forms, tables, toolbars, icons, buttons, charts and input cursor behavior. Keep mixed Persian/English content readable with explicit directional isolation where needed.
+- Bundle a properly licensed Persian font for offline PWA use and include it in the service-worker app shell and font license documentation. Do not add a font CDN dependency.
+- Localize number formatting and date display using a documented locale/date strategy. Persian calendar support is a separate optional scope; do not silently change stored canonical dates from Gregorian values.
+- Search, sorting, numeric input, keyboard shortcuts, selection/caret, URL/date parsing and copy/paste must continue to work for mixed Persian/English text.
+- Keep storage dates and recurrence calculations independent from localized display formatting. Changing locale must not migrate or shift stored date values.
+
+**Acceptance tests**
+
+- Switch locale and verify all screens, dialogs, menus, editor commands and accessibility labels use the selected language.
+- Verify complete RTL alignment and navigation at desktop and mobile widths.
+- Test mixed-direction text, numbers, dates, search, sorting, caret movement, tables, lists and clipboard.
+- Verify bundled font works offline and all font licensing is retained.
+
+### Batch 27 — Embedded personal music player
+
+**Priority:** low and optional. It remains behind core reliability, capture, recurrence and workspace organization.
+
+**Purpose:** provide a personal local music player inside Life without interfering with reminders or adding a remote music service.
+
+- Allow the user to import audio files they own or are authorized to use. Do not stream or fetch commercial music catalogs, scrape media sites or bundle copyrighted tracks.
+- Provide a vinyl-record-inspired player interface with rotating disc artwork, track artwork/metadata where available, Play/Pause, Previous/Next, track selection, loop/repeat and volume.
+- Support playlists, add/remove/reorder tracks, minimized and expanded player modes, and playback continuity during in-app navigation.
+- Support offline playback for locally imported files. Respect browser autoplay/user-gesture requirements and provide clear import/storage errors.
+- Keep playback entirely separate from `LIFE_SOUND` interface feedback and reminder/alarm audio. Never route player controls through reminder functions or let background music suppress an alarm.
+- Store audio binaries in IndexedDB or another suitable binary-storage layer, not localStorage and not the normal workspace JSON. Define quotas, large-file handling, storage usage display, delete behavior, backup/restore and whether music syncs across devices before implementation. Default to local-only music storage.
+- Make Dashboard/sidebar access optional and user-configurable. Ensure the application remains usable if the browser evicts media storage or an audio decoder cannot play a file.
+
+**Acceptance tests**
+
+- Import supported/unsupported files, create playlists, reorder tracks and delete a file.
+- Test playback controls, volume, loop, navigation continuity, offline playback and user-gesture restrictions.
+- Verify reminder alarm delivery remains independent and audible when the player is active where browser policies permit.
+- Verify media binaries do not enter localStorage/workspace JSON/Arianet payload unless an explicitly approved later design changes that decision.
+
+## 15. Deferred investigations — not scheduled
+
+These ideas are recorded for future consideration only. They are **not** included in Batches 13–27 and must not be pulled into a batch by implication.
+
+- **Whiteboard / knowledge canvas / Mind Palace (AFFiNE/Miro-like):** an infinite pan/zoom canvas with movable nodes/cards, arrows and links to canonical Life records. This is a substantial interaction subsystem; investigate only after a concrete use case and design scope are commissioned. Prefer linked canonical records over copied content.
+- **Embedded websites/web applications:** iframe restrictions, cross-origin policy, third-party authentication/cookies and mobile behavior make this unreliable. Batch 17 includes external shortcuts only, not website embedding. Never attempt to bypass a site's security restrictions.
+- **Multiple simultaneous document windows or split editing:** requires independent editor selection/state, unsaved draft lifecycle, autosave isolation and conflict prevention. It is not part of Batch 23.
+- **Android home-screen capture widget:** previously discussed as a small native Android companion that would open the existing PWA capture flow and reuse canonical Inbox persistence. The user explicitly parked it for later; do not start it as part of Batch 13.
+- **Desktop quick-capture widget:** consider only after the Inbox capture route is stable and the user reopens the request. It must reuse the canonical capture path, not a second database.
+- **Rich-document image/embedded media support:** remains a separate editor expansion; Batch 23 covers document appearance and formatting controls, not arbitrary embedded media.
+
+## 16. Cross-batch dependencies and implementation constraints
+
+- Batch 13 establishes low-friction Inbox creation; Batch 14 standardizes completion, property controls, hierarchy and retention/archive semantics. Keep those changes compatible and avoid duplicate capture logic.
+- Batch 14's Trash/Archive lifecycle must be understood by every later feature that lists records (Dashboard, Recent, Matrix, Habit, Insights and Calendar). A trashed item is not an active item; an archived item is retained but not part of normal active queues.
+- Batch 15's stable dated occurrence history is a hard dependency for Batch 20. Do not implement Habit checkboxes against today's date field alone.
+- Batch 16 review state feeds Batch 17 Dashboard attention. Agree the canonical review-state definition before implementing the attention count.
+- Batch 17 is the navigation foundation for optional panels/tools, but it must not create duplicate app routes or per-feature navigation systems.
+- Batch 21 tracker and mood structures should be designed before Batch 22 analytics. Avoid inventing a second event/history store.
+- Pomodoro, trackers, mood, Matrix and music remain independent feature subsystems integrated into the existing application shell; do not force them into Goal/Project/Task/Reference types.
+- For every persistent field or data structure, inspect and test `Model.fresh()`, `Model.validate()`, record/area creation, local persistence, JSON backup/restore, Arianet sync/merge, legacy defaults and older-client behavior. Preserve workspace schema v1 unless a migration is demonstrably required, explicitly designed and approved.
+- Preserve local-first behavior: saving locally must not depend on network, weather, calendar provider or Arianet availability.
+- For profile pictures, document headers, music and any other binary media, use a binary-safe storage layer such as IndexedDB. Never put large blobs in localStorage or casually embed them in synchronized workspace JSON. Define backup/restore and cross-device expectations first.
+- External services require investigation of accessibility from the user's environment, privacy, authentication, CORS, rate limits, pricing, security and offline fallback. Never embed provider secrets in the static client.
+- Reuse the existing `Model`, `RichDocument`, `LIFE_SOUND`, `LIFE_MOTION`, `LIFE_ICON_MOTION`, ReminderEngine, NotificationDelivery, Calendar projection, settings and persistence conventions when appropriate. No framework migration, multi-file rewrite or package/build system is implied.
+- Group related changes into coherent testable releases, but do not bundle unrelated high-risk model migrations and external integrations merely to reduce release count.
+- Clearly separate syntax/static tests, synthetic Model tests, simulated DOM/browser tests, real-browser interaction, installed-PWA/service-worker tests, live Arianet tests and physical PC/Android device tests. Never claim a class of test was run if it was not.
+
+## 17. Regression checklist
+
+This checklist is for behavior already delivered or architecture that must remain stable. Future agents should run the relevant subset for every release and expand it for changed systems.
+
+### v1.21.2 / Batch 12 delivered behavior
+
+- Native document scrolling works in normal and full-screen editor modes; wheel scrolling and native scrollbar interaction remain available.
+- Entering edit mode preserves the clicked character and useful screen position; bullet/list deletion does not leave broken spacing.
+- Properties can be accessed in view mode without making document text editable. Document save guards do not call form controls that are absent in view mode.
+- Full-screen editor, dialog, mobile drawer and page navigation cooperate with Back; pending drafts are not silently lost.
+- Clicking a Life Area label opens it; the adjacent chevron alone expands/collapses its nested navigation.
+- Dashboard settings live in the main Settings destination; there is no separate Dashboard Customize button. Welcome visibility/reappearance, greeting position, dashboard panel ordering and visibility persist.
+- Sidebar shows the application version. Main section subtitles are absent. Project progress is not shown when no applicable Tasks exist.
+- Note/Notes are display labels for the existing `reference` type; stored identifiers remain unchanged.
+- Completion animation reaches its final checked state and does not regress to the previously delayed/incomplete visual.
+
+### Canonical data and storage invariants
+
+- Exactly one canonical record exists for each item. Multiple views are projections, not copies.
+- `areaIds`, `parentId` and `relatedIds` retain distinct meanings. Hierarchy remains cycle-safe and supports the currently allowed Goal/Project/Task/Reference combinations.
+- Local saves work with no network. JSON export/restore preserves the current schema and optional properties.
+- Arianet remains optional, RLS-protected, local-first and timestamp/tombstone merged. Do not claim real-time sync; current documented polling is periodic while the app is visible.
+- Existing reminder definitions, browser alarms, NotificationDelivery and Web Push remain separate from Calendar display and Live Clock. Reminder timestamps are not event dates.
+- Interface sounds remain centralized through `LIFE_SOUND`; general motion through `LIFE_MOTION`; icon micro-interactions through `LIFE_ICON_MOTION`. Respect device preferences and OS reduced-motion.
+- Rich documents remain structured through `RichDocument` and native `contenteditable`. Preserve view/edit mode, autosave guards, tables, toggles, code blocks, lists, links, find/replace, clipboard safety and RTL list direction.
+- Keep the current single-file vanilla PWA architecture, local bundled assets and manual GitHub Pages workflow unless an architectural change is explicitly approved.
+
+### Required release checks
+
+- Verify `LIFE_APP_VERSION` and service-worker `APP_VERSION` match for app-shell releases.
+- Run syntax checks for all inline JavaScript blocks and `service-worker.js`; parse `manifest.webmanifest`, HTML and embedded CSS when applicable; check ZIP integrity.
+- Run targeted model/validation/migration/merge tests for any data change, and editor or navigation interaction tests for relevant UI changes.
+- Test responsive layouts and keyboard operation. Run actual browser/physical-device checks only when the environment/devices are available; clearly say when they were not.
+- Test local persistence, backup/restore and Arianet behavior when affected. Never use real private workspace exports or credentials in the repository or test fixtures.
+- Inspect the final packaged ZIP to confirm it contains the intended files and no private backups, credentials or unrelated artifacts.
+
+## 18. Release history
+
+The detailed history below follows the five-release rule. The five newest documented shipped releases in the supplied project record are retained in detail. Earlier milestones are intentionally condensed; durable technical behavior remains documented in the permanent sections above.
+
+### v1.21.2 — Batch 12 complete
+
+This release consolidates the editor work and follow-up fixes, navigation refinements and Dashboard settings move.
+
+- **Documents:** native scrolling replaces the custom drag track in normal and full-screen modes. Entering edit mode records the character offset and vertical position so the clicked text remains the editing target. The sticky toolbar moves when it would cover the target line. Empty bullet deletion keeps adjacent rows together. Properties are accessible in read-only view while document text stays read-only. The first date is editable there; multiple dates, reminders and recurrence continue to use the full editor. Completion checkmarks now reach their final drawn state.
+- **Navigation:** Back navigates through full screen, dialogs/mobile drawer and visited pages; the editor checks pending changes before close. At the initial page browser/OS Back is allowed. Life Area label and chevron actions are separate. Sidebar version is visible; section subtitles are removed. Project progress is hidden when there are no applicable Tasks. `Reference`/`Info Vault` use Note/Notes display labels without changing stored type identifiers.
+- **Dashboard:** Dashboard customization moved to Settings & backup → Dashboard. Panel visibility and order persist; Welcome stays above capture when enabled, and hiding it removes its space. Appearance still controls welcome cadence, typing and jingle. Reordering other panels preserves hidden positions. No workspace schema, storage key, sync protocol or audio asset changed.
+- **Verification recorded in the supplied project notes:** Node syntax checks covered all eight inline scripts and the service worker. Synthetic DOM/history/storage tests covered Settings rendering, welcome timing, panel order, section navigation, property saves, progress display, caret offset, list deletion and preference round-trips. Actual browser startup was unavailable; physical Android, installed-PWA update behavior and live Arianet were not tested. Those limits must not be presented as passed tests.
+
+### v1.20.4 — Settings rendering hotfix (user-confirmed)
+
+- Fixed incorrect animated-icon state references in the Appearance settings renderer, which had caused that section to throw while constructing and become unavailable under the v1.20.3 per-section error isolation.
+- Corrected the animated-icon expression preview caption selector so its description updates when the selected profile changes.
+- Restored access to existing Appearance controls without intentionally resetting/migrating preferences: themes, accents, fonts, general motion, animated icons, interface sounds/volume and welcome preferences.
+- Preserved path-scoped preference keys, workspace schema v1, Arianet sync, reminder alarms, sound assets and item-icon customization. Retained Subtle/Normal/Expressive animation profiles; older preferences without an expression field resolve to Subtle.
+- The user reported testing and verifying this hotfix. Automated source/settings/profile and preference-preservation checks were recorded. Deployed PWA behavior and actual device localStorage were not independently inspected in this documentation update. No schema migration or external dependency was added.
+
+### v1.20.3 — Settings navigation hotfix
+
+- Added per-section render isolation for Appearance, item appearance, Data & privacy, Cloud synchronization, Reminders & alerts, Attention preferences, Dashboard and Archived records. A failing settings section is contained and logged rather than preventing the whole Settings page from rendering.
+- Guarded the post-render `IconMotion.afterRender()` call so an optional animation error cannot abort navigation/render lifecycle.
+- No workspace data, storage key, sync, reminder, icon-definition or preference migration was intended. App and service-worker versions were updated together.
+- JavaScript/service-worker syntax, HTML, CSS, manifest and ZIP checks were recorded. Browser interaction could not run because Chromium navigation was blocked in the development environment; live Arianet, deployed PWA and physical-device behavior remained unverified.
+
+### v1.20.2 — Animated icon expression controls
+
+- Added device-local Subtle, Normal and Expressive animated-icon profiles. Normal scales movement/duration approximately 1.3×/1.25×; Expressive approximately 1.5×/1.5×. Subtle is the v1.20.1 baseline.
+- Added profile preview and Replay. The expression is stored beside `enabled` in the path-scoped animated-icon preference; legacy `{enabled: boolean}` preferences resolve to Subtle.
+- General motion, Animated icons enablement and OS reduced-motion continue to gate effects. Deletion animation is excluded from profile scaling.
+- No workspace model/schema, icon catalog, backup, cloud payload, reminder, sound, font or external-service behavior changed. Static/synthetic checks were recorded; interactive browser rendering, live PWA, Arianet and physical-device behavior remained unverified.
+
+### v1.20.1 — Universal icon interaction animations
+
+- Reworked the v1.20.0 semantic effects into a reusable SVG-part animation layer. All 65 bundled icon shapes receive restrained one-shot interaction effects; selected familiar shapes have more focused part movement.
+- Sidebar navigation animates destination icons; opening a record and opening/changing its icon picker animates the icon resolved by `itemIcon()`, including record overrides. The animation layer never selects or persists an icon.
+- Preserved type-level defaults, per-record `iconAppearance`, colors, hidden state, Remove icon, Use type default and checkbox visibility. Completion/reopen effects became shorter/smoother; deletion animation stayed unchanged.
+- No workspace schema/model, cloud payload, storage key, sound asset/controller, font asset or external dependency changed. Syntax/source/synthetic checks were recorded; live browser/PWA, Arianet and physical-device rendering remained unverified.
+
+### Earlier milestones — condensed
+
+- **v1.20.0:** expanded bundled SVG icon set to 65, introduced presentation-only semantic icon motion and an independent default-on animated-icons preference, and added locally bundled Inter/Life Sans font choices.
+- **v1.19.0–v1.19.1:** introduced the time-aware welcome message and refined it into a Dashboard visibility preference with configurable reappearance, typing and user-gesture-gated jingle behavior.
+- **v1.18.0:** added nested toggle blocks, registry-driven slash commands, find/replace and structured RTL/LTR list direction in `RichDocument`.
+- **v1.17.0–v1.15.0:** expanded the native rich editor with tables, code blocks, interactive document blocks, safe links and foundational formatting while retaining structured JSON and native `contenteditable`.
+- **v1.14.1–v1.14.0:** introduced system-wide item icon defaults, per-record icon overrides and the view/edit/full-screen record experience.
+- **v1.13.0–v1.11.0:** delivered safe-delete Undo and shared sorting, then hierarchical records, nested subtasks and universal mixed-type parent/child relationships.
+- **v1.10.x–v1.6.x:** expanded date/recurrence handling, Calendar and Live Clock, reminders/Web Push, local-first persistence and optional Arianet cloud synchronization. Refer to the data-model, reminder, persistence and sync sections above for the enduring behavior and constraints.
+- **v1.1.x–v1.5.x:** early personal workspace, Life Area and legacy desktop milestones. The current GitHub Pages repository does not include the historical Python/Windows desktop package; do not assume that old functionality is deployable from this PWA ZIP.
+
+## 19. How a new AI agent should resume work
+
+### Required handoff files
+
+Provide the agent with:
+
+1. The newest complete repository ZIP or access to the current repository contents.
+2. `README.md`.
+3. `docs/PROJECT_GUIDE.md` (this file).
+4. `AGENTS.md`.
+
+The source package establishes what is actually implemented. `AGENTS.md` establishes permanent engineering rules. This guide establishes product intent, canonical data behavior, limitations, roadmap detail and release history. The README is a concise orientation page only.
+
+### Required agent workflow
+
+1. Read `AGENTS.md`, `README.md` and this entire Project Guide before planning or editing.
+2. Inspect the newest repository ZIP and actual source files. Confirm `LIFE_APP_VERSION`, service-worker `APP_VERSION`, repository file layout and any differences from this guide.
+3. Identify the exact commissioned batch/scope. Roadmap approval is not implementation authorization. If the user commissioned Batch N, read the complete Batch N specification, acceptance tests and dependency notes—not only its title or the README summary.
+4. Check whether any requested behavior already exists. Distinguish delivered functionality, known limitations, regression checks, active roadmap items and deferred investigations. Do not recreate delivered Batch 12 behavior or pull deferred ideas into scope.
+5. Trace the existing source implementation and data path before proposing changes. For persistent behavior, inspect validation, defaulting, save/load, export/restore, Arianet merge/tombstones and old-client compatibility.
+6. Identify model/migration, sync, reminder, editor, responsive-layout, security and external-provider risks before coding. For a high-risk data change, provide a migration and rollback plan.
+7. If the user asks for planning/approval first, present an implementation plan and wait. Otherwise implement only the commissioned scope; do not use a batch commission as permission for unrelated cleanup or framework changes.
+8. Run relevant tests and report exactly what ran. Separate static/syntax checks, synthetic/model tests, browser tests, live Arianet tests, deployed PWA checks and physical-device checks. State what remains unverified.
+9. Update `README.md` as a landing page and this Project Guide as the detailed project record. Add a full entry for the new release and enforce the five-release rule. Keep detailed batch specifications only in this guide.
+10. Update `AGENTS.md` only if a permanent engineering rule or architectural guardrail changes. Do not duplicate this entire roadmap there.
+11. Package only the files required for the release, preserving repository paths. Never include personal workspace exports, backups, credentials, tokens or private user data.
+
+### Handoff prompt
+
+> We are continuing development of the existing Life — Personal Workspace PWA. Read `AGENTS.md`, `README.md` and `docs/PROJECT_GUIDE.md` completely, then inspect the newest full repository source. Confirm the actual app and service-worker versions and report any difference from the guide. Treat source code as the authority for current implementation, `AGENTS.md` as the permanent engineering rules, and the Project Guide as the authority for product intent, architecture, known limitations and detailed roadmap. The current baseline is v1.21.2; Batch 12 is delivered; Batch 13 is next but is not commissioned until I explicitly request it. When I commission a batch, read its full specification, acceptance tests, dependencies and cross-batch rules. Do not implement other roadmap items, deferred ideas or unrelated refactors. Preserve the vanilla single-file PWA, canonical record model, local-first persistence, schema-v1 compatibility and optional Arianet sync unless I explicitly approve a change. Before changing persistent data, inspect validation, backups, merge/tombstones and older-client behavior. Test the commissioned scope, report exactly what was and was not tested, update the concise README and detailed Project Guide, retain detailed release notes for the latest five shipped releases, and condense older release entries to 2–4 line milestones while preserving permanent technical knowledge. Update `AGENTS.md` only when permanent engineering rules change. Never include private workspace data or credentials in the repository or handoff package.
