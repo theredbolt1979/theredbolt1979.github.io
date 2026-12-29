@@ -1,13 +1,13 @@
 # Life — Personal Workspace
 
-**Current version: v1.22.0** · Static, vanilla HTML/CSS/JavaScript PWA · Hosted on GitHub Pages
+**Current version: v1.22.1** · Static, vanilla HTML/CSS/JavaScript PWA · Hosted on GitHub Pages
 
 Life is a local-first personal workspace for organizing responsibilities, plans, notes and personal information across desktop and mobile. It combines a Dashboard, Inbox, Calendar, Goals, Projects, Tasks, Notes and customizable Life Areas in one installable web app. Optional Arianet synchronization lets the same private workspace move between devices.
 
 ## Current capabilities
 
 - Dashboard, Inbox, Calendar, global item views and customizable Life Areas.
-- Shared Inbox/global Quick Capture with direct Goal/Project/Task/Note creation, optional Life Area/priority/date fields, completion/reopening and drag classification into Life Areas or their visible type categories.
+- Shared Inbox/global Quick Capture with an Inbox-first type menu, direct Goal/Project/Task/Note creation, completion/reopening and drag classification into global item sections and Life Area destinations.
 - Canonical Goals, Projects, Tasks and Notes with flexible parent/child hierarchy and related-record links.
 - Dates, recurrence, priorities, reminders, completion, shared sorting and progress views.
 - Rich documents with structured formatting, lists, tables, code blocks, toggles, links and find/replace.
@@ -15,7 +15,7 @@ Life is a local-first personal workspace for organizing responsibilities, plans,
 - Per-type icon defaults, per-record icon appearance, bundled offline fonts, optional interface sounds and motion controls.
 - Local-first persistence, JSON backup/restore, offline PWA shell and optional Arianet cloud sync.
 
-The current release is **v1.22.0**. Batch 13 (Inbox and capture workflow) is complete. The next proposed batch is **Batch 14 — Item management and hierarchy**; roadmap approval does not authorize implementation by itself.
+The current release is **v1.22.1**. Batch 13 and its capture/classification refinement are complete. The next proposed batch is **Batch 14 — Item management and hierarchy**; roadmap approval does not authorize implementation by itself.
 
 ## Repository structure
 
@@ -35,7 +35,7 @@ The current release is **v1.22.0**. Batch 13 (Inbox and capture workflow) is com
 └── sounds/                 # Bundled interface sound assets
 ```
 
-There is no framework, npm install, build pipeline or external JavaScript CDN in the supplied v1.22.0 source. `index.html` is the main application and deployment source.
+There is no framework, npm install, build pipeline or external JavaScript CDN in the supplied v1.22.1 source. `index.html` is the main application and deployment source.
 
 ## Documentation and handoff
 
@@ -59,9 +59,9 @@ Life saves to browser-local storage first and can continue working offline after
 
 Never commit personal workspace exports, passwords, access tokens, Arianet Service/Secret Keys or private backups. Only the configured Arianet Publishable/Anon key may be used by the browser client, with RLS enabled. The detailed guide documents the current sync limitations and security rules.
 
-## Current release summary — v1.22.0
+## Current release summary — v1.22.1
 
-This release completes Inbox capture and classification. Inbox capture and global Quick Capture share a title-first workflow; the default is Inbox, with direct Goal, Project, Task or Note creation and optional Life Area, priority and date assignment. Inbox records can be completed/reopened and dragged to a Life Area or visible type category without creating duplicates. Inbox completion uses `completedAt` while keeping `status: unclassified` for compatibility with older schema-v1 clients. See the Project Guide for verification evidence and remaining device/sync checks.
+This refinement restores the compact title-first capture bar. The Inbox-first type menu lets Enter open the menu and Enter again create Inbox; arrow keys or Tab select Goal, Project, Task or Notes for direct creation. Double-clicking the title field or Add item button creates Inbox immediately. Life Area, priority and date controls have been removed from capture; assign those later in the existing editor. Inbox records can be dragged onto global Goals, Projects, Tasks and Notes destinations to change their canonical type in place, or onto Life Areas to assign an area. Existing completion/reopening and area-specific classification remain intact. See the Project Guide for verification evidence and remaining device/sync checks.
 
 ## Roadmap
 
