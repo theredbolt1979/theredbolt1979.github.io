@@ -1,6 +1,6 @@
 # Life — Personal Workspace
 
-**Current version: v1.22.1** · Static, vanilla HTML/CSS/JavaScript PWA · Hosted on GitHub Pages
+**Current version: v1.23.0** · Static, vanilla HTML/CSS/JavaScript PWA · Hosted on GitHub Pages
 
 Life is a local-first personal workspace for organizing responsibilities, plans, notes and personal information across desktop and mobile. It combines a Dashboard, Inbox, Calendar, Goals, Projects, Tasks, Notes and customizable Life Areas in one installable web app. Optional Arianet synchronization lets the same private workspace move between devices.
 
@@ -9,13 +9,13 @@ Life is a local-first personal workspace for organizing responsibilities, plans,
 - Dashboard, Inbox, Calendar, global item views and customizable Life Areas.
 - Shared Inbox/global Quick Capture with an Inbox-first type menu, direct Goal/Project/Task/Note creation, completion/reopening and drag classification into global item sections and Life Area destinations.
 - Canonical Goals, Projects, Tasks and Notes with flexible parent/child hierarchy and related-record links.
-- Dates, recurrence, priorities, reminders, completion, shared sorting and progress views.
+- Dates, recurrence, priorities, reminders, per-record completion controls, completed-item filtering, shared sorting and progress views.
 - Rich documents with structured formatting, lists, tables, code blocks, toggles, links and find/replace.
-- Read-only record viewing, explicit editing, full-screen editor and native mobile/desktop layouts.
+- Read-only record viewing, unified Properties, explicit editing, full-screen editor and native mobile/desktop layouts.
 - Per-type icon defaults, per-record icon appearance, bundled offline fonts, optional interface sounds and motion controls.
-- Local-first persistence, JSON backup/restore, offline PWA shell and optional Arianet cloud sync.
+- Dedicated Archive and configurable 30-day-default Trash, hierarchy reparenting and collapse controls, local-first persistence, JSON backup/restore, offline PWA shell and optional Arianet cloud sync.
 
-The current release is **v1.22.1**. Batch 13 and its capture/classification refinement are complete. The next proposed batch is **Batch 14 — Item management and hierarchy**; roadmap approval does not authorize implementation by itself.
+The current release is **v1.23.0**. Batch 14 — Item management and hierarchy — is delivered. The next roadmap batch is **Batch 15 — Recurrence, scheduling and Calendar correctness**.
 
 ## Repository structure
 
@@ -35,7 +35,7 @@ The current release is **v1.22.1**. Batch 13 and its capture/classification refi
 └── sounds/                 # Bundled interface sound assets
 ```
 
-There is no framework, npm install, build pipeline or external JavaScript CDN in the supplied v1.22.1 source. `index.html` is the main application and deployment source.
+There is no framework, npm install, build pipeline or external JavaScript CDN in the supplied v1.23.0 source. `index.html` is the main application and deployment source.
 
 ## Documentation and handoff
 
@@ -59,15 +59,15 @@ Life saves to browser-local storage first and can continue working offline after
 
 Never commit personal workspace exports, passwords, access tokens, Arianet Service/Secret Keys or private backups. Only the configured Arianet Publishable/Anon key may be used by the browser client, with RLS enabled. The detailed guide documents the current sync limitations and security rules.
 
-## Current release summary — v1.22.1
+## Current release summary — v1.23.0
 
-This refinement restores the compact title-first capture bar. The Inbox-first type menu lets Enter open the menu and Enter again create Inbox; arrow keys or Tab select Goal, Project, Task or Notes for direct creation. Double-clicking the title field or Add item button creates Inbox immediately. Life Area, priority and date controls have been removed from capture; assign those later in the existing editor. Inbox records can be dragged onto global Goals, Projects, Tasks and Notes destinations to change their canonical type in place, or onto Life Areas to assign an area. Existing completion/reopening and area-specific classification remain intact. See the Project Guide for verification evidence and remaining device/sync checks.
+Batch 14 adds per-record completion availability, a persistent Hide completed filter, one Properties surface for status/priority/dates/recurrence/reminders/relationships/completion, nested hierarchy controls and reparenting, plus dedicated Archive and Trash destinations. Trash retention defaults to 30 days and is configurable; Archive is indefinite. The workspace schema remains v1. Desktop drag reparenting is implemented, while touch reparenting is not implemented and live Arianet multi-device ordering still needs verification. See the Project Guide for exact implementation and test evidence.
 
 ## Roadmap
 
 The approved roadmap is organized into three phases:
 
-- **Core workflow (13–16):** Inbox capture, item properties/hierarchy/Archive/Trash, recurrence and Calendar correctness, Life Area organization.
+- **Core workflow (13–16):** Inbox capture, delivered item properties/hierarchy/Archive/Trash, recurrence and Calendar correctness, Life Area organization.
 - **Workspace and productivity (17–23):** navigation/Dashboard, Work/University templates, focus tools, habits, personal trackers/mood, insights, editor/profile customization.
 - **Integrations and optional expansion (24–27):** weather, automatic calendar integration, Farsi localization and an optional personal music player.
 
