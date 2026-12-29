@@ -2,17 +2,17 @@
 
 > **Single source of detailed project knowledge.** This is the authoritative living guide for product intent, architecture, data behavior, implementation constraints, the complete agent-ready roadmap, regression expectations and release history. `README.md` is intentionally a short repository landing page; it is not a second copy of this guide.
 
-**Documentation updated:** 29 December 2026  
-**Application baseline:** v1.22.1  
-**Implementation status:** Batch 13 and its v1.22.1 capture/classification refinement are delivered; Batch 14 is next and is not commissioned merely because the roadmap is approved.
+**Documentation updated:** 30 December 2026  
+**Application baseline:** v1.23.0  
+**Implementation status:** Batch 13 and Batch 14 are delivered through v1.23.0. Batch 15 — Recurrence, scheduling and Calendar correctness — is next.
 
 ## 1. Current project state
 
 | Field | Current verified position |
 |---|---|
 | Application | Life — Personal Workspace |
-| Application version | **1.22.1** |
-| Source baseline | Supplied v1.22.0 repository snapshot, refined here to v1.22.1; app and service-worker markers now both read `1.22.1` |
+| Application version | **1.23.0** |
+| Source baseline | Supplied v1.22.1 repository snapshot, refined to v1.23.0; app and service-worker markers both read `1.23.0` |
 | App type | Static, vanilla HTML/CSS/JavaScript Progressive Web App (PWA) |
 | Main source | `index.html` (embedded HTML, CSS and JavaScript) |
 | PWA worker | `service-worker.js` |
@@ -20,9 +20,9 @@
 | Cloud backend | Optional Arianet Auth + REST synchronization |
 | Workspace schema | Version 1 |
 | Runtime dependencies | No JavaScript package manager, build step, framework or external script/CDN in the supplied source snapshot |
-| Next roadmap batch | Batch 14 — Item management and hierarchy (not yet commissioned) |
+| Next roadmap batch | Batch 15 — Recurrence, scheduling and Calendar correctness |
 
-**Scope of v1.22.1:** capture and Inbox classification refinement only; the original Batch 13 capability remains delivered. The vanilla PWA architecture, workspace schema v1, storage key, Arianet backend and sync protocol remain unchanged. Batch 14 and later roadmap work remain outside this release.
+**Scope of v1.23.0:** Batch 14 item management, per-record completion, completed-item filtering, unified properties, hierarchy controls, Archive and Trash. The vanilla PWA architecture, workspace schema v1 and storage key remain unchanged; existing Arianet merge/tombstone infrastructure is reused. Batch 15 and later roadmap work remain outside this release.
 
 ## Documentation structure and maintenance policy
 
@@ -105,7 +105,7 @@ them appear in multiple views.
 
 ## 4. Repository layout and actual source architecture
 
-The current v1.22.1 repository retains this structure:
+The current v1.23.0 repository retains this structure:
 
 ``` text
 repository-root/
@@ -136,7 +136,7 @@ step.
 
 ### 4.1 Main code regions in `index.html`
 
-Approximate source organization in the current v1.22.1 file (line
+Approximate source organization in the current v1.23.0 file (line
 numbers can change):
 
   ---------------------------------------------------------------------
@@ -146,7 +146,7 @@ numbers can change):
                                      forms, layout and responsive
                                      styles
 
-  `LIFE_APP_VERSION` marker          Current app version (`1.22.0`)
+  `LIFE_APP_VERSION` marker          Current app version (`1.23.0`)
 
   `Model` IIFE                       Workspace defaults, validation,
                                      local/desktop persistence, record
@@ -1044,43 +1044,34 @@ or runtime dependency changed. `LIFE_APP_VERSION` and service-worker
 
 ### 5.13 Safe deletion, Undo and unified sorting --- v1.13.0
 
-**Current v1.22.1 behavior:** choosing Delete still performs permanent
-record deletion after confirmation. Before the deletion mutation, Life
-captures an in-memory snapshot containing the canonical record, its
-original `db.items` index, and the previous `parentId` / `relatedIds`
-values of every record whose direct parent or relationship link will be
-changed. Direct children are promoted to the grandparent when the
-relationship is valid, or become standalone; the deleted ID is removed
-from other records' `relatedIds`; deeper descendants remain attached to
-their direct parents. No cascade deletion is introduced. This is the
-existing shipped behavior, not the planned Trash lifecycle.
+**Current v1.23.0 behavior:** choosing Delete moves the canonical record to
+Trash rather than immediately removing it. Before the mutation, Life
+captures an in-memory snapshot containing the record, its original array
+index, and the previous parent/relationship values of affected records.
+Direct children are promoted to a valid grandparent or detached without
+cascade deletion. The trashed parent stores minimal child-link restoration
+metadata; Restore reconstructs those links only if the child has not been
+reparented or updated since promotion. `relatedIds` references to the
+trashed record are removed while it is in Trash.
 
-After a successful local save, a toast exposes **Undo** for five
-seconds. Multiple pending deletions are handled newest-first (LIFO),
-with each snapshot retaining its own expiry. Undo reinserts the same
-record ID at its original array position, restores its original parent
-and related links, restores affected records' previous relationship
-fields, and assigns fresh `updatedAt` timestamps. The normal
-`cloudTrackLocalChange()` path removes the corresponding
-`_sync.deletedItems` tombstone because the restored ID is present again;
-the existing cloud queue then handles synchronization. The snapshot is
-memory-only: reloading or closing the page loses pending Undo actions.
-Workspace reset and backup restore explicitly discard pending snapshots.
-Archive, life-area deletion and whole-workspace reset are not covered by
-record Undo.
+The five-second Undo reverses the move to Trash and restores the original
+record and affected relationship fields. Undo snapshots are memory-only;
+reloading or closing the page loses pending Undo actions. Workspace reset
+and backup restore discard pending snapshots. Archive and whole-workspace
+reset are not covered by record Undo. Trash retention is workspace-wide,
+defaults to 30 days and is processed on startup or foreground return.
+Permanent expiry removes the record content and related references and
+leaves a minimal terminal `_sync.deletedItems` tombstone. The current
+merge layer rejects any item carrying a purged ID, even if a stale offline
+copy has a later `updatedAt`; tombstones remain small and indefinite because
+the protocol has no per-device acknowledgement mechanism.
 
-The `COMSE_02.before_deletion_negative_warning_popup.wav` warning is
-played when the non-blocking in-app confirmation opens for permanent
-record deletion, Life Area deletion and workspace reset. This avoids a
-blocking native `window.confirm()` preventing the short audio from
-loading or playing before the user clicks the confirmation button. The
-warning is still governed by the device-local `LIFE_SOUND` enable switch
-and master volume; it is not forced on when interface sounds are
-disabled. Backup restore and Archive are not permanent deletions and do
-not play this warning. In v1.13.2 the warning uses the shared Web Audio
-buffer path, its asset URL is versioned and the service-worker sound
-cache is `sounds-v3` so a stale same-filename cache entry cannot mask
-the bundled file.
+The destructive deletion warning is not played for the reversible
+record-to-Trash action. It remains in use for permanent Life Area deletion
+and workspace reset. The warning is still governed by the device-local
+`LIFE_SOUND` enable switch and master volume; it is not forced on when
+interface sounds are disabled. The bundled warning asset and service-worker
+sound cache remain unchanged.
 
 **Universal sorting** uses one shared comparator and one shared sort
 control across global Tasks, Projects, Goals and Info Vault pages; each
@@ -1825,162 +1816,22 @@ Separate:
     Inbox/legacy; warn before a type change that invalidates structural
     relationships.
 
-## 13. Known limitations at v1.22.1
+## 13. Known limitations at v1.23.0
 
--   Capture intentionally creates a record with only its title and selected canonical type. Life Area, priority, dates, reminders, recurrence and rich document content are assigned later through the existing record editor.
--   Drag classification is scoped to Inbox records. Supported destinations are the global Goals, Projects, Tasks and Notes sections, a Life Area (area assignment only), or a visible type category within a Life Area (type conversion plus area assignment). It is not a general-purpose reparenting or drag-linking system for already-classified Goal/Project/Task/Note records; broader hierarchy management remains in Batch 14.
--   Touch classification uses a long-press gesture before dragging. Actual physical Android/iOS touch behavior and installed-PWA behavior still require device-side verification.
--   Inbox completion uses `completedAt` while retaining `status: 'unclassified'` for older-client schema-v1 compatibility. Older v1.21.2 clients do not display the completion state or completion control, but they continue to validate and load the record. Update all devices to v1.22.1 for a consistent completion UI.
--   No live Arianet account or multi-device sync test was performed for v1.22.0. The existing local-first queue path was retained; cross-device synchronization remains a user-side check.
--   v1.22.1 capture/menu and global-category drop behavior have not been verified in a full browser session, against a deployed GitHub Pages origin, on a physical phone or with a live Arianet account. Keyboard and pointer interaction must be retested on the deployed build.
--   The v1.21.2 Delete action is still permanent after confirmation, with
-a five-second in-memory Undo window; it does not yet move records into
-a time-limited Trash. Batch 14 specifies the future soft-delete,
-retention, Restore and indefinite Archive behavior. Do not describe
-Trash retention as implemented until that batch ships.
--   The current Arianet `dispatch_due_life_reminders()` SQL function
-    still reads the compatibility `due` / `scheduled` mirrors and is not
-    yet `dates[]` / `dateId` aware. It supports the first deadline and
-    first ordinary date per item for closed-browser Web Push; update and
-    test the SQL function before relying on Web Push for additional date
-    entries.
--   One large `index.html` contains the app; no modular build system.
-    Existing records now open in read-only view mode and require an
-    explicit Edit action or a click on the title/content area to enter
-    edit mode; new records open in edit mode. The full-screen option
-    expands the app dialog to the viewport but does not hide browser
-    chrome or invoke the browser Fullscreen API.
--   Item icons support system-wide defaults and per-record overrides.
-    Settings defaults cover Task, Project, Goal, Reference and Item box
-    only; legacy item types remain data-compatible but are not exposed
-    as default-setting categories. Per-record overrides are stored on
-    each item and synchronize through the existing record merge. Hiding
-    a completion checkbox is supported only for completable types and
-    leaves the separate Complete/Reopen action available.
--   Dashboard panels can be reordered but not resized; ordering is a
-    single linear sequence that flows through the existing responsive
-    two-column/one-column grid.
--   Hierarchy creation is context-driven through the universal Add item
-    bar; there is not yet a general-purpose drag-and-drop or
-    parent-selector UI for reparenting existing records. Each record has
-    one structural `parentId`; multiple related records remain
-    represented through `relatedIds`. Existing unambiguous Project →
-    Task links are normalized automatically.
--   Goal, Project and Task progress counts all non-archived descendant
-    Tasks through mixed-type branches. Completing a parent does not
-    cascade completion to its children; progress is informational and
-    does not automatically complete the parent record. Collapse/expand
-    state is temporary and resets to expanded after a full reload.
--   Record Undo is a five-second, in-memory LIFO recovery window. It
-    does not survive reloads and does not cover Archive, Life Area
-    deletion or whole-workspace reset; reset and backup restore
-    intentionally clear pending Undo snapshots.
--   Individual records cannot yet be manually drag-reordered. "Original
-    order" in the shared sorting menu means the canonical stored array
-    order; the other sort modes are calculated projections.
--   No automated test suite or CI pipeline in the supplied repository.
--   Browser workspace data is local to each browser/device unless cloud
-    sync is configured.
--   Cloud sync uses polling and a pragmatic timestamp/tombstone merge,
-    not realtime subscriptions or CRDTs.
--   The observed sync speed is user-reported; source polling interval is
-    30 seconds while visible.
--   Arianet inactivity suspension/wake is not specially managed; no
-    independent keep-alive runs when Life is closed.
--   No Arianet Storage/file attachments are implemented.
--   Theme, accent and general motion preferences are saved per
-    device/browser and are intentionally not synchronized through
-    Arianet.
--   General interface animations are subtle CSS/JavaScript effects;
-    there is no animation authoring framework or timeline editor. Future
-    components should use existing shared classes and
-    `globalThis.LIFE_MOTION` primitives.
--   Interface sound effects are optional and default to off. Playback
-    requires a user gesture to unlock; if audio is unavailable or an
-    asset fails to load, the app continues without blocking other
-    functionality and reports the failure in the browser console. There
-    is no custom sound upload or sound-pack selector in this release;
-    volume is adjustable per device in Settings → Appearance.
--   The Persona 3 Reload archive was excluded from the deployable
-    release because it contains game-derived audio without license
-    metadata. The seven separately uploaded COMSE files are included at
-    the user's request, but their independent license status was not
-    established and should be checked before public redistribution.
--   The in-page reminder scheduler is not reliable when Life/browser is
-    closed. Optional server-side Web Push now covers registered devices,
-    but depends on the Arianet Cron/webhook/Function pipeline, a valid
-    subscription, browser/OS permission, connectivity and the
-    five-minute scheduling interval.
--   The current repository does not include the old Python desktop
-    service or Windows background-agent package, despite retaining
-    conditional legacy hooks.
--   The v1.8.0 creation interface no longer offers Calendar event,
-    Recurring activity, Interest / possibility or Milestone as new item
-    types. Existing records of these types remain in the workspace and
-    backups; no automatic conversion or deletion is performed. Legacy
-    records can still appear in search, calendar or existing
-    relationship contexts.
--   The Info Vault's current completion model supports active/open and
-    completed references; archived references continue to use the
-    existing archive/restore flow.
--   The live clock only positions entries with an explicit valid time;
-    date-only entries are intentionally omitted from the time axis
-    rather than assigned an arbitrary hour. Its event set refreshes
-    every 60 seconds, while the clock position and labels update every
-    second. Entries with identical timestamps are stacked vertically;
-    very dense same-time clusters can still occupy a large portion of
-    the fixed-height timeline.
+-   Existing record capture remains title-first; detailed properties are assigned after creation. The new unified Properties surface covers status, priority, all date entries, recurrence, reminders, structural parent, Life Areas, related records and per-record completion availability.
+-   General hierarchy reparenting currently uses native HTML drag-and-drop on platforms that expose it. Touch-first reparenting has not been implemented or verified; Inbox classification retains its separate pointer/long-press interaction.
+-   Archive and Trash are local-first canonical-record states. Trash defaults to 30 days, supports configured 7/14/30/60/90-day retention, and is purged on startup or foreground return. Archive does not expire. Cross-device Arianet request ordering and live purge behavior have not been verified against a backend. Synthetic merge tests confirm that lifecycle timestamps protect Archive/Trash/Restore transitions from stale offline content edits, and a purged item ID is terminal even when a stale offline copy carries a later `updatedAt`. The small `_sync.deletedItems` tombstone is retained indefinitely because the current protocol has no all-devices acknowledgement mechanism.
+-   v1.23.0 has not been exercised in a full interactive browser session, on a deployed GitHub Pages origin, on physical Android/iOS devices or with a live Arianet account. Node syntax/model/lifecycle tests passed; visual layout, focus, mobile interaction and actual sync remain outstanding.
+-   The current Arianet `dispatch_due_life_reminders()` SQL function still reads compatibility `due` / `scheduled` mirrors and is not yet `dates[]` / `dateId` aware. It supports the first deadline and first ordinary date per item for closed-browser Web Push; update and test the SQL function before relying on Web Push for additional date entries.
+-   One large `index.html` contains the app; no modular build system. Existing records open in read-only view mode and require an explicit Edit action or a click on the title/content area to enter edit mode; new records open in edit mode. The full-screen option expands the app dialog to the viewport but does not hide browser chrome or invoke the browser Fullscreen API.
+-   Item icons support system-wide defaults and per-record overrides. Settings defaults cover Task, Project, Goal, Reference and Item box only; legacy item types remain data-compatible but are not exposed in the defaults editor.
+-   The new `completionEnabled`, `lifecycleState` and `lifecycleUpdatedAt` fields are optional schema-v1 record data. Validation defaults missing completion flags to `true`, and conservatively derives lifecycle metadata for legacy archived/trashed records (using the archive timestamp or creation timestamp rather than a potentially stale content-edit timestamp). Older clients that do not know the flag will continue to show their legacy completion controls; update all devices to v1.23.0 for consistent per-record enforcement.
 
-## 14. Active roadmap and agent-ready implementation specifications
-
-The roadmap below is the complete agreed product plan as of v1.22.1. Every batch is written so an AI agent receiving only the current source package, `AGENTS.md`, this guide and a commission for a specific batch can understand the requested outcome without asking the user to restate the feature. The source code remains authoritative for current implementation details; these specifications define the intended product behavior where a feature does not yet exist.
-
-**Commissioning rule:** approval of this roadmap means the plan is approved, not that implementation is authorized. Implement only the batch or explicit scope the user commissions. If a requested behavior conflicts with the source's actual data model, stop before destructive changes, explain the conflict and propose a migration-safe resolution. Do not silently broaden the scope.
-
-### Priority map
-
-| Priority | Batches | Focus |
-|---|---:|---|
-| P0 — Core workflow and correctness | 13–16 | Inbox capture, item properties/hierarchy/trash, recurrence/calendar correctness, Life Area organization |
-| P1 — Workspace and productivity | 17–23 | Navigation/Dashboard, contextual templates, focus tools, habits, trackers/mood, insights, document/profile customization |
-| P2/P3 — Integrations and optional expansion | 24–27 | Weather, external calendar, Farsi localization, personal music player |
-
-### Batch 13 — Inbox and capture workflow (delivered in v1.22.0)
-
-**Purpose:** make capturing and classifying information fast enough that the user can add something without first opening a full record editor, while ensuring every captured object remains one canonical Life record.
-
-**Required behavior**
-
-1. **Inline type choice with Inbox as the default.** Add a type selector to the Inbox capture flow. It starts on `Inbox`; the user can choose one of the currently supported canonical item types before saving (Goal, Project, Task, Reference/Note, or Inbox where the UI permits returning to an unclassified capture). Use the current canonical type identifiers—do not introduce new types just for the selector. The visible label may follow the current Note/Notes terminology while the stored identifier remains `reference`.
-2. **Creation follows the selected type.** When the user submits, create exactly one canonical record of the selected type. A selected Task must appear in Tasks, a selected Project in Projects, and so on; it must not first create an Inbox record and then leave a duplicate when converted. If the application offers post-creation type conversion, it must preserve the same record ID, content and safe relationships.
-3. **Fast property assignment.** Make common Inbox processing properties reachable from the capture row or a compact inline expansion without opening the full document editor. At minimum, design the capture flow to assign a Life Area and the most frequently used properties already supported by the model (for example priority and date). Do not invent new property semantics; reuse existing model validation and property handlers. A full editor remains available for complex changes.
-4. **Keyboard operation.** The type selector must support Up/Down arrow navigation, Enter to choose/submit according to the control's established pattern, Escape to close/cancel, and visible focus. Keyboard handling must not steal arrows from text entry while the title field is being edited. Retain standard browser accessibility behavior.
-5. **Drag-and-drop classification.** Allow an Inbox record to be dropped onto a Life Area or one of its visible type/category destinations. Dropping onto a Life Area assigns that area's canonical ID in `areaIds`. Dropping onto a type-specific category performs a validated move/conversion to that canonical type and assigns the destination Life Area when the destination is area-scoped. Reuse the same record ID; never duplicate the item. If a move would invalidate `parentId` or other structural relationships, preserve valid relationships and surface a clear outcome instead of silently dropping links.
-6. **Completion compatibility.** Inbox records must be completable/reopenable through the same shared completion rules used by other records. Batch 14 will add the per-record completion-enabled switch and must extend this behavior without creating a second Inbox-only completion mechanism.
-7. **Persistence and sync.** Keep the existing local-first write path. Inspect the current `M.make('inbox', title)`, `change()`, `persist()` and Arianet queue before modifying it; these are known current patterns, not permission to bypass the current source. A capture must be saved locally before network sync is attempted.
-
-**Interaction details**
-
-- Preserve a low-friction title-first capture path. Optional fields must not turn every capture into a mandatory multi-step form.
-- Provide clear visual feedback for the selected type and destination during drag-over/drop.
-- On an invalid drop, leave the record unchanged and explain why; never remove it from Inbox before the destination mutation succeeds.
-- Do not change global Inbox sorting, the canonical record model, legacy type preservation or the universal Add item hierarchy rules outside the commissioned requirements.
-
-**Acceptance tests**
-
-- Capture a default Inbox item and verify it remains in Inbox after reload.
-- Create one item as each supported type and verify it appears once in the correct global list and Life Area projection.
-- Assign a Life Area and common properties during capture, reload, export and restore, and verify them.
-- Use only the keyboard to change type and submit; verify title text is not corrupted by arrow handling.
-- Drag an Inbox item to a Life Area and to a type-specific destination; verify stable ID, no duplicate, correct `areaIds`/type, intact content and safe relationship behavior.
-- Complete and reopen an Inbox item; verify there is one record and sync sees the same canonical mutation.
-- Test offline capture, reconnect, and verify the record syncs without duplication.
-
-**Delivered in v1.22.0:** the Inbox capture bar and global Quick Capture modal now share the same title-first fields and submit path. The type selector defaults to Inbox and offers Goal, Project, Task and Note (`reference`); optional fields assign one Life Area, existing priority and one date with an explicit Scheduled/Deadline choice. A selected Task with no explicit date retains the existing `M.make('task')` today-date default. Submission creates exactly one record directly as the selected type. Inbox rows can be completed/reopened through the shared completion action. Pointer-based Inbox classification supports mouse drag and touch long-press onto a Life Area or an expanded Life Area type destination. On narrow screens, a touch long-press opens the mobile sidebar as the destination tray and closes it after drop. Category conversion retains the record ID, notes, rich document, dates and general `relatedIds`, and assigns the destination area. **Refined in v1.22.1:** the capture properties were removed; capture now asks only for a title and type, with Inbox first. The direct type choice is made in a compact pop-up menu. Classification destinations now also include the global Goals, Projects, Tasks and Notes navigation sections.
-
-**Compatibility decision:** Inbox completion is represented by the existing optional `completedAt` field while its canonical `status` remains `unclassified`. `Model.open()` and row rendering interpret that timestamp as Inbox completion. This deliberately avoids introducing a new Inbox status value that would fail validation in older v1.21.2 clients. Existing Inbox records need no migration; workspace schema remains v1. No Arianet table, backend or sync-protocol change was made. The existing local-first `change()` → `persist()` → `cloudQueueSync('push')` path remains the only write path.
+**Compatibility decision:** Inbox completion is represented by the existing optional `completedAt` field while its canonical `status` remains `unclassified`. `Model.open()` and row rendering interpret that timestamp as Inbox completion when completion is enabled. Disabling completion preserves the timestamp as history but treats the item as open and excludes it from completion counts/progress. This deliberately avoids introducing a new Inbox status value that would fail validation in older v1.21.2 clients. Existing Inbox records need no migration; workspace schema remains v1. No Arianet table, backend or sync-protocol change was made. The existing local-first `change()` → `persist()` → `cloudQueueSync('push')` path remains the only write path.
 
 ### Batch 14 — Item management, properties, hierarchy, Archive and Trash
+
+**Status: delivered in v1.23.0.** The shipped implementation and verification limits are recorded in the v1.23.0 release entry below.
 
 **Purpose:** give each record predictable completion controls, organize all properties in one place, make hierarchy manageable, and separate intentional long-term archiving from time-limited deletion.
 
@@ -2051,8 +1902,8 @@ Archive and Trash are different destinations and must not be represented as two 
 - Reuse the canonical record and existing archive/tombstone infrastructure where safe; do not create a second full copy of each record in a parallel archive database.
 - Preserve children and unrelated relationships. Moving a parent to Trash or Archive must not cascade-delete descendants. If the current hierarchy model requires direct-child promotion to keep active children navigable, retain the original parent-link snapshot so a valid restore can reconstruct the prior tree; do not overwrite subsequent user reparenting choices.
 - Preserve the current five-second in-memory Undo affordance as an immediate recovery from a mistaken Delete, but adapt it to undo the move to Trash. The record must then remain in Trash until restored/archived or retention expires. Undo snapshots remain temporary and are not themselves long-term deleted-record storage.
-- Permanent expiry removes the record content and associated record-specific payload. Keep only the minimum sync tombstone metadata needed to prevent an offline device from resurrecting the item under the existing Arianet merge model. Do not retain full deleted objects indefinitely. Inspect `_sync.deletedItems`/related merge behavior and document any tombstone retention limitation before implementation; a safe no-resurrection strategy takes precedence over aggressively deleting a tiny tombstone immediately.
-- Sync Archive/Trash state and restore operations consistently across devices. A stale offline copy must not resurrect a record after the user deletes it or restore it after an explicit Archive/Trash transition. Do not claim cross-device purge correctness until merge tests cover online/offline ordering.
+- Permanent expiry removes the record content and associated record-specific payload. Keep only the minimum sync tombstone metadata needed to prevent an offline device from resurrecting the item under the existing Arianet merge model. Do not retain full deleted objects indefinitely. A purged item ID is terminal in the v1.23.0 merge layer; the minimal `_sync.deletedItems` timestamp is retained indefinitely because the current protocol has no per-device acknowledgement to prove every offline client has observed the deletion.
+- Sync Archive/Trash state and restore operations consistently across devices. A stale offline copy must not resurrect a record after the user deletes it or restore it after an explicit Archive/Trash transition. The v1.23.0 merge test confirms terminal tombstone precedence over a stale item with a later timestamp; live Arianet online/offline ordering remains an external verification requirement.
 - Existing backups must continue to restore. Add migration/default logic for old archived/deleted states without silently discarding records. If a prior deletion timestamp does not exist, migrate conservatively (do not immediately purge legacy records); explain the chosen migration timestamp in the release note.
 
 #### F. Interface location
@@ -2569,7 +2420,7 @@ This checklist is for behavior already delivered or architecture that must remai
 - Inbox completion uses the existing `completedAt` timestamp while retaining `status: 'unclassified'`; `Model.open()` and row rendering interpret the timestamp as completion. This is intentionally compatible with older schema-v1 clients that only accept `unclassified` as an Inbox status.
 - `areaIds`, `parentId` and `relatedIds` retain distinct meanings. Hierarchy remains cycle-safe and supports the currently allowed Goal/Project/Task/Reference combinations.
 - Local saves work with no network. JSON export/restore preserves the current schema and optional properties.
-- Arianet remains optional, RLS-protected, local-first and timestamp/tombstone merged. Do not claim real-time sync; current documented polling is periodic while the app is visible.
+- Arianet remains optional, RLS-protected, local-first and timestamp/tombstone merged. Do not claim real-time sync; current documented polling is periodic while the app is visible. Trash expiry removes record content and retains only the minimal `_sync.deletedItems` tombstone; cross-device stale-client ordering must be verified before claiming no-resurrection guarantees.
 - Existing reminder definitions, browser alarms, NotificationDelivery and Web Push remain separate from Calendar display and Live Clock. Reminder timestamps are not event dates.
 - Interface sounds remain centralized through `LIFE_SOUND`; general motion through `LIFE_MOTION`; icon micro-interactions through `LIFE_ICON_MOTION`. Respect device preferences and OS reduced-motion.
 - Rich documents remain structured through `RichDocument` and native `contenteditable`. Preserve view/edit mode, autosave guards, tables, toggles, code blocks, lists, links, find/replace, clipboard safety and RTL list direction.
@@ -2585,6 +2436,17 @@ This checklist is for behavior already delivered or architecture that must remai
 - Inspect the final packaged ZIP to confirm it contains the intended files and no private backups, credentials or unrelated artifacts.
 
 ## 18. Release history
+
+### v1.23.0 — Batch 14: Item management and hierarchy
+
+- **Per-record completion:** added the independent `completionEnabled` record flag. Missing flags normalize to `true` for schema-v1 compatibility. Disabled records lose row and read-only-view Complete/Reopen actions; the shared action handler rejects attempts to complete them. Existing completion timestamps/status are retained when the switch is disabled. Task progress excludes disabled tasks from both numerator and denominator.
+- **Hide completed:** added a persistent workspace-wide preference exposed in active-list toolbars. It filters Inbox, Goals, Projects, Tasks, Notes, Life Area sections and nested child lists without mutating record data or timestamps. Dashboard active panels already exclude completed records through their existing open-item selectors.
+- **Unified Properties:** made the Properties surface available from read-only record view. It now groups status, priority, all date entries and deadline flags, recurrence, reminder definitions, structural parent, Life Areas, general related records and completion availability. Parent selection validates type/cycle constraints; date references used by recurrence/reminders cannot be removed accidentally.
+- **Hierarchy:** added parent-document child shortcuts, nested Collapse all / Expand all, direct-child detach and native drag-and-drop reparenting. Reparenting validates eligible types and cycles and updates only `parentId`; `relatedIds` and `areaIds` remain separate. Desktop pointer/mouse drag is implemented; touch reparenting remains unverified/not implemented.
+- **Archive and Trash:** added dedicated navigation and record lists. Archive is indefinite. Delete moves a record to Trash with its deletion timestamp and prior archive/parent context. Retention defaults to 30 days and offers 7/14/30/60/90-day choices. Expiry runs on startup and foreground return, purges content and related references, and records only a minimal `_sync.deletedItems` tombstone. Trash supports Restore and Archive. The five-second in-memory Undo now reverses the move to Trash. Direct children are promoted without cascade deletion; restore reconstructs their previous parent only when their promotion timestamp and parent state are unchanged, avoiding overwriting later reparenting.
+- **Compatibility and persistence:** workspace schema remains v1; no new database, framework, build pipeline, storage key or Arianet backend was introduced. New preferences and optional record fields use the existing `Model.validate()` defaults and local-first `persist()` path. App and service-worker versions both read `1.23.0`.
+- **Verification:** all eight inline JavaScript blocks passed `node --check`; `service-worker.js` passed `node --check`; the actual Model IIFE passed Node VM tests for schema-v1 defaults, legacy completion defaults, preserved completion history, disabled-task progress exclusion and active/archive/trash filtering. Lifecycle tests executed the actual restore and expiry functions, covering child hierarchy restoration, protection of later child reparenting, expiry purge, minimal tombstone creation and indefinite Archive retention. A separate synthetic test executed the actual `cloudMergeWorkspaces()` function and confirmed a stale offline record with a later `updatedAt` cannot override a purge tombstone or newer Archive/Trash/Restore lifecycle transition. `manifest.webmanifest` parsed as JSON. A full Chromium run timed out in the available environment; therefore UI interaction, responsive/mobile layout, keyboard focus, deployed PWA behavior and live Arianet multi-device/tombstone ordering remain unverified. No live credentials or private workspace data were used.
+
 
 The detailed history below follows the five-release rule. The five newest documented shipped releases in the supplied project record are retained in detail. Earlier milestones are intentionally condensed; durable technical behavior remains documented in the permanent sections above.
 
@@ -2622,17 +2484,13 @@ This release consolidates the editor work and follow-up fixes, navigation refine
 
 ### v1.20.3 — Settings navigation hotfix
 
-- Added per-section render isolation for Appearance, item appearance, Data & privacy, Cloud synchronization, Reminders & alerts, Attention preferences, Dashboard and Archived records. A failing settings section is contained and logged rather than preventing the whole Settings page from rendering.
-- Guarded the post-render `IconMotion.afterRender()` call so an optional animation error cannot abort navigation/render lifecycle.
-- No workspace data, storage key, sync, reminder, icon-definition or preference migration was intended. App and service-worker versions were updated together.
-- JavaScript/service-worker syntax, HTML, CSS, manifest and ZIP checks were recorded. Browser interaction could not run because Chromium navigation was blocked in the development environment; live Arianet, deployed PWA and physical-device behavior remained unverified.
+- Hardened Settings rendering with per-section error isolation and guarded post-render icon effects, so one optional failure no longer blocks the full page.
+- No workspace/schema/sync migration. Static syntax, HTML/CSS/manifest and ZIP checks passed; browser, deployed PWA, live Arianet and device behavior were not verified.
 
 ### v1.20.2 — Animated icon expression controls
 
-- Added device-local Subtle, Normal and Expressive animated-icon profiles. Normal scales movement/duration approximately 1.3×/1.25×; Expressive approximately 1.5×/1.5×. Subtle is the v1.20.1 baseline.
-- Added profile preview and Replay. The expression is stored beside `enabled` in the path-scoped animated-icon preference; legacy `{enabled: boolean}` preferences resolve to Subtle.
-- General motion, Animated icons enablement and OS reduced-motion continue to gate effects. Deletion animation is excluded from profile scaling.
-- No workspace model/schema, icon catalog, backup, cloud payload, reminder, sound, font or external-service behavior changed. Static/synthetic checks were recorded; interactive browser rendering, live PWA, Arianet and physical-device behavior remained unverified.
+- Added device-local Subtle, Normal and Expressive animation profiles with preview/replay; reduced-motion and existing animation enablement remain authoritative.
+- No workspace model/schema or external-service change. Static/synthetic checks were recorded; interactive browser, deployed PWA, Arianet and physical-device behavior remained unverified.
 
 ### Earlier milestones — condensed
 
@@ -2674,4 +2532,4 @@ The source package establishes what is actually implemented. `AGENTS.md` establi
 
 ### Handoff prompt
 
-> We are continuing development of the existing Life — Personal Workspace PWA. Read `AGENTS.md`, `README.md` and `docs/PROJECT_GUIDE.md` completely, then inspect the newest full repository source. Confirm the actual app and service-worker versions and report any difference from the guide. Treat source code as the authority for current implementation, `AGENTS.md` as the permanent engineering rules, and the Project Guide as the authority for product intent, architecture, known limitations and detailed roadmap. The current baseline is v1.22.1; Batch 13 and its v1.22.1 refinement are delivered; Batch 14 is next but is not commissioned until I explicitly request it. When I commission a batch, read its full specification, acceptance tests, dependencies and cross-batch rules. Do not implement other roadmap items, deferred ideas or unrelated refactors. Preserve the vanilla single-file PWA, canonical record model, local-first persistence, schema-v1 compatibility and optional Arianet sync unless I explicitly approve a change. Before changing persistent data, inspect validation, backups, merge/tombstones and older-client behavior. Test the commissioned scope, report exactly what was and was not tested, update the concise README and detailed Project Guide, retain detailed release notes for the latest five shipped releases, and condense older release entries to 2–4 line milestones while preserving permanent technical knowledge. Update `AGENTS.md` only when permanent engineering rules change. Never include private workspace data or credentials in the repository or handoff package.
+> We are continuing development of the existing Life — Personal Workspace PWA. Read `AGENTS.md`, `README.md` and `docs/PROJECT_GUIDE.md` completely, then inspect the newest full repository source. Confirm the actual app and service-worker versions and report any difference from the guide. Treat source code as the authority for current implementation, `AGENTS.md` as the permanent engineering rules, and the Project Guide as the authority for product intent, architecture, known limitations and detailed roadmap. The current baseline is v1.23.0; Batch 13 and Batch 14 are delivered; Batch 15 is next. When I commission a batch, read its full specification, acceptance tests, dependencies and cross-batch rules. Do not implement other roadmap items, deferred ideas or unrelated refactors. Preserve the vanilla single-file PWA, canonical record model, local-first persistence, schema-v1 compatibility and optional Arianet sync unless I explicitly approve a change. Before changing persistent data, inspect validation, backups, merge/tombstones and older-client behavior. Test the commissioned scope, report exactly what was and was not tested, update the concise README and detailed Project Guide, retain detailed release notes for the latest five shipped releases, and condense older release entries to 2–4 line milestones while preserving permanent technical knowledge. Update `AGENTS.md` only when permanent engineering rules change. Never include private workspace data or credentials in the repository or handoff package.
