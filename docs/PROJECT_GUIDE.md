@@ -3,16 +3,16 @@
 > **Single source of detailed project knowledge.** This is the authoritative living guide for product intent, architecture, data behavior, implementation constraints, the complete agent-ready roadmap, regression expectations and release history. `README.md` is intentionally a short repository landing page; it is not a second copy of this guide.
 
 **Documentation updated:** 30 December 2026  
-**Application baseline:** v1.23.0  
-**Implementation status:** Batch 13 and Batch 14 are delivered through v1.23.0. Batch 15 — Recurrence, scheduling and Calendar correctness — is next.
+**Application baseline:** v1.23.1  
+**Implementation status:** Batch 13 and Batch 14 are delivered through v1.23.0. Hotfix 1 of 3 is delivered as v1.23.1; hotfixes 2 and 3 remain. Batch 15 — Recurrence, scheduling and Calendar correctness — follows those hotfixes.
 
 ## 1. Current project state
 
 | Field | Current verified position |
 |---|---|
 | Application | Life — Personal Workspace |
-| Application version | **1.23.0** |
-| Source baseline | Supplied v1.22.1 repository snapshot, refined to v1.23.0; app and service-worker markers both read `1.23.0` |
+| Application version | **1.23.1** |
+| Source baseline | v1.23.0 repository plus Hotfix 1; app and service-worker markers both read `1.23.1` |
 | App type | Static, vanilla HTML/CSS/JavaScript Progressive Web App (PWA) |
 | Main source | `index.html` (embedded HTML, CSS and JavaScript) |
 | PWA worker | `service-worker.js` |
@@ -22,7 +22,7 @@
 | Runtime dependencies | No JavaScript package manager, build step, framework or external script/CDN in the supplied source snapshot |
 | Next roadmap batch | Batch 15 — Recurrence, scheduling and Calendar correctness |
 
-**Scope of v1.23.0:** Batch 14 item management, per-record completion, completed-item filtering, unified properties, hierarchy controls, Archive and Trash. The vanilla PWA architecture, workspace schema v1 and storage key remain unchanged; existing Arianet merge/tombstone infrastructure is reused. Batch 15 and later roadmap work remain outside this release.
+**Scope of v1.23.1:** Hotfix 1 corrects completion availability and completed-list visibility. Completion is now controlled by a type-wide master setting plus an individual-record override; disabled completion removes every completion action rather than substituting a text button. Hide completed is stored independently for global type lists, each Life Area category and each individual record child list. Workspace schema v1, storage key, canonical record shape, Arianet merge behavior and backend remain unchanged. Document/hierarchy layout and sidebar/Archive/Trash navigation refinements remain in hotfixes 2 and 3.
 
 ## Documentation structure and maintenance policy
 
@@ -105,7 +105,7 @@ them appear in multiple views.
 
 ## 4. Repository layout and actual source architecture
 
-The current v1.23.0 repository retains this structure:
+The current v1.23.1 repository retains this structure:
 
 ``` text
 repository-root/
@@ -136,7 +136,7 @@ step.
 
 ### 4.1 Main code regions in `index.html`
 
-Approximate source organization in the current v1.23.0 file (line
+Approximate source organization in the current v1.23.1 file (line
 numbers can change):
 
   ---------------------------------------------------------------------
@@ -146,7 +146,7 @@ numbers can change):
                                      forms, layout and responsive
                                      styles
 
-  `LIFE_APP_VERSION` marker          Current app version (`1.23.0`)
+  `LIFE_APP_VERSION` marker          Current app version (`1.23.1`)
 
   `Model` IIFE                       Workspace defaults, validation,
                                      local/desktop persistence, record
@@ -1044,7 +1044,7 @@ or runtime dependency changed. `LIFE_APP_VERSION` and service-worker
 
 ### 5.13 Safe deletion, Undo and unified sorting --- v1.13.0
 
-**Current v1.23.0 behavior:** choosing Delete moves the canonical record to
+**Behavior retained in v1.23.1:** choosing Delete moves the canonical record to
 Trash rather than immediately removing it. Before the mutation, Life
 captures an in-memory snapshot containing the record, its original array
 index, and the previous parent/relationship values of affected records.
@@ -1099,6 +1099,8 @@ format or runtime dependency changed.
 
 ### 5.14 Item viewing, full-screen and per-type appearance --- v1.14.0
 
+> **Historical note:** the `showCheckbox` behavior described in this original section was superseded by v1.23.1. Current completion availability semantics and migration are defined in §5.16.
+
 The record editor now has two explicit modes tracked in
 `editorContext.mode`:
 
@@ -1129,41 +1131,39 @@ The record editor now has two explicit modes tracked in
 Per-type item appearance is a workspace setting, not a device-local
 theme setting. `Model.fresh()` supplies defaults and `Model.validate()`
 normalizes optional `settings.itemAppearance` for each
-`Model.itemAppearanceTypes` entry. Each config contains:
+`Model.itemAppearanceTypes` entry. Each current config contains icon/color settings and the completion master switch:
 
 ``` js
-{ icon: 'task', color: '', showCheckbox: true }
+{ icon: 'task', color: '', completionEnabled: true, showCheckbox: true }
 ```
+
+`showCheckbox` is retained as a compatibility mirror for older v1.23.0 clients; current code treats it as an alias of `completionEnabled`. See §5.16 for current behavior.
 
 `icon` must be one of `Model.itemIconNames`; `color` is an empty string
 (inherit the surrounding theme color) or a validated six-digit hex
-color; `showCheckbox` is boolean and defaults according to
-`Model.completableTypes`. The built-in SVG path map in `index.html`
+color; `completionEnabled` is boolean and defaults according to
+`Model.completableTypes`. The validator mirrors its value to legacy
+`showCheckbox` for compatibility. The built-in SVG path map in `index.html`
 supplies the icon choices; do not introduce an external icon library or
 runtime dependency. `itemIcon(type)` is the shared renderer for record
 rows, the editor identity line, global item navigation, life-area
 subsection navigation/pillars, quick-add type choices, empty states and
 item-type selection controls.
 
-The Settings → Item appearance panel allows the user to select an icon
-shape, switch between theme color and a custom color, show/hide the
-completion checkbox for completable types, and reset one type to its
-default. Settings are persisted through the ordinary workspace
+The Settings → Default item appearance panel allows the user to select an icon
+shape, switch between theme color and a custom color, enable/disable
+completion for each completable type, and reset one type to its default. Settings are persisted through the ordinary workspace
 `change()` / `persist()` path and therefore participate in existing JSON
 backup and Arianet settings synchronization. Old schema-v1 backups
 without `itemAppearance` receive safe defaults; workspace schema remains
 version 1.
 
-Checkbox visibility is presentation only. For completable types, when
-`showCheckbox` is false the list row renders a distinct text
-Complete/Reopen action in place of the checkbox; the view-mode editor
-also exposes Mark complete/Reopen. Completion continues to use the
-existing status model, completion timestamps, repeat behavior, sound and
-progress recalculation. Never remove the completion state or action when
-hiding a checkbox. Inbox/Recurring/Interest are not completion-checkbox
-types, although their default type icons remain customizable. Retired
-Responsibility and Commitment records also receive icon settings so
-existing legacy records can retain customized appearance.
+Prior to v1.23.1, checkbox visibility was presentation-only and a hidden
+checkbox was replaced by a Complete/Reopen text action. That behavior is
+retired. Current settings disable completion actions entirely when the
+type-level master is off; see §5.16. Inbox/Recurring/Interest are not all
+represented by the five active appearance categories, although legacy
+record types remain data-compatible.
 
 At the original v1.14.0 release, no per-record icon override was
 implemented; that release exposed only per-type defaults. This
@@ -1189,10 +1189,9 @@ for exactly five categories:
 
 Each default can select one of the bundled SVG symbols, select
 `No icon`, use the theme color or a custom six-digit hex color, and
-reset to the built-in default. Completable types retain the existing
-optional `showCheckbox` preference and the distinct Complete/Reopen
-action when hidden. The Inbox/Item box category has no completion
-checkbox.
+reset to the built-in default. Current completion availability is
+controlled separately by the type-level master and per-record override
+documented in §5.16.
 
 **Per-record overrides** live on the canonical record as an optional
 object:
@@ -1261,6 +1260,69 @@ empty row wrapper; editor picker
 open/search/selection/color/remove/reset/outside-click/Escape behavior;
 save/reopen persistence; and responsive layout. Live Arianet
 synchronization and physical PC/phone verification remain outstanding.
+
+### 5.16 Completion availability and independent completed filters --- v1.23.1
+
+Hotfix 1 of 3 replaces the earlier presentation-only checkbox option with
+a real completion capability gate and replaces the workspace-wide
+Hide completed preference with independently scoped list preferences.
+
+**Completion availability:**
+
+- `settings.itemAppearance[type].completionEnabled` is the type-level
+  master for the five current Settings categories: `task`, `project`,
+  `goal`, `reference` (Notes) and `inbox`. It defaults to `true` for
+  completable types and `false` for other types.
+- Each completable record retains its optional `completionEnabled`
+  Boolean, defaulting to `true`. The effective permission is the logical
+  AND of the type master and the record flag. A per-record opt-out never
+  changes the type-level master or other records.
+- When effective completion is disabled, rows render neither a checkbox
+  nor a text Complete/Reopen substitute. The shared completion handler,
+  status-choice controls and save validation reject transitions into a
+  terminal completed state. Existing completed status and timestamps are
+  retained as historical record data; disabling the control does not
+  silently reopen the item. Disabled Tasks are excluded from automatic
+  project/goal/task completion progress totals.
+- Validation migrates old `settings.itemAppearance[type].showCheckbox`
+  values into `completionEnabled` only when the new field is absent, then
+  mirrors `completionEnabled` back to `showCheckbox`. This compatibility
+  alias helps older v1.23.0 clients retain the preference in their
+  stored settings, but those clients do not understand the new enforcement
+  semantics and may still show their legacy Complete/Reopen action. Update
+  all devices to v1.23.1 before relying on a disabled completion gate.
+- The schema remains v1. No record identity, completion history, reminder,
+  recurrence or Arianet merge format changes.
+
+**Independent Hide completed preferences:**
+
+- Preferences are stored in `settings.hideCompletedViews`, keyed by
+  stable view context: `global:<type>` for global category lists,
+  `area:<areaId>:<type>` for each Life Area category and
+  `children:<recordId>` for each individual record's child list.
+- Global category keys include `task`, `project`, `goal`, `reference`
+  (Notes) and `inbox`. Life Area keys are independent by area and type.
+  Each record's child hierarchy uses its own child-list key.
+- Within nested hierarchy rows in a global or Life Area list, child
+  records use the preference for their own item type (and the matching
+  Life Area, where applicable), rather than inheriting the root list's
+  category preference. Within a record's own child list, all descendants
+  remain controlled by that record-specific child-list preference.
+- Existing `settings.hideCompleted` is retained as the fallback for
+  contexts that do not yet have an explicit `hideCompletedViews` value.
+  The first time a user changes a particular list, that context receives
+  its own Boolean override. Filtering is view-only and never mutates
+  record status, timestamps, hierarchy, archive or trash state.
+- The explicit Completed section filter remains available. Dashboard
+  panels continue to use their existing open-item selectors and do not
+  receive a duplicate global toggle.
+
+**Verification contract:** test type master off/on across all records of
+a type, individual opt-out across sibling records, row/editor/property
+completion routes, preserved historical completion fields, progress
+exclusion, legacy `showCheckbox` migration and mirror, and independent
+visibility round-trips for global, per-Life-Area, nested-category and
+per-record child-list contexts.
 
 ## 6. Local persistence, backups and offline operation
 
@@ -1816,16 +1878,16 @@ Separate:
     Inbox/legacy; warn before a type change that invalidates structural
     relationships.
 
-## 13. Known limitations at v1.23.0
+## 13. Known limitations at v1.23.1
 
 -   Existing record capture remains title-first; detailed properties are assigned after creation. The new unified Properties surface covers status, priority, all date entries, recurrence, reminders, structural parent, Life Areas, related records and per-record completion availability.
 -   General hierarchy reparenting currently uses native HTML drag-and-drop on platforms that expose it. Touch-first reparenting has not been implemented or verified; Inbox classification retains its separate pointer/long-press interaction.
 -   Archive and Trash are local-first canonical-record states. Trash defaults to 30 days, supports configured 7/14/30/60/90-day retention, and is purged on startup or foreground return. Archive does not expire. Cross-device Arianet request ordering and live purge behavior have not been verified against a backend. Synthetic merge tests confirm that lifecycle timestamps protect Archive/Trash/Restore transitions from stale offline content edits, and a purged item ID is terminal even when a stale offline copy carries a later `updatedAt`. The small `_sync.deletedItems` tombstone is retained indefinitely because the current protocol has no all-devices acknowledgement mechanism.
--   v1.23.0 has not been exercised in a full interactive browser session, on a deployed GitHub Pages origin, on physical Android/iOS devices or with a live Arianet account. Node syntax/model/lifecycle tests passed; visual layout, focus, mobile interaction and actual sync remain outstanding.
+-   v1.23.1 has been exercised in an isolated in-memory Chromium page (mocked localStorage) for the Hotfix 1 completion and filtering paths, plus static and synthetic Model checks. A deployed GitHub Pages origin, physical Android/iOS devices and live Arianet sync have not been tested. The new settings are written through the existing workspace persistence path; the user has separately reported that their current Arianet sync works. Do not claim a newly run multi-device verification.
 -   The current Arianet `dispatch_due_life_reminders()` SQL function still reads compatibility `due` / `scheduled` mirrors and is not yet `dates[]` / `dateId` aware. It supports the first deadline and first ordinary date per item for closed-browser Web Push; update and test the SQL function before relying on Web Push for additional date entries.
 -   One large `index.html` contains the app; no modular build system. Existing records open in read-only view mode and require an explicit Edit action or a click on the title/content area to enter edit mode; new records open in edit mode. The full-screen option expands the app dialog to the viewport but does not hide browser chrome or invoke the browser Fullscreen API.
 -   Item icons support system-wide defaults and per-record overrides. Settings defaults cover Task, Project, Goal, Reference and Item box only; legacy item types remain data-compatible but are not exposed in the defaults editor.
--   The new `completionEnabled`, `lifecycleState` and `lifecycleUpdatedAt` fields are optional schema-v1 record data. Validation defaults missing completion flags to `true`, and conservatively derives lifecycle metadata for legacy archived/trashed records (using the archive timestamp or creation timestamp rather than a potentially stale content-edit timestamp). Older clients that do not know the flag will continue to show their legacy completion controls; update all devices to v1.23.0 for consistent per-record enforcement.
+-   The new `completionEnabled`, `lifecycleState` and `lifecycleUpdatedAt` fields are optional schema-v1 record data. Validation defaults missing completion flags to `true`, and conservatively derives lifecycle metadata for legacy archived/trashed records (using the archive timestamp or creation timestamp rather than a potentially stale content-edit timestamp). Older clients do not understand the v1.23.1 completion gate. The `showCheckbox` compatibility mirror preserves the legacy preference value, but older clients may still expose a Complete/Reopen action. Update all devices to v1.23.1 for consistent type-level and per-record enforcement.
 
 **Compatibility decision:** Inbox completion is represented by the existing optional `completedAt` field while its canonical `status` remains `unclassified`. `Model.open()` and row rendering interpret that timestamp as Inbox completion when completion is enabled. Disabling completion preserves the timestamp as history but treats the item as open and excludes it from completion counts/progress. This deliberately avoids introducing a new Inbox status value that would fail validation in older v1.21.2 clients. Existing Inbox records need no migration; workspace schema remains v1. No Arianet table, backend or sync-protocol change was made. The existing local-first `change()` → `persist()` → `cloudQueueSync('push')` path remains the only write path.
 
@@ -1840,14 +1902,14 @@ Separate:
 - Add an individual completion-enabled setting for each applicable record. It controls whether the record can enter completed state at all; it is not the same as hiding a checkbox.
 - When completion is disabled, hide the checkbox **and** hide every Complete/Reopen action for that record, including row menus, detail views, editor controls and keyboard shortcuts. Do not leave a second path that can change its completion state.
 - A disabled-completion record must not be counted as completed or contribute to completion progress. Preserve any historical `completedAt`/completion value when disabling the control unless a deliberate, documented migration is needed; the UI must not silently erase history.
-- Keep the existing type-level `showCheckbox` setting separate. That setting controls whether the checkbox is drawn; it must not secretly disable completion or remove an explicit Complete/Reopen action. The new per-record switch is the authority for whether completion actions exist.
+- Add a type-level `completionEnabled` master for each completable item type and a per-record `completionEnabled` override. Effective completion requires both to be enabled. When disabled, remove every completion control/action; do not substitute a text Complete/Reopen button. Preserve existing status/history and exclude disabled Tasks from calculated progress.
 - Add the same behavior to Inbox items. Provide safe defaults for existing records so existing completion behavior is unchanged unless the user explicitly disables it.
 
 #### B. Hide completed records
 
-- Add a Hide completed preference to all applicable views: global Tasks/Projects/Goals/Notes, Life Area sections, item child lists and Dashboard panels where completion status is shown.
+- Add independent Hide completed preferences to global Tasks/Projects/Goals/Notes/Inbox lists, each Life Area category list and each individual record child list. Nested records in global/Life Area hierarchies use their own type/category context. Dashboard active-item panels already exclude completed records through their open-item selectors.
 - Hiding completed is a view filter only. It must not change status, archive, delete, unlink, reparent or mutate `updatedAt` as if the record itself had been edited.
-- Make the control discoverable and persistent. If preferences are per-view or per-type, use stable keys and document the scope; do not create separate inconsistent filter implementations.
+- Make each control discoverable and persistent using stable `settings.hideCompletedViews` context keys. Preserve the old `settings.hideCompleted` value as a fallback for contexts without an explicit override; do not create separate inconsistent filter implementations.
 - Completed records remain accessible through an explicit show-completed view/filter and the Archive rules below; do not confuse Hide completed with Archive.
 
 #### C. Unified Properties window
@@ -2437,6 +2499,13 @@ This checklist is for behavior already delivered or architecture that must remai
 
 ## 18. Release history
 
+### v1.23.1 — Hotfix 1: completion availability and independent filters
+
+- **True completion gating:** replaced `showCheckbox` presentation behavior with the type-level `completionEnabled` master and retained the per-record `completionEnabled` opt-out. When either gate is off, rows no longer render a checkbox or Complete/Reopen text substitute. Completion action handling, status choices and save validation enforce the gate. Existing completed status/timestamps remain intact; disabled Tasks do not contribute to calculated progress. Legacy `showCheckbox` is mirrored to the same type-level value for older-client data compatibility, but v1.23.0 clients still do not enforce the new semantics.
+- **Independent Hide completed:** added persistent `settings.hideCompletedViews` preferences for each global type list, each Life Area/type section, and each individual record child list. Nested records in global and Life Area hierarchies consult their own type/category preference. The former `settings.hideCompleted` value remains a fallback for contexts without an explicit override; the explicit Completed filter remains available.
+- **Compatibility:** workspace schema v1, storage key, canonical record shape, local-first persistence and Arianet backend/merge code remain unchanged. The existing `showCheckbox` field is maintained as a compatibility mirror; update all devices to v1.23.1 to receive the new completion enforcement.
+- **Verification:** all inline JavaScript blocks, the service worker, manifest and CSS are checked. Synthetic Model tests cover old `showCheckbox` migration, the type/record completion gates, disabled-task progress exclusion and independent preference normalization. Isolated in-memory Chromium interaction tests (mocked localStorage) cover disabling completion at type and record level, the absence of any substitute Complete/Reopen action, preserving historical completion, independent global/Life Area/child-list and Inbox visibility, and the explicit Completed filter overriding Hide completed. Deployed GitHub Pages, physical Android/iOS and live Arianet multi-device behavior remain untested.
+
 ### v1.23.0 — Batch 14: Item management and hierarchy
 
 - **Per-record completion:** added the independent `completionEnabled` record flag. Missing flags normalize to `true` for schema-v1 compatibility. Disabled records lose row and read-only-view Complete/Reopen actions; the shared action handler rejects attempts to complete them. Existing completion timestamps/status are retained when the switch is disabled. Task progress excludes disabled tasks from both numerator and denominator.
@@ -2532,4 +2601,4 @@ The source package establishes what is actually implemented. `AGENTS.md` establi
 
 ### Handoff prompt
 
-> We are continuing development of the existing Life — Personal Workspace PWA. Read `AGENTS.md`, `README.md` and `docs/PROJECT_GUIDE.md` completely, then inspect the newest full repository source. Confirm the actual app and service-worker versions and report any difference from the guide. Treat source code as the authority for current implementation, `AGENTS.md` as the permanent engineering rules, and the Project Guide as the authority for product intent, architecture, known limitations and detailed roadmap. The current baseline is v1.23.0; Batch 13 and Batch 14 are delivered; Batch 15 is next. When I commission a batch, read its full specification, acceptance tests, dependencies and cross-batch rules. Do not implement other roadmap items, deferred ideas or unrelated refactors. Preserve the vanilla single-file PWA, canonical record model, local-first persistence, schema-v1 compatibility and optional Arianet sync unless I explicitly approve a change. Before changing persistent data, inspect validation, backups, merge/tombstones and older-client behavior. Test the commissioned scope, report exactly what was and was not tested, update the concise README and detailed Project Guide, retain detailed release notes for the latest five shipped releases, and condense older release entries to 2–4 line milestones while preserving permanent technical knowledge. Update `AGENTS.md` only when permanent engineering rules change. Never include private workspace data or credentials in the repository or handoff package.
+> We are continuing development of the existing Life — Personal Workspace PWA. Read `AGENTS.md`, `README.md` and `docs/PROJECT_GUIDE.md` completely, then inspect the newest full repository source. Confirm the actual app and service-worker versions and report any difference from the guide. Treat source code as the authority for current implementation, `AGENTS.md` as the permanent engineering rules, and the Project Guide as the authority for product intent, architecture, known limitations and detailed roadmap. The current baseline is v1.23.1; Batch 13 and Batch 14 are delivered; Hotfixes 2 and 3 remain before Batch 15. When I commission a batch, read its full specification, acceptance tests, dependencies and cross-batch rules. Do not implement other roadmap items, deferred ideas or unrelated refactors. Preserve the vanilla single-file PWA, canonical record model, local-first persistence, schema-v1 compatibility and optional Arianet sync unless I explicitly approve a change. Before changing persistent data, inspect validation, backups, merge/tombstones and older-client behavior. Test the commissioned scope, report exactly what was and was not tested, update the concise README and detailed Project Guide, retain detailed release notes for the latest five shipped releases, and condense older release entries to 2–4 line milestones while preserving permanent technical knowledge. Update `AGENTS.md` only when permanent engineering rules change. Never include private workspace data or credentials in the repository or handoff package.
